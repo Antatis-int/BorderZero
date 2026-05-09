@@ -5,7 +5,7 @@
     "settings": "border_zero:eternal_shining_star_plains_noise_settings",
     "biome_source": {
       "type": "minecraft:fixed",
-      "biome": "minecraft:plains"
+      "biome": "border_zero:eternal_shining_star_plains"
     }
   }
 }

@@ -18,34 +18,6 @@
     "size_vertical": 2
   },
   "noise_router": {
-    "final_density": {
-      "type": "minecraft:range_choice",
-      "input": "minecraft:y",
-      "min_inclusive": -64,
-      "max_exclusive": 320,
-      "when_in_range": {
-        "type": "minecraft:add",
-        "argument1": {
-          "type": "minecraft:abs",
-          "argument": {
-            "type": "minecraft:quarter_negative",
-            "argument": {
-              "type": "minecraft:blend_density"
-            }
-          }
-        },
-        "argument2": {
-          "type": "minecraft:mul",
-          "argument1": 1.5,
-          "argument2": "minecraft:overworld_continents"
-        }
-      },
-      "when_out_of_range": 0
-    },
-    "preliminary_surface_level": {
-      "type": "minecraft:constant",
-      "argument": 0
-    },
     "barrier": {
       "type": "minecraft:constant",
       "argument": 0.8
@@ -61,6 +33,70 @@
     "lava": {
       "type": "minecraft:constant",
       "argument": -1.0
+    },
+    "temperature": {
+      "type": "minecraft:constant",
+      "argument": 0.0
+    },
+    "vegetation": {
+      "type": "minecraft:constant",
+      "argument": 0.0
+    },
+    "continents": {
+      "type": "minecraft:constant",
+      "argument": 0.0
+    },
+    "erosion": {
+      "type": "minecraft:constant",
+      "argument": 0.0
+    },
+    "depth": {
+      "type": "minecraft:constant",
+      "argument": 0.0
+    },
+    "ridges": {
+      "type": "minecraft:constant",
+      "argument": 0.5
+    },
+    "initial_density_without_jaggedness": {
+      "type": "minecraft:y_clamped_gradient",
+      "from_y": -64,
+      "to_y": 80,
+      "from_value": 1.0,
+      "to_value": -1.0
+    },
+    "final_density": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:y_clamped_gradient",
+        "from_y": -64,
+        "to_y": 96,
+        "from_value": 1.2,
+        "to_value": -1.0
+      },
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "minecraft:mul",
+          "argument1": 0.85,
+          "argument2": {
+            "type": "minecraft:noise",
+            "noise": "minecraft:surface",
+            "xz_scale": 0.05,
+            "y_scale": 0.01
+          }
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 0.65,
+          "argument2": {
+            "type": "minecraft:noise",
+            "noise": "minecraft:surface_secondary",
+            "xz_scale": 0.05,
+            "y_scale": 0.03
+          }
+        }
+      }
     },
     "vein_toggle": {
       "type": "minecraft:constant",
@@ -79,8 +115,61 @@
     "type": "minecraft:sequence",
     "sequence": [
       {
-        "type": "minecraft:block",
-        "result_state": "minecraft:grass_block"
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:stone_depth",
+          "offset": 0,
+          "add_surface_depth": false,
+          "secondary_depth_range": 0,
+          "surface_type": "floor"
+        },
+        "then_run": {
+          "type": "minecraft:condition",
+          "if_true": {
+            "type": "minecraft:water",
+            "offset": 0,
+            "surface_depth_multiplier": 0,
+            "add_stone_depth": true
+          },
+          "then_run": {
+            "type": "minecraft:block",
+            "result_state": {
+              "Name": "minecraft:grass_block"
+            }
+          }
+        }
+      },
+      {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:stone_depth",
+          "offset": 0,
+          "add_surface_depth": false,
+          "secondary_depth_range": 0,
+          "surface_type": "floor"
+        },
+        "then_run": {
+          "type": "minecraft:block",
+          "result_state": {
+            "Name": "minecraft:dirt"
+          }
+        }
+      },
+      {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:stone_depth",
+          "offset": 3,
+          "add_surface_depth": true,
+          "secondary_depth_range": 0,
+          "surface_type": "floor"
+        },
+        "then_run": {
+          "type": "minecraft:block",
+          "result_state": {
+            "Name": "minecraft:dirt"
+          }
+        }
       }
     ]
   }

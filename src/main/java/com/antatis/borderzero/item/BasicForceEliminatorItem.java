@@ -14,7 +14,7 @@ public class BasicForceEliminatorItem extends CuriosItem {
     public static final int DAMAGE_REDUCTION = 5;
 
     public BasicForceEliminatorItem(Properties properties) {
-        super(properties);
+        super(properties.stacksTo(1));
     }
 
     @Override
