@@ -1,0 +1,15 @@
+{
+  "dimensions": {
+    "border_zero:eternal_shining_star_plains": {
+      "type": "border_zero:eternal_shining_star_plains",
+      "generator": {
+        "type": "minecraft:noise",
+        "settings": "border_zero:eternal_shining_star_plains_noise_settings",
+        "biome_source": {
+          "type": "minecraft:fixed",
+          "biome": "minecraft:plains"
+        }
+      }
+    }
+  }
+}

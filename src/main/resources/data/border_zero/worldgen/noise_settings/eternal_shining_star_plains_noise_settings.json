@@ -1,0 +1,92 @@
+{
+  "sea_level": 0,
+  "disable_mob_generation": false,
+  "ore_veins_enabled": true,
+  "aquifers_enabled": true,
+  "legacy_random_source": false,
+  "default_block": {
+    "Name": "minecraft:stone"
+  },
+  "default_fluid": {
+    "Name": "minecraft:water"
+  },
+  "spawn_target": [],
+  "noise": {
+    "min_y": -64,
+    "height": 384,
+    "size_horizontal": 1,
+    "size_vertical": 2
+  },
+  "noise_router": {
+    "final_density": {
+      "type": "minecraft:range_choice",
+      "input": "minecraft:y",
+      "min_inclusive": -64,
+      "max_exclusive": 320,
+      "when_in_range": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "minecraft:abs",
+          "argument": {
+            "type": "minecraft:quarter_negative",
+            "argument": {
+              "type": "minecraft:blend_density"
+            }
+          }
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 1.5,
+          "argument2": "minecraft:overworld_continents"
+        }
+      },
+      "when_out_of_range": 0
+    },
+    "preliminary_surface_level": {
+      "type": "minecraft:constant",
+      "argument": 0
+    },
+    "barrier": {
+      "type": "minecraft:constant",
+      "argument": 0.8
+    },
+    "fluid_level_floodedness": {
+      "type": "minecraft:constant",
+      "argument": 0.9
+    },
+    "fluid_level_spread": {
+      "type": "minecraft:constant",
+      "argument": 0.7
+    },
+    "lava": {
+      "type": "minecraft:constant",
+      "argument": -1.0
+    },
+    "vein_toggle": {
+      "type": "minecraft:constant",
+      "argument": 0.5
+    },
+    "vein_ridged": {
+      "type": "minecraft:constant",
+      "argument": 0.7
+    },
+    "vein_gap": {
+      "type": "minecraft:constant",
+      "argument": 0.3
+    }
+  },
+  "surface_rule": {
+    "type": "minecraft:sequence",
+    "sequence": [
+      {
+        "type": "minecraft:block",
+        "result_state": {
+          "Name": "minecraft:grass_block",
+          "Properties": {
+            "snowy": "false"
+          }
+        }
+      }
+    ]
+  }
+}
