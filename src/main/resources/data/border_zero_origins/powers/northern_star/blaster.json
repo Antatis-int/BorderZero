@@ -1,0 +1,15 @@
+{
+	"type":"origins:active_self",
+	"entity_action":{
+		"type":"origins:execute_command",
+		"command":"function border_zero_origins:northern_star/start_ray"
+	},
+	"condition":{
+		"type":"origins:resource",
+		"resource":"border_zero_origins:northern_star/energy",
+		"comparison":">=",
+		"compare_to":50
+	},
+	"cooldown":0,
+	"key":"key.origins.secondary_active"
+}

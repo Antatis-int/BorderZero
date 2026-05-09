@@ -1,0 +1,1 @@
+scoreboard objectives add Northern_star dummy

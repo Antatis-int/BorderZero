@@ -1,0 +1,29 @@
+{
+  "type":"origins:active_self",
+  "entity_action":{
+    "type":"origins:if_else",
+    "condition": {
+      "type": "origins:gamemode",
+      "gamemode": "spectator"
+    },
+    "if_action":{
+      "type":"origins:execute_command",
+      "command":"function border_zero_origins:dream_knight/dream_mode_end"
+    },
+    "else_action":{
+      "type": "origins:if_else",
+      "condition":{
+        "type":"origins:resource",
+        "resource":"border_zero_origins:dream_knight/dream_mode_energy",
+        "comparison":">=",
+        "compare_to":400
+      },
+      "if_action": {
+        "type": "origins:execute_command",
+        "command": "function border_zero_origins:dream_knight/dream_mode_start"
+      }
+    }
+  },
+  "hidden":true,
+  "key":"key.origins.secondary_active"
+}

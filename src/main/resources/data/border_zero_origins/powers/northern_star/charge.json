@@ -1,0 +1,20 @@
+{
+	"type":"origins:action_over_time",
+	"entity_action":{
+      "type":"origins:if_else",
+      "condition":{
+          "type":"origins:exposed_to_sun"
+      },
+		"if_action":{
+			"type":"origins:change_resource",
+			"resource":"border_zero_origins:northern_star/energy",
+			"change":1
+		},
+		"else_action":{
+			"type":"origins:change_resource",
+			"resource":"border_zero_origins:northern_star/energy",
+			"change":5
+		}
+	},
+	"interval":6
+}

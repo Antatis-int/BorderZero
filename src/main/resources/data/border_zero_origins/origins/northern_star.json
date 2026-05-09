@@ -1,0 +1,20 @@
+{
+	"powers":[
+		"origins:fall_immunity",
+		"border_zero_origins:northern_star/blinding_light",
+		"border_zero_origins:northern_star/sober",
+		"border_zero_origins:northern_star/stellaris",
+		"border_zero_origins:northern_star/night_vision",
+		"border_zero_origins:northern_star/afraid_sunlight",
+		"border_zero_origins:northern_star/starlight",
+		"border_zero_origins:northern_star/strength",
+		"border_zero_origins:northern_star/energy_body",
+		"border_zero_origins:northern_star/teleport",
+		"border_zero_origins:northern_star/unstable",
+		"border_zero_origins:northern_star/blaster",
+		"border_zero_origins:northern_star/energy",
+		"border_zero_origins:northern_star/charge"
+	],
+	"icon":"border_zero:northern_star",
+	"impact":3
+}

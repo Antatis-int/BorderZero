@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "border_zero:item/lyra_new"
+  }
+}

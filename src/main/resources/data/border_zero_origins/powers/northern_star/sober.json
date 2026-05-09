@@ -1,0 +1,5 @@
+{
+	"type":"origins:prevent_sleep",
+    "message":"border_zero_origins.northern_star.sleep_fail",
+	"set_spawn_point":true
+}

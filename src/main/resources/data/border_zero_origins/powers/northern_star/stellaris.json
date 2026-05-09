@@ -1,0 +1,66 @@
+{
+	"type": "origins:multiple",
+	"flight": {
+		"type": "origins:creative_flight",
+		"condition": {
+			"type": "origins:resource",
+			"resource": "*:*_timer",
+			"comparison": ">",
+			"compare_to": 1
+		}
+	},
+	"elytra":{
+		"type":"origins:elytra_flight",
+		"render_elytra":false
+	},
+	"timer": {
+		"type": "origins:resource",
+		"min": 0,
+		"max": 500,
+		"hud_render": {
+			"bar_index": 4
+		}
+	},
+	"countdown": {
+		"type": "origins:action_over_time",
+		"entity_action": {
+			"type": "origins:if_else",
+			"condition": {
+				"type": "origins:creative_flying"
+			},
+			"if_action": {
+				"type": "origins:change_resource",
+				"resource": "*:*_timer",
+				"change": -2
+			},
+			"else_action": {
+				"type": "origins:change_resource",
+				"resource": "*:*_timer",
+				"change": 1
+			}
+		},
+		"interval": 2
+	},
+	"buffs": {
+		"type": "origins:stacking_status_effect",
+		"min_stacks": 0,
+		"max_stacks": 1,
+		"duration_per_stack": 20,
+		"effects": [
+			{
+				"effect": "minecraft:resistance",
+				"amplifier": 1,
+				"show_particles": false,
+				"show_icon": false
+			}
+		]
+	},
+	"resist":{
+	"type":"origins:effect_immunity",
+	"effects":[
+		"minecraft:poison",
+		"minecraft:wither",
+		"minecraft:darkness"
+	]
+	}
+}

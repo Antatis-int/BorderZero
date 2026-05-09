@@ -1,0 +1,34 @@
+{
+  "type":"origins:multiple",
+  "armor":{
+    "type":"origins:attribute",
+    "modifier":{
+      "attribute":"minecraft:generic.armor",
+      "operation":"addition",
+      "value":6
+    }
+  },
+  "buffs": {
+    "type": "origins:stacking_status_effect",
+    "min_stacks": 0,
+    "max_stacks": 1,
+    "duration_per_stack": 20,
+    "effects": [
+      {
+        "effect": "minecraft:resistance",
+        "amplifier": 1,
+        "show_particles": false,
+        "show_icon": false
+      }
+    ]
+  },
+  "health":{
+    "type":"origins:attribute",
+    "modifier":{
+      "attribute":"minecraft:generic.max_health",
+      "value":10,
+      "operation":"addition"
+    },
+    "update_health":true
+  }
+}

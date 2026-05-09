@@ -1,0 +1,14 @@
+{
+	"powers":[
+		"border_zero_origins:lyra_minus_one/artificial_body",
+		"border_zero_origins:lyra_minus_one/water_inlet",
+		"border_zero_origins:lyra_minus_one/forged_vision",
+		"border_zero_origins:lyra_minus_one/mechanized_reinforcement",
+		"border_zero_origins:lyra_minus_one/fs_mt",
+		"border_zero_origins:lyra_minus_one/barrier",
+		"border_zero_origins:lyra_minus_one/charge",
+		"border_zero_origins:lyra_minus_one/hurt"
+	],
+	"icon":"border_zero:lyra",
+	"impact":3
+}

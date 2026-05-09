@@ -1,0 +1,60 @@
+{
+  "type": "origins:multiple",
+  "damage_increased_in_rain": {
+    "type": "origins:modify_damage_taken",
+    "entity_condition": {
+      "type": "origins:and",
+      "conditions": [
+        {
+          "type": "origins:in_rain"
+        },
+        {
+          "type": "origins:exposed_to_sky"
+        }
+      ]
+    },
+    "modifier": {
+      "operation": "multiply_base",
+      "amount": 0.5
+    }
+  },
+  "damage_increased_in_water": {
+    "type": "origins:modify_damage_taken",
+    "entity_condition": {
+      "type":"origins:fluid_height",
+      "fluid":"minecraft:water",
+      "comparison":">",
+      "compare_to":0
+    },
+    "modifier": {
+      "operation": "multiply_base",
+      "amount": 2.0
+    }
+  },
+  "effect":{
+    "type":"origins:stacking_status_effect",
+    "min_stacks":0,
+    "max_stacks":1,
+    "duration_per_stack":20,
+    "effects":[
+      {
+        "effect":"minecraft:weakness",
+        "amplifier":1,
+        "show_particles":false,
+        "show_icon":false
+      },
+      {
+        "effect":"minecraft:slowness",
+        "amplifier":1,
+        "show_particles":false,
+        "show_icon":false
+      }
+    ],
+    "condition":{
+      "type":"origins:fluid_height",
+      "fluid":"minecraft:water",
+      "comparison":">",
+      "compare_to":0
+    }
+  }
+}

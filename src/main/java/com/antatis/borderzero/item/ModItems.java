@@ -1,0 +1,28 @@
+package com.antatis.borderzero.item;
+
+import com.antatis.borderzero.BorderZero;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public class ModItems {
+    public static final DeferredRegister<Item> ITEMS=
+            DeferredRegister.create(ForgeRegistries.ITEMS, BorderZero.MOD_ID);
+
+    public static final RegistryObject<Item> EYE_OF_TUNER =
+            ITEMS.register("eye_of_tuner",()->new EyeOfTunerItem(new Item.Properties()));
+    public static final RegistryObject<Item> BASIC_FORCE_ELIMINATOR =
+            ITEMS.register("basic_force_eliminator",()->new BasicForceEliminatorItem(new Item.Properties()));
+    public static final RegistryObject<Item> NORTHERN_STAR =
+            ITEMS.register("northern_star",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> LYRA =
+            ITEMS.register("lyra",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DREAM_KNIGHT =
+            ITEMS.register("dream_knight",()->new Item(new Item.Properties()));
+
+    public static void register(IEventBus eventBus) {
+            ITEMS.register(eventBus);
+    }
+}

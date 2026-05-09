@@ -1,0 +1,22 @@
+{
+  "type":"origins:action_over_time",
+  "entity_action":{
+    "type":"origins:if_else",
+    "condition": {
+      "type": "origins:gamemode",
+      "gamemode": "spectator"
+    },
+    "if_action":{
+      "type":"origins:change_resource",
+      "resource":"border_zero_origins:dream_knight/dream_mode_energy",
+      "change":-5
+    },
+    "else_action":{
+      "type":"origins:change_resource",
+      "resource":"border_zero_origins:dream_knight/dream_mode_energy",
+      "change":1
+    }
+  },
+  "interval":2,
+  "hidden":true
+}

@@ -1,0 +1,8 @@
+{
+	"allow_random":true,
+	"origins":[
+		"border_zero_origins:northern_star",
+		"border_zero_origins:lyra_minus_one",
+        "border_zero_origins:dream_knight"
+	]
+}

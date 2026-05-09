@@ -1,0 +1,16 @@
+{
+	"powers":[
+        "border_zero_origins:dream_knight/knight_armor",
+        "border_zero_origins:dream_knight/knight_charge",
+        "border_zero_origins:dream_knight/knight_energy",
+        "border_zero_origins:dream_knight/knight_lightning",
+        "border_zero_origins:dream_knight/knight_effect",
+        "border_zero_origins:dream_knight/dream_mode_energy",
+        "border_zero_origins:dream_knight/dream_mode_charge",
+        "border_zero_origins:dream_knight/dream_mode_switch",
+        "border_zero_origins:dream_knight/dream_mode_abort",
+        "border_zero_origins:dream_knight/dream_mode_weakness"
+	],
+	"icon":"border_zero:dream_knight",
+	"impact":3
+}
