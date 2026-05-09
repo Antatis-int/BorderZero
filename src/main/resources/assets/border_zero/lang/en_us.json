@@ -58,5 +58,6 @@
   "power.border_zero_origins.dream_knight/knight_effect.name": "Armor Charging",
   "power.border_zero_origins.dream_knight/knight_armor.description": "Masked helm and tight combat suit, the Dream Knight's bulwark against nightmares. Suppressed by mortal world rules and less stable than within dreams, still granting 40% damage reduction.",
   "power.border_zero_origins.dream_knight/knight_armor.name": "Knight's Battleplate",
-  "power.border_zero_origins.dream_knight/dream_mode_energy.description": "Dream Knights traverse dream and reality. World rule suppression limits your duration within the dream phase. At least 40% Phase Energy required to enter. Below 20% Phase Energy, you suffer severe Weakness and Slowness."
+  "power.border_zero_origins.dream_knight/dream_mode_energy.description": "Dream Knights traverse dream and reality. World rule suppression limits your duration within the dream phase. At least 40% Phase Energy required to enter. Below 20% Phase Energy, you suffer severe Weakness and Slowness.",
+  "power.border_zero_origins.dream_knight/dream_mode_energy.name": "Void and Reality"
 }
