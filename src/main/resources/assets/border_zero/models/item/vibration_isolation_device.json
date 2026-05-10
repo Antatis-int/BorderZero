@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "border_zero:item/basic_force_eliminator"
+    "layer0": "border_zero:item/vibration_isolation_device"
   }
 }
