@@ -220,7 +220,7 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
 
             float radius = 95.0F;
 
-            float minHeightFactor = -0.25F;
+            float minHeightFactor = -0.80F;
             float maxHeightFactor = 1.00F;
             float heightFactor = minHeightFactor + random.nextFloat() * (maxHeightFactor - minHeightFactor);
 
