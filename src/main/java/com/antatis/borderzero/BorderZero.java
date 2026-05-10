@@ -4,6 +4,7 @@ package com.antatis.borderzero;
 //import com.antatis.borderzero.world.level.dimension.ModLevelStem;
 //import com.antatis.borderzero.world.level.dimension.ModNoiseParameters;
 //import com.antatis.borderzero.world.level.dimension.ModNoiseSettings;
+import com.antatis.borderzero.event.ModEvents;
 import com.antatis.borderzero.item.BasicForceEliminatorItem;
 import com.antatis.borderzero.item.ModCreativeModeTabs;
 import com.antatis.borderzero.item.ModItems;
@@ -54,7 +55,7 @@ public class BorderZero
 //
 //        ModNoiseParameters.register(modEventBus);
 
-        BasicForceEliminatorItem.registerEventHandler();
+        ModEvents.register(MinecraftForge.EVENT_BUS);
 
         // Register ourselves for server and other game events we are interested in
         MinecraftForge.EVENT_BUS.register(this);

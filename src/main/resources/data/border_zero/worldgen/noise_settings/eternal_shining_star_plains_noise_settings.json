@@ -78,11 +78,11 @@
         "type": "minecraft:add",
         "argument1": {
           "type": "minecraft:mul",
-          "argument1": 0.85,
+          "argument1": 0.9,
           "argument2": {
             "type": "minecraft:noise",
             "noise": "minecraft:surface",
-            "xz_scale": 0.05,
+            "xz_scale": 0.03,
             "y_scale": 0.01
           }
         },
@@ -92,8 +92,8 @@
           "argument2": {
             "type": "minecraft:noise",
             "noise": "minecraft:surface_secondary",
-            "xz_scale": 0.05,
-            "y_scale": 0.03
+            "xz_scale": 0.03,
+            "y_scale": 0.01
           }
         }
       }

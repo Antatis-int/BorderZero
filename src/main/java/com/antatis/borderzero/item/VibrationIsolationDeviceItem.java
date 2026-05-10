@@ -57,6 +57,16 @@ public class VibrationIsolationDeviceItem extends Item {
 
         boolean isInTargetDimension = serverPlayer.level().dimension().equals(TARGET_DIMENSION);
 
+        boolean isInOverworld = serverPlayer.level().dimension().equals(Level.OVERWORLD);
+
+        if (!isInTargetDimension && !isInOverworld) {
+            serverPlayer.sendSystemMessage(
+                    Component.translatable("message.border_zero.vibration_isolation_device.invalid_dimension")
+                            .withStyle(ChatFormatting.RED)
+            );
+            return InteractionResultHolder.fail(stack);
+        }
+
         ResourceKey<Level> destinationDimension = isInTargetDimension
                 ? Level.OVERWORLD
                 : TARGET_DIMENSION;
