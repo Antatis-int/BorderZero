@@ -23,6 +23,7 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModItems.EYE_OF_TUNER.get());
                         pOutput.accept(ModItems.BASIC_FORCE_ELIMINATOR.get());
                         pOutput.accept(ModItems.NORTHERN_STAR.get());
+                        pOutput.accept(ModItems.VIBRATION_ISOLATION_DEVICE.get());
                     }).build()
             );
 

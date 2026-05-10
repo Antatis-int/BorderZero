@@ -21,6 +21,8 @@ public class ModItems {
             ITEMS.register("lyra",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> DREAM_KNIGHT =
             ITEMS.register("dream_knight",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> VIBRATION_ISOLATION_DEVICE =
+            ITEMS.register("vibration_isolation_device",()->new VibrationIsolationDeviceItem(new Item.Properties()));
 
     public static void register(IEventBus eventBus) {
             ITEMS.register(eventBus);
