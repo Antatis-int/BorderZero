@@ -18,7 +18,7 @@ import org.joml.Matrix4f;
 
 public class EternalStarrySkyEffects extends DimensionSpecialEffects {
 
-    private static final int STAR_COUNT = 1800;
+    private static final int STAR_COUNT = 2400;
     private static final Star[] STARS = createStars();
 
     public EternalStarrySkyEffects() {
@@ -220,7 +220,7 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
 
             float radius = 95.0F;
 
-            float minHeightFactor = -0.05F;
+            float minHeightFactor = -0.25F;
             float maxHeightFactor = 1.00F;
             float heightFactor = minHeightFactor + random.nextFloat() * (maxHeightFactor - minHeightFactor);
 
