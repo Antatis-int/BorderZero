@@ -1,11 +1,11 @@
 {
   "generator.border_zero.eternal_shining_star_plains": "永烁星原",
 
-  "message.border_zero.vibration_isolation_device.dimension_missing": "§b相位离振装置启动失败，未找到目标点。",
-  "message.border_zero.vibration_isolation_device.dimension_cannot_find_pos": "§b相位离振装置启动失败，未找到安全位置。",
-  "message.border_zero.vibration_isolation_device.invalid_dimension": "§b相位离振装置启动失败，未成功开辟稳定空间通路。",
-  "message.border_zero.vibration_isolation_device.teleport_back": "§b相位离振装置启动成功，已返回主世界。",
-  "message.border_zero.vibration_isolation_device.teleport": "§b相位离振装置启动成功，已进入永烁星原。",
+  "message.border_zero.vibration_isolation_device.dimension_missing": "相位离振装置启动失败，未找到目标点。",
+  "message.border_zero.vibration_isolation_device.dimension_cannot_find_pos": "相位离振装置启动失败，未找到安全位置。",
+  "message.border_zero.vibration_isolation_device.invalid_dimension": "相位离振装置启动失败，未成功开辟稳定空间通路。",
+  "message.border_zero.vibration_isolation_device.teleport_back": "相位离振装置启动成功，已返回主世界。",
+  "message.border_zero.vibration_isolation_device.teleport": "相位离振装置启动成功，已进入永烁星原。",
 
   "item.border_zero.eye_of_tuner": "§6§l调律者之眼",
   "itemGroup.border_zero_tab": "零号边境",
