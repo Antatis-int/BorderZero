@@ -145,10 +145,64 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
             float b = 1.00F * brightness;
             float a = 1.00F;
 
-            builder.vertex(matrix, x - size, y, z - size).color(r, g, b, a).endVertex();
-            builder.vertex(matrix, x - size, y, z + size).color(r, g, b, a).endVertex();
-            builder.vertex(matrix, x + size, y, z + size).color(r, g, b, a).endVertex();
-            builder.vertex(matrix, x + size, y, z - size).color(r, g, b, a).endVertex();
+            float len = Mth.sqrt(x * x + y * y + z * z);
+
+            if (len <= 0.0001F) {
+                continue;
+            }
+
+            float dirX = x / len;
+            float dirY = y / len;
+            float dirZ = z / len;
+
+            float refX = 0.0F;
+            float refY = 1.0F;
+            float refZ = 0.0F;
+
+            if (Math.abs(dirY) > 0.95F) {
+                refX = 0.0F;
+                refY = 0.0F;
+                refZ = 1.0F;
+            }
+
+            float rightX = refY * dirZ - refZ * dirY;
+            float rightY = refZ * dirX - refX * dirZ;
+            float rightZ = refX * dirY - refY * dirX;
+
+            float rightLen = Mth.sqrt(rightX * rightX + rightY * rightY + rightZ * rightZ);
+
+            if (rightLen <= 0.0001F) {
+                continue;
+            }
+
+            rightX /= rightLen;
+            rightY /= rightLen;
+            rightZ /= rightLen;
+
+            float upX = dirY * rightZ - dirZ * rightY;
+            float upY = dirZ * rightX - dirX * rightZ;
+            float upZ = dirX * rightY - dirY * rightX;
+
+            float x1 = x - rightX * size - upX * size;
+            float y1 = y - rightY * size - upY * size;
+            float z1 = z - rightZ * size - upZ * size;
+
+            float x2 = x - rightX * size + upX * size;
+            float y2 = y - rightY * size + upY * size;
+            float z2 = z - rightZ * size + upZ * size;
+
+            float x3 = x + rightX * size + upX * size;
+            float y3 = y + rightY * size + upY * size;
+            float z3 = z + rightZ * size + upZ * size;
+
+            float x4 = x + rightX * size - upX * size;
+            float y4 = y + rightY * size - upY * size;
+            float z4 = z + rightZ * size - upZ * size;
+
+            builder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
+            builder.vertex(matrix, x2, y2, z2).color(r, g, b, a).endVertex();
+            builder.vertex(matrix, x3, y3, z3).color(r, g, b, a).endVertex();
+            builder.vertex(matrix, x4, y4, z4).color(r, g, b, a).endVertex();
         }
 
         BufferUploader.drawWithShader(builder.end());
