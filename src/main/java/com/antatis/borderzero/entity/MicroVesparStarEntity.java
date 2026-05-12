@@ -73,6 +73,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     private static final float LOCK_PITCH_SPEED = 180.0F;
 
     private static final float MAX_LOCKED_PITCH = 75.0F;
+    private int targetScanCooldown = 0;
 
     private static final UniformInt PERSISTENT_ANGER_TIME =
             TimeUtil.rangeOfSeconds(20, 39);
@@ -217,7 +218,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
                 new NearestAttackableTargetGoal<>(
                         this,
                         Monster.class,
-                        1,
+                        5,
                         false,
                         false,
                         target -> target.distanceToSqr(this) <= TARGET_SCAN_RANGE * TARGET_SCAN_RANGE
@@ -233,7 +234,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
                 new NearestAttackableTargetGoal<>(
                         this,
                         Player.class,
-                        1,
+                        5,
                         false,
                         false,
                         target -> this.isAngryAt(target)
@@ -297,7 +298,20 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
             this.rayAttackCooldown--;
         }
 
-        this.scanAndLockNearestMonster();
+        /*
+         * 主动索敌冷却。
+         *
+         * 避免每 tick 扫描 32 格范围内所有怪物，
+         * 降低服务器性能压力。
+         *
+         * 5 tick = 0.25 秒。
+         */
+        if (this.targetScanCooldown > 0) {
+            this.targetScanCooldown--;
+        } else {
+            this.scanAndLockNearestMonster();
+            this.targetScanCooldown = 20;
+        }
 
         LivingEntity target = this.getTarget();
         boolean hasValidTarget = target != null && target.isAlive();
