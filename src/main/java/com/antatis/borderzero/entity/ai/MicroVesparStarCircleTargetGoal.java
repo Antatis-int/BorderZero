@@ -1,7 +1,6 @@
 package com.antatis.borderzero.entity.ai;
 
 import com.antatis.borderzero.entity.MicroVesparStarEntity;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
@@ -10,12 +9,15 @@ import java.util.EnumSet;
 
 public class MicroVesparStarCircleTargetGoal extends Goal {
 
+    private static final int MOVE_UPDATE_INTERVAL_TICKS = 60;
+
     private final MicroVesparStarEntity mob;
     private final double speedModifier;
     private final double radius;
     private final double angularSpeedDegrees;
 
     private double angle;
+    private int moveUpdateCooldown;
 
     public MicroVesparStarCircleTargetGoal(
             MicroVesparStarEntity mob,
@@ -28,13 +30,11 @@ public class MicroVesparStarCircleTargetGoal extends Goal {
         this.radius = radius;
         this.angularSpeedDegrees = angularSpeedDegrees;
         this.angle = mob.getRandom().nextDouble() * Math.PI * 2.0D;
+        this.moveUpdateCooldown = 0;
 
         /*
-         * 保留 LOOK flag：
-         * 用于阻止 LookAtPlayerGoal / RandomLookAroundGoal 在战斗时抢视线。
-         *
-         * 但这里不再调用 getLookControl().setLookAt(...)。
-         * 视线锁定统一由 MicroVesparStarEntity#lockLookAtTarget 负责。
+         * 保留 LOOK flag，阻止其他 LookGoal 抢视线。
+         * 但本 Goal 不直接调用 LookControl。
          */
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
@@ -52,49 +52,38 @@ public class MicroVesparStarCircleTargetGoal extends Goal {
     }
 
     @Override
+    public void start() {
+        this.moveUpdateCooldown = 0;
+    }
+
+    @Override
     public void tick() {
         LivingEntity target = this.mob.getTarget();
 
-        if (target == null) {
+        if (target == null || !target.isAlive()) {
             return;
         }
 
-        /*
-         * 不要在这里写：
-         *
-         * this.mob.getLookControl().setLookAt(target, ...);
-         *
-         * 否则会重新和实体 tick 中的 lockLookAtTarget() 抢旋转。
-         */
-
         this.angle += Math.toRadians(this.angularSpeedDegrees);
+
+        if (this.moveUpdateCooldown > 0) {
+            this.moveUpdateCooldown--;
+            return;
+        }
+
+        this.moveUpdateCooldown = MOVE_UPDATE_INTERVAL_TICKS;
 
         Vec3 targetPos = target.position();
 
         double x = targetPos.x + Math.cos(this.angle) * this.radius;
         double z = targetPos.z + Math.sin(this.angle) * this.radius;
 
-        int groundY = this.findGroundY(
-                (int) Math.floor(x),
-                Math.max(target.blockPosition().getY(), this.mob.blockPosition().getY()) + 16,
-                (int) Math.floor(z)
-        );
-
-        double y = groundY + 8.0D + this.mob.getRandom().nextDouble() * 8.0D;
-
         /*
-         * 如果目标站在高处，不要飞到目标脚下太低的位置。
+         * 关键优化：
+         * 不再每 tick 扫描地表高度。
+         * 直接以目标高度为基准做低空环绕。
          */
-        double minY = target.getY() + 1.5D;
-        double maxY = target.getY() + 8.0D;
-
-        if (y < minY) {
-            y = minY;
-        }
-
-        if (y > maxY) {
-            y = maxY;
-        }
+        double y = target.getY() + 8.0D + this.mob.getRandom().nextDouble() * 3.0D;
 
         this.mob.getNavigation().moveTo(x, y, z, this.speedModifier);
     }
@@ -102,17 +91,6 @@ public class MicroVesparStarCircleTargetGoal extends Goal {
     @Override
     public void stop() {
         this.mob.getNavigation().stop();
-    }
-
-    private int findGroundY(int x, int startY, int z) {
-        for (int y = startY; y > this.mob.level().getMinBuildHeight(); y--) {
-            BlockPos pos = new BlockPos(x, y, z);
-
-            if (!this.mob.level().getBlockState(pos).isAir()) {
-                return y;
-            }
-        }
-
-        return this.mob.level().getMinBuildHeight();
+        this.moveUpdateCooldown = 0;
     }
 }
