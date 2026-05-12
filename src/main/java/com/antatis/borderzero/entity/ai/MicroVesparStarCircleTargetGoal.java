@@ -80,10 +80,7 @@ public class MicroVesparStarCircleTargetGoal extends Goal {
                 (int) Math.floor(z)
         );
 
-        /*
-         * 战斗时保持低空：地表上方 4~7 格。
-         */
-        double y = groundY + 4.0D + this.mob.getRandom().nextDouble() * 3.0D;
+        double y = groundY + 8.0D + this.mob.getRandom().nextDouble() * 8.0D;
 
         /*
          * 如果目标站在高处，不要飞到目标脚下太低的位置。

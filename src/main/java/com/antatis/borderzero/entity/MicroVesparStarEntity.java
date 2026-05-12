@@ -39,6 +39,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -50,6 +51,7 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
+import java.util.Comparator;
 import java.util.UUID;
 
 public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoEntity {
@@ -189,7 +191,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
          */
         this.goalSelector.addGoal(
                 1,
-                new MicroVesparStarCircleTargetGoal(this, 1.15D, 32.0D, 2.0D)
+                new MicroVesparStarCircleTargetGoal(this, 2.0D, 32.0D, 4.0D)
         );
 
         /*
@@ -215,7 +217,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
                 new NearestAttackableTargetGoal<>(
                         this,
                         Monster.class,
-                        5,
+                        1,
                         false,
                         false,
                         target -> target.distanceToSqr(this) <= TARGET_SCAN_RANGE * TARGET_SCAN_RANGE
@@ -231,7 +233,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
                 new NearestAttackableTargetGoal<>(
                         this,
                         Player.class,
-                        5,
+                        1,
                         false,
                         false,
                         target -> this.isAngryAt(target)
@@ -247,6 +249,34 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
                 .add(Attributes.MOVEMENT_SPEED, 5.0D)
                 .add(Attributes.FOLLOW_RANGE, 64.0D)
                 .add(Attributes.ATTACK_DAMAGE, 10.0D);
+    }
+
+    private void scanAndLockNearestMonster() {
+        if (this.level().isClientSide) {
+            return;
+        }
+
+        LivingEntity currentTarget = this.getTarget();
+
+        if (currentTarget != null
+                && currentTarget.isAlive()
+                && this.distanceToSqr(currentTarget) <= TARGET_SCAN_RANGE * TARGET_SCAN_RANGE) {
+            return;
+        }
+
+        AABB scanBox = this.getBoundingBox().inflate(TARGET_SCAN_RANGE);
+
+        this.level()
+                .getEntitiesOfClass(
+                        Monster.class,
+                        scanBox,
+                        monster -> monster.isAlive()
+                                && !monster.isSpectator()
+                                && this.distanceToSqr(monster) <= TARGET_SCAN_RANGE * TARGET_SCAN_RANGE
+                )
+                .stream()
+                .min(Comparator.comparingDouble(this::distanceToSqr))
+                .ifPresent(this::setTarget);
     }
 
     @Override
@@ -266,6 +296,8 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
         if (this.rayAttackCooldown > 0) {
             this.rayAttackCooldown--;
         }
+
+        this.scanAndLockNearestMonster();
 
         LivingEntity target = this.getTarget();
         boolean hasValidTarget = target != null && target.isAlive();
