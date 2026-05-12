@@ -189,7 +189,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
          */
         this.goalSelector.addGoal(
                 1,
-                new MicroVesparStarCircleTargetGoal(this, 1.15D, 10.0D, 2.0D)
+                new MicroVesparStarCircleTargetGoal(this, 1.15D, 32.0D, 2.0D)
         );
 
         /*
@@ -243,7 +243,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 10.0D)
-                .add(Attributes.FLYING_SPEED, 5.0D)
+                .add(Attributes.FLYING_SPEED, 10.0D)
                 .add(Attributes.MOVEMENT_SPEED, 5.0D)
                 .add(Attributes.FOLLOW_RANGE, 64.0D)
                 .add(Attributes.ATTACK_DAMAGE, 10.0D);
