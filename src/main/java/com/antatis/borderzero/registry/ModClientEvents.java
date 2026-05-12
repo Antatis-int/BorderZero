@@ -1,6 +1,7 @@
-package com.antatis.borderzero.client;
+package com.antatis.borderzero.registry;
 
 import com.antatis.borderzero.BorderZero;
+import com.antatis.borderzero.client.EternalStarrySkyEffects;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent;
@@ -12,9 +13,9 @@ import net.minecraftforge.fml.common.Mod;
         bus = Mod.EventBusSubscriber.Bus.MOD,
         value = Dist.CLIENT
 )
-public final class BorderZeroClientEvents {
+public final class ModClientEvents {
 
-    private BorderZeroClientEvents() {
+    private ModClientEvents() {
     }
 
     @SubscribeEvent

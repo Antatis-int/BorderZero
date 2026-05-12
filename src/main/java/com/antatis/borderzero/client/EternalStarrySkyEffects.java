@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
 public class EternalStarrySkyEffects extends DimensionSpecialEffects {
@@ -32,7 +33,7 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
     }
 
     @Override
-    public Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
+    public @NotNull Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
         return fogColor.multiply(0.025D, 0.075D, 0.125D);
     }
 
@@ -43,21 +44,21 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
 
     @Override
     public boolean renderSky(
-            ClientLevel level,
+            @NotNull ClientLevel level,
             int ticks,
             float partialTick,
-            PoseStack poseStack,
-            Camera camera,
-            Matrix4f projectionMatrix,
+            @NotNull PoseStack poseStack,
+            @NotNull Camera camera,
+            @NotNull Matrix4f projectionMatrix,
             boolean isFoggy,
-            Runnable setupFog
+            @NotNull Runnable setupFog
     ) {
         RenderSystem.disableBlend();
         RenderSystem.depthMask(false);
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
 
         renderDarkSkyBackground(poseStack);
-        renderStars(level, ticks, partialTick, poseStack);
+        renderStars(ticks, partialTick, poseStack);
 
         RenderSystem.depthMask(true);
         return true;
@@ -111,7 +112,7 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
         BufferUploader.drawWithShader(builder.end());
     }
 
-    private static void renderStars(ClientLevel level, int ticks, float partialTick, PoseStack poseStack) {
+    private static void renderStars(int ticks, float partialTick, PoseStack poseStack) {
         Matrix4f matrix = poseStack.last().pose();
 
         float time = (ticks + partialTick) * 0.00015F;

@@ -15,6 +15,12 @@
   "item.border_zero.dream_knight": "§5§l梦境骑士徽记",
   "item.border_zero.vibration_isolation_device": "相位离振装置",
 
+
+  "entity.border_zero.micro_vespar_star": "微烁星体",
+
+  "death.attack.blaster": "%1$s 在星光中湮为尘埃",
+  "death.attack.blaster.player": "%1$s 在与 %2$s 的战斗中在星光中湮为尘埃",
+
   "origin.border_zero_origins.northern_star.description":"来自遥远异界的能量生命体，拥有极高的能量密度，能喷发出高能射流或进行相位转移，但却奇怪的会被阳光削弱。",
   "origin.border_zero_origins.northern_star.name":"§b北极星",
   "origin.border_zero_origins.lyra_minus_one.description":"本不该存在的编号，【数据缺失】计划初代产物零号试验机投影到此方位面时由于元信息受损，从而造成了一些缺陷，并且由于是最初版本的变种，无法进行自我迭代升级，但已具备部分基础功能。",

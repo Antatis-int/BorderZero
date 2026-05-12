@@ -120,7 +120,13 @@ repositories {
         name = "Curios"
         url = "https://maven.theillusivec4.top/"
     }
-    maven { //mirror
+
+    maven {
+        name = "GeckoLib"
+        url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/"
+    }
+
+    maven {
         name = "ModMaven"
         url = "https://modmaven.dev/"
     }
@@ -128,8 +134,11 @@ repositories {
 
 dependencies {
     minecraft "net.minecraftforge:forge:1.20.1-47.4.10"
-    runtimeOnly "top.theillusivec4.curios:curios-forge:5.14.1+1.20.1"
-    compileOnly "top.theillusivec4.curios:curios-forge:5.14.1+1.20.1:api"
+
+    runtimeOnly fg.deobf("top.theillusivec4.curios:curios-forge:5.14.1+1.20.1")
+    compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:5.14.1+1.20.1:api")
+
+    implementation fg.deobf("software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9")
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

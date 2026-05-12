@@ -1,0 +1,11 @@
+package com.antatis.borderzero.event;
+
+import net.minecraftforge.eventbus.api.IEventBus;
+
+public class ForgeRuntimeEvents {
+
+    public static void register(IEventBus forgeEventBus) {
+        forgeEventBus.register(new BasicForceEliminatorHurtHandler());
+        forgeEventBus.register(new VoidFallTeleportHandler());
+    }
+}

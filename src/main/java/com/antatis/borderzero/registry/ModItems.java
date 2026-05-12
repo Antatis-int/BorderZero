@@ -1,6 +1,9 @@
-package com.antatis.borderzero.item;
+package com.antatis.borderzero.registry;
 
 import com.antatis.borderzero.BorderZero;
+import com.antatis.borderzero.item.BasicForceEliminatorItem;
+import com.antatis.borderzero.item.EyeOfTunerItem;
+import com.antatis.borderzero.item.VibrationIsolationDeviceItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;

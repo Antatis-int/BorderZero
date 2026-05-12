@@ -1,10 +1,10 @@
 package com.antatis.borderzero.event;
 
 import com.antatis.borderzero.BorderZero;
-import net.minecraft.ChatFormatting;
+//import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
+//import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -38,6 +38,7 @@ public class VoidFallTeleportHandler {
     //检查安全位置的半径和步长
     private static final int SEARCH_RADIUS = 256;
     private static final int SEARCH_STEP = 4;
+    private static final String VOID_ESCAPE_COOLDOWN_TAG = "BorderZeroVoidEscapeCooldown";
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
@@ -48,6 +49,9 @@ public class VoidFallTeleportHandler {
         Player player = event.player;
 
         if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        if (serverPlayer.tickCount % 5 != 0) {
             return;
         }
 
@@ -62,6 +66,16 @@ public class VoidFallTeleportHandler {
         if (serverPlayer.getY() > triggerY) {
             return;
         }
+
+        long gameTime = currentLevel.getGameTime();
+
+        long cooldownUntil = serverPlayer.getPersistentData().getLong(VOID_ESCAPE_COOLDOWN_TAG);
+
+        if (gameTime < cooldownUntil) {
+            return;
+        }
+
+        serverPlayer.getPersistentData().putLong(VOID_ESCAPE_COOLDOWN_TAG, gameTime + 20);
 
         MinecraftServer server = serverPlayer.getServer();
 
@@ -79,10 +93,13 @@ public class VoidFallTeleportHandler {
 //            return;
 //        }
 
-        double coordinateScale = DimensionType.getTeleportationScale(
-                currentLevel.dimensionType(),
-                destinationLevel.dimensionType()
-        );
+        double coordinateScale = 0;
+        if (destinationLevel != null) {
+            coordinateScale = DimensionType.getTeleportationScale(
+                    currentLevel.dimensionType(),
+                    destinationLevel.dimensionType()
+            );
+        }
 
         int targetX = Mth.floor(serverPlayer.getX() * coordinateScale);
         int targetZ = Mth.floor(serverPlayer.getZ() * coordinateScale);
@@ -90,8 +107,13 @@ public class VoidFallTeleportHandler {
         BlockPos targetPos = findSafeTeleportPosNear(destinationLevel, targetX, targetZ);
 
         if (targetPos == null) {
-            BlockPos spawnPos = destinationLevel.getSharedSpawnPos();
-            targetPos = findSafeTeleportPosNear(destinationLevel, spawnPos.getX(), spawnPos.getZ());
+            BlockPos spawnPos = null;
+            if (destinationLevel != null) {
+                spawnPos = destinationLevel.getSharedSpawnPos();
+            }
+            if (spawnPos != null) {
+                targetPos = findSafeTeleportPosNear(destinationLevel, spawnPos.getX(), spawnPos.getZ());
+            }
         }
 
 //        if (targetPos == null) {
@@ -107,23 +129,31 @@ public class VoidFallTeleportHandler {
         serverPlayer.fallDistance = 0.0F;
         serverPlayer.setDeltaMovement(Vec3.ZERO);
 
-        serverPlayer.teleportTo(
-                destinationLevel,
-                targetPos.getX() + 0.5D,
-                targetPos.getY(),
-                targetPos.getZ() + 0.5D,
-                serverPlayer.getYRot(),
-                serverPlayer.getXRot()
-        );
+        if (targetPos != null) {
+            if (destinationLevel != null) {
+                serverPlayer.teleportTo(
+                        destinationLevel,
+                        targetPos.getX() + 0.5D,
+                        targetPos.getY(),
+                        targetPos.getZ() + 0.5D,
+                        serverPlayer.getYRot(),
+                        serverPlayer.getXRot()
+                );
+            }
+        }
 
-        destinationLevel.playSound(
-                null,
-                targetPos,
-                SoundEvents.ILLUSIONER_MIRROR_MOVE,
-                SoundSource.PLAYERS,
-                1.0F,
-                0.8F
-        );
+        if (targetPos != null) {
+            if (destinationLevel != null) {
+                destinationLevel.playSound(
+                        null,
+                        targetPos,
+                        SoundEvents.ILLUSIONER_MIRROR_MOVE,
+                        SoundSource.PLAYERS,
+                        1.0F,
+                        0.8F
+                );
+            }
+        }
 
 //        serverPlayer.sendSystemMessage(
 //                Component.translatable("message.border_zero.void_fall_escape.success")

@@ -41,6 +41,12 @@
         "weight": 8,
         "minCount": 2,
         "maxCount": 4
+      },
+      {
+        "type": "border_zero:micro_vespar_star",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 2
       }
     ],
     "monster": [
