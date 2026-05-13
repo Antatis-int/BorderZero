@@ -64,8 +64,8 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
             SynchedEntityData.defineId(MicroVesparStarEntity.class, EntityDataSerializers.FLOAT);
 
     private static final int ATTACK_COOLDOWN_TICKS = 50; // 5 秒
-    private static final double TARGET_SCAN_RANGE = 64.0D;
-    private static final double RAY_ATTACK_RANGE = 64.0D;
+    private static final double TARGET_SCAN_RANGE = 48.0D;
+    private static final double RAY_ATTACK_RANGE = 48.0D;
     private static final float RAY_ATTACK_DAMAGE = 5.0F;
     private static final double LEASH_FOLLOW_DISTANCE = 10.0D;
     private static final double LEASH_FOLLOW_SPEED = 1.6D;
