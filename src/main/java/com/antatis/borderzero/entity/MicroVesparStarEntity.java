@@ -49,6 +49,7 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
+import net.minecraft.world.entity.Entity;
 
 import javax.annotation.Nullable;
 import java.util.Comparator;
@@ -66,6 +67,9 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     private static final double TARGET_SCAN_RANGE = 64.0D;
     private static final double RAY_ATTACK_RANGE = 64.0D;
     private static final float RAY_ATTACK_DAMAGE = 5.0F;
+    private static final double LEASH_FOLLOW_DISTANCE = 10.0D;
+    private static final double LEASH_FOLLOW_SPEED = 1.6D;
+    private static final double LEASH_FORCE_PULL_DISTANCE = 14.0D;
 
     private static final double CENTER_HEIGHT_RATIO = 0.5D;
 
@@ -183,6 +187,88 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
 
     private boolean canTargetPlayer(@NotNull Player player) {
         return !player.isCreative() && !player.isSpectator();
+    }
+    @Override
+    public boolean canBeLeashed(@NotNull Player player) {
+        return !this.isLeashed();
+    }
+
+    private void tickLeashFollow() {
+        if (this.level().isClientSide) {
+            return;
+        }
+
+        if (!this.isLeashed()) {
+            return;
+        }
+
+        Entity leashHolder = this.getLeashHolder();
+
+        if (leashHolder == null || !leashHolder.isAlive()) {
+            return;
+        }
+
+        double distanceSqr = this.distanceToSqr(leashHolder);
+        double followDistanceSqr = LEASH_FOLLOW_DISTANCE * LEASH_FOLLOW_DISTANCE;
+
+        /*
+         * 被拴住时，不再让普通导航路径继续影响移动。
+         * 这样可以避免 wander / circle goal 和拴绳拉动互相抢控制。
+         */
+        this.getNavigation().stop();
+
+        /*
+         * 10 格以内不主动拉动，保持当前位置。
+         */
+        if (distanceSqr <= followDistanceSqr) {
+            return;
+        }
+
+        Vec3 holderPos = leashHolder.position().add(
+                0.0D,
+                leashHolder.getBbHeight() * 0.5D,
+                0.0D
+        );
+
+        Vec3 mobPos = this.position().add(
+                0.0D,
+                this.getBbHeight() * 0.5D,
+                0.0D
+        );
+
+        Vec3 holderToMob = mobPos.subtract(holderPos);
+
+        if (holderToMob.lengthSqr() < 0.0001D) {
+            holderToMob = Vec3.directionFromRotation(0.0F, leashHolder.getYRot()).scale(-1.0D);
+        } else {
+            holderToMob = holderToMob.normalize();
+        }
+
+        /*
+         * 目标位置：
+         * 保持在持有者周围约 10 格处。
+         */
+        Vec3 followPos = holderPos.add(holderToMob.scale(LEASH_FOLLOW_DISTANCE));
+
+        this.getMoveControl().setWantedPosition(
+                followPos.x,
+                followPos.y,
+                followPos.z,
+                LEASH_FOLLOW_SPEED
+        );
+
+        /*
+         * 距离过远时额外给一点速度修正，避免拉动感太弱。
+         */
+        if (distanceSqr > LEASH_FORCE_PULL_DISTANCE * LEASH_FORCE_PULL_DISTANCE) {
+            Vec3 pull = followPos.subtract(mobPos);
+
+            if (pull.lengthSqr() > 0.0001D) {
+                Vec3 pullMotion = pull.normalize().scale(0.08D);
+                this.setDeltaMovement(this.getDeltaMovement().add(pullMotion));
+                this.hasImpulse = true;
+            }
+        }
     }
 
     @Override
@@ -319,6 +405,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
             this.setTarget(null);
             this.setAngryAnimationActive(false);
             this.clearLockedLook();
+            this.tickLeashFollow();
             return;
         }
 
@@ -328,6 +415,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
 
         if (!hasValidTarget) {
             this.clearLockedLook();
+            this.tickLeashFollow();
             return;
         }
 
@@ -340,6 +428,8 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
             this.performRayAttack(target);
             this.rayAttackCooldown = ATTACK_COOLDOWN_TICKS;
         }
+
+        this.tickLeashFollow();
     }
 
     @Override
