@@ -7,14 +7,14 @@
   "message.border_zero.vibration_isolation_device.teleport_back": "相位离振装置启动成功，已返回主世界。",
   "message.border_zero.vibration_isolation_device.teleport": "相位离振装置启动成功，已进入永烁星原。",
 
-  "item.border_zero.eye_of_tuner": "§6§l调律者之眼",
+  "item.border_zero.eye_of_tuner": "§6调律者之眼",
   "itemGroup.border_zero_tab": "零号边境",
   "item.border_zero.basic_force_eliminator": "基本力消除器",
   "item.border_zero.lyra": "§5§l【莱拉】的载体",
   "item.border_zero.northern_star": "§b§l北极星徽",
   "item.border_zero.dream_knight": "§5§l梦境骑士徽记",
   "item.border_zero.vibration_isolation_device": "相位离振装置",
-  "item.border_zero.energy_storing_light_dust": "蕴能光尘",
+  "item.border_zero.energy_storing_light_dust": "§b蕴能光尘",
 
 
   "entity.border_zero.micro_vespar_star": "微烁星体",

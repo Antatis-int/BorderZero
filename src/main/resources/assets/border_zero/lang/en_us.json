@@ -1,12 +1,25 @@
 {
   "generator.border_zero.eternal_shining_star_plains": "Eternal Shining Star Plains",
 
-  "item.border_zero.eye_of_tuner": "§6§lEye of Tuner",
+  "message.border_zero.vibration_isolation_device.dimension_missing": "Vibration Isolator startup failed: Target location not found.",
+  "message.border_zero.vibration_isolation_device.dimension_cannot_find_pos": "Vibration Isolator startup failed: No safe position available.",
+  "message.border_zero.vibration_isolation_device.invalid_dimension": "Vibration Isolator startup failed: Failed to open a stable spatial passage.",
+  "message.border_zero.vibration_isolation_device.teleport_back": "Vibration Isolator activated successfully. Returned to the Overworld.",
+  "message.border_zero.vibration_isolation_device.teleport": "Vibration Isolator activated successfully. Entered Eternal Shining Star Plains.",
+
+  "item.border_zero.eye_of_tuner": "§6Eye of Tuner",
   "itemGroup.border_zero_tab": "Border Zero",
   "item.border_zero.basic_force_eliminator": "Basic Force Eliminator",
   "item.border_zero.lyra": "§5§lCarrier of 【Lyra】",
   "item.border_zero.northern_star": "§b§lNorthern Star Emblem",
   "item.border_zero.dream_knight": "§5§lDream Knight Emblem",
+  "item.border_zero.vibration_isolation_device": "Vibration Isolator",
+  "item.border_zero.energy_storing_light_dust": "§bEnergy-Accumulating Light Dust",
+
+  "entity.border_zero.micro_vespar_star": "Micro Glimmer Star",
+
+  "death.attack.blaster": "%1$s faded into stardust",
+  "death.attack.blaster.player": "%1$s faded into stardust in battle with %2$s",
 
   "origin.border_zero_origins.northern_star.description": "An energy lifeform from a distant otherworld with extremely high energy density. It can unleash high-energy jets or perform phase shifting, yet strangely weakened by sunlight.",
   "origin.border_zero_origins.northern_star.name": "§bNorthern Star",
