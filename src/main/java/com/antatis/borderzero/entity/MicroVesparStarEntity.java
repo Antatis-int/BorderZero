@@ -74,6 +74,8 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
 
     private static final float MAX_LOCKED_PITCH = 75.0F;
 
+    private static final double DESPAWN_DISTANCE = 128.0D;
+
     private static final UniformInt PERSISTENT_ANGER_TIME =
             TimeUtil.rangeOfSeconds(20, 39);
 
@@ -251,6 +253,11 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
                 .add(Attributes.MOVEMENT_SPEED, 5.0D)
                 .add(Attributes.FOLLOW_RANGE, 64.0D)
                 .add(Attributes.ATTACK_DAMAGE, 10.0D);
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return distanceToClosestPlayer > DESPAWN_DISTANCE * DESPAWN_DISTANCE;
     }
 
     private void scanAndLockNearestMonster() {
