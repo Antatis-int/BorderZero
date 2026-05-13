@@ -73,7 +73,6 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     private static final float LOCK_PITCH_SPEED = 180.0F;
 
     private static final float MAX_LOCKED_PITCH = 75.0F;
-    private int targetScanCooldown = 0;
 
     private static final UniformInt PERSISTENT_ANGER_TIME =
             TimeUtil.rangeOfSeconds(20, 39);
@@ -93,6 +92,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     private UUID persistentAngerTarget;
 
     private int rayAttackCooldown = ATTACK_COOLDOWN_TICKS;
+    private int targetScanCooldown = 0;
 
     public MicroVesparStarEntity(EntityType<? extends FlyingMob> type, Level level) {
         super(type, level);
@@ -150,6 +150,10 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
 
         float targetYaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
 
+        /*
+         * Minecraft 实体 pitch：
+         * 向上通常为负，向下通常为正。
+         */
         float targetPitch = (float) -(Mth.atan2(dy, horizontalDistance) * Mth.RAD_TO_DEG);
         targetPitch = Mth.clamp(targetPitch, -MAX_LOCKED_PITCH, MAX_LOCKED_PITCH);
 
@@ -175,6 +179,10 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
         this.setLockedLookPitch(0.0F);
     }
 
+    private boolean canTargetPlayer(@NotNull Player player) {
+        return !player.isCreative() && !player.isSpectator();
+    }
+
     @Override
     protected @NotNull PathNavigation createNavigation(@NotNull Level level) {
         FlyingPathNavigation navigation = new FlyingPathNavigation(this, level);
@@ -184,16 +192,23 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
         return navigation;
     }
 
-    private boolean canTargetPlayer(@NotNull Player player) {
-        return !player.isCreative() && !player.isSpectator();
-    }
-
     @Override
     protected void registerGoals() {
+        /*
+         * 战斗模式：
+         * 锁定敌人后先提升高度，
+         * 再以目标 X/Z 为圆心进行带 Y 轴高度变化的三维环绕。
+         *
+         * 参数：
+         * 4.5D  = 战斗飞行速度，略微提高
+         * 32.0D = X/Z 水平环绕半径
+         * 8.0D  = 角速度，数值越大绕得越快
+         */
         this.goalSelector.addGoal(
                 1,
-                new MicroVesparStarCircleTargetGoal(this, 4.0D, 32.0D, 8.0D)
+                new MicroVesparStarCircleTargetGoal(this, 2.5D, 32.0D, 5.0D)
         );
+
         this.goalSelector.addGoal(
                 2,
                 new MicroVesparStarWanderGoal(this, 1.0D)
@@ -213,7 +228,6 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
                         target -> target.distanceToSqr(this) <= TARGET_SCAN_RANGE * TARGET_SCAN_RANGE
                 )
         );
-
 
         this.targetSelector.addGoal(
                 2,
@@ -293,6 +307,14 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
         }
 
         LivingEntity target = this.getTarget();
+
+        if (target instanceof Player player && !this.canTargetPlayer(player)) {
+            this.setTarget(null);
+            this.setAngryAnimationActive(false);
+            this.clearLockedLook();
+            return;
+        }
+
         boolean hasValidTarget = target != null && target.isAlive();
 
         this.setAngryAnimationActive(hasValidTarget);
@@ -301,6 +323,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
             this.clearLockedLook();
             return;
         }
+
         this.lockLookAtTarget(target);
 
         if (this.distanceToSqr(target) <= RAY_ATTACK_RANGE * RAY_ATTACK_RANGE
