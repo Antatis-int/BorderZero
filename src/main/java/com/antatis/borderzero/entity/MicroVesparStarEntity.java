@@ -184,6 +184,10 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
         return navigation;
     }
 
+    private boolean canTargetPlayer(@NotNull Player player) {
+        return !player.isCreative() && !player.isSpectator();
+    }
+
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(
@@ -219,8 +223,9 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
                         5,
                         false,
                         false,
-                        target -> this.isAngryAt(target)
-                                && target.distanceToSqr(this) <= TARGET_SCAN_RANGE * TARGET_SCAN_RANGE
+                        player -> this.isAngryAt(player)
+                                && this.canTargetPlayer((Player) player)
+                                && player.distanceToSqr(this) <= TARGET_SCAN_RANGE * TARGET_SCAN_RANGE
                 )
         );
     }
@@ -318,13 +323,17 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
         boolean result = super.hurt(source, amount);
 
         if (result && source.getEntity() instanceof LivingEntity attacker) {
-            this.setTarget(attacker);
-            this.setAngryAnimationActive(true);
+            if (attacker instanceof Player player) {
+                if (!this.canTargetPlayer(player)) {
+                    return result;
+                }
 
-            if (attacker instanceof Player) {
-                this.setPersistentAngerTarget(attacker.getUUID());
+                this.setPersistentAngerTarget(player.getUUID());
                 this.startPersistentAngerTimer();
             }
+
+            this.setTarget(attacker);
+            this.setAngryAnimationActive(true);
 
             if (oldTarget == null) {
                 this.rayAttackCooldown = 40;

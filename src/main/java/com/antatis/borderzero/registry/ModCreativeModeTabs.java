@@ -23,6 +23,8 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModItems.NORTHERN_STAR.get());
                         pOutput.accept(ModItems.VIBRATION_ISOLATION_DEVICE.get());
                         pOutput.accept(ModItems.ENERGY_STORING_LIGHT_DUST.get());
+
+                        pOutput.accept(ModItems.MICRO_VESPAR_STAR_SPAWN_EGG.get());
                     }).build()
             );
 

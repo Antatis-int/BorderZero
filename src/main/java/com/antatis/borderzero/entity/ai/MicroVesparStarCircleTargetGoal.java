@@ -9,7 +9,7 @@ import java.util.EnumSet;
 
 public class MicroVesparStarCircleTargetGoal extends Goal {
 
-    private static final int MOVE_UPDATE_INTERVAL_TICKS = 60;
+    private static final int MOVE_UPDATE_INTERVAL_TICKS = 20;
 
     private final MicroVesparStarEntity mob;
     private final double speedModifier;
