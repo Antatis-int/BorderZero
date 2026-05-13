@@ -17,6 +17,7 @@ import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.FlyingMob;
@@ -49,7 +50,6 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
-import net.minecraft.world.entity.Entity;
 
 import javax.annotation.Nullable;
 import java.util.Comparator;
@@ -63,10 +63,11 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     private static final EntityDataAccessor<Float> DATA_LOCKED_LOOK_PITCH =
             SynchedEntityData.defineId(MicroVesparStarEntity.class, EntityDataSerializers.FLOAT);
 
-    private static final int ATTACK_COOLDOWN_TICKS = 50; // 5 秒
+    private static final int ATTACK_COOLDOWN_TICKS = 50; // 50 tick = 2.5 秒
     private static final double TARGET_SCAN_RANGE = 48.0D;
     private static final double RAY_ATTACK_RANGE = 48.0D;
     private static final float RAY_ATTACK_DAMAGE = 5.0F;
+
     private static final double LEASH_FOLLOW_DISTANCE = 10.0D;
     private static final double LEASH_FOLLOW_SPEED = 1.6D;
     private static final double LEASH_FORCE_PULL_DISTANCE = 14.0D;
@@ -75,7 +76,6 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
 
     private static final float LOCK_YAW_SPEED = 180.0F;
     private static final float LOCK_PITCH_SPEED = 180.0F;
-
     private static final float MAX_LOCKED_PITCH = 75.0F;
 
     private static final double DESPAWN_DISTANCE = 128.0D;
@@ -96,6 +96,13 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
 
     @Nullable
     private UUID persistentAngerTarget;
+
+    /*
+     * 只有本实体自己的 hurt() 逻辑才能写入这个字段。
+     * 外部模组直接 setTarget(player) 不会设置它，因此会被 setTarget(...) 守卫拒绝。
+     */
+    @Nullable
+    private UUID legitimatePlayerAngerTarget;
 
     private int rayAttackCooldown = ATTACK_COOLDOWN_TICKS;
     private int targetScanCooldown = 0;
@@ -188,6 +195,60 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     private boolean canTargetPlayer(@NotNull Player player) {
         return !player.isCreative() && !player.isSpectator();
     }
+
+    private boolean isLegitimatePlayerAngerTarget(@NotNull Player player) {
+        UUID playerUuid = player.getUUID();
+
+        return this.canTargetPlayer(player)
+                && this.legitimatePlayerAngerTarget != null
+                && this.legitimatePlayerAngerTarget.equals(playerUuid)
+                && this.persistentAngerTarget != null
+                && this.persistentAngerTarget.equals(playerUuid)
+                && this.remainingPersistentAngerTime > 0;
+    }
+
+    private void markLegitimatePlayerAngerTarget(@NotNull Player player) {
+        UUID playerUuid = player.getUUID();
+
+        this.legitimatePlayerAngerTarget = playerUuid;
+        this.setPersistentAngerTarget(playerUuid);
+        this.startPersistentAngerTimer();
+    }
+
+    private void clearLegitimatePlayerAngerTargetIfExpired() {
+        if (this.legitimatePlayerAngerTarget == null) {
+            return;
+        }
+
+        if (this.persistentAngerTarget == null || this.remainingPersistentAngerTime <= 0) {
+            this.legitimatePlayerAngerTarget = null;
+            return;
+        }
+
+        if (!this.legitimatePlayerAngerTarget.equals(this.persistentAngerTarget)) {
+            this.legitimatePlayerAngerTarget = null;
+        }
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        if (target instanceof Player player && !this.isLegitimatePlayerAngerTarget(player)) {
+            /*
+             * 拒绝任何非合法愤怒来源的玩家目标。
+             *
+             * 可以阻止：
+             * - 七咒之戒 neutral.setTarget(player)
+             * - 其他外部模组强制 setTarget(player)
+             *
+             * 不会阻止：
+             * - 玩家主动攻击微烁星体后，由 hurt() 建立的合法反击目标
+             */
+            return;
+        }
+
+        super.setTarget(target);
+    }
+
     @Override
     public boolean canBeLeashed(@NotNull Player player) {
         return !this.isLeashed();
@@ -286,11 +347,6 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
          * 战斗模式：
          * 锁定敌人后先提升高度，
          * 再以目标 X/Z 为圆心进行带 Y 轴高度变化的三维环绕。
-         *
-         * 参数：
-         * 4.5D  = 战斗飞行速度，略微提高
-         * 32.0D = X/Z 水平环绕半径
-         * 8.0D  = 角速度，数值越大绕得越快
          */
         this.goalSelector.addGoal(
                 1,
@@ -325,8 +381,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
                         5,
                         false,
                         false,
-                        player -> this.isAngryAt(player)
-                                && this.canTargetPlayer((Player) player)
+                        player -> this.isLegitimatePlayerAngerTarget((Player) player)
                                 && player.distanceToSqr(this) <= TARGET_SCAN_RANGE * TARGET_SCAN_RANGE
                 )
         );
@@ -386,6 +441,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
 
         if (this.level() instanceof ServerLevel serverLevel) {
             this.updatePersistentAnger(serverLevel, true);
+            this.clearLegitimatePlayerAngerTargetIfExpired();
         }
 
         if (this.rayAttackCooldown > 0) {
@@ -401,7 +457,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
 
         LivingEntity target = this.getTarget();
 
-        if (target instanceof Player player && !this.canTargetPlayer(player)) {
+        if (target instanceof Player player && !this.isLegitimatePlayerAngerTarget(player)) {
             this.setTarget(null);
             this.setAngryAnimationActive(false);
             this.clearLockedLook();
@@ -448,8 +504,11 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
                     return result;
                 }
 
-                this.setPersistentAngerTarget(player.getUUID());
-                this.startPersistentAngerTimer();
+                /*
+                 * 只有 hurt() 中由玩家攻击触发的目标，
+                 * 才会被标记为合法玩家愤怒目标。
+                 */
+                this.markLegitimatePlayerAngerTarget(player);
             }
 
             this.setTarget(attacker);
@@ -464,7 +523,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     }
 
     /**
-     * 5 秒一次的射线攻击。
+     * 射线攻击。
      * 伤害类型：border_zero:blaster
      */
     private void performRayAttack(@NotNull LivingEntity target) {
@@ -617,6 +676,10 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
         super.addAdditionalSaveData(tag);
         this.addPersistentAngerSaveData(tag);
         tag.putInt("RayAttackCooldown", this.rayAttackCooldown);
+
+        if (this.legitimatePlayerAngerTarget != null) {
+            tag.putUUID("LegitimatePlayerAngerTarget", this.legitimatePlayerAngerTarget);
+        }
     }
 
     @Override
@@ -626,6 +689,12 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
 
         if (tag.contains("RayAttackCooldown")) {
             this.rayAttackCooldown = tag.getInt("RayAttackCooldown");
+        }
+
+        if (tag.hasUUID("LegitimatePlayerAngerTarget")) {
+            this.legitimatePlayerAngerTarget = tag.getUUID("LegitimatePlayerAngerTarget");
+        } else {
+            this.legitimatePlayerAngerTarget = null;
         }
     }
 
