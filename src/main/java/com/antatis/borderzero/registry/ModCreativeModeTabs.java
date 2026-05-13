@@ -22,6 +22,7 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModItems.BASIC_FORCE_ELIMINATOR.get());
                         pOutput.accept(ModItems.NORTHERN_STAR.get());
                         pOutput.accept(ModItems.VIBRATION_ISOLATION_DEVICE.get());
+                        pOutput.accept(ModItems.ENERGY_STORING_LIGHT_DUST.get());
                     }).build()
             );
 

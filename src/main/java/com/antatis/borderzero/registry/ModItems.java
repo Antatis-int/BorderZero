@@ -27,6 +27,8 @@ public class ModItems {
             ITEMS.register("basic_force_eliminator",()->new BasicForceEliminatorItem(new Item.Properties()));
     public static final RegistryObject<Item> VIBRATION_ISOLATION_DEVICE =
             ITEMS.register("vibration_isolation_device",()->new VibrationIsolationDeviceItem(new Item.Properties()));
+    public static final RegistryObject<Item> ENERGY_STORING_LIGHT_DUST =
+            ITEMS.register("energy_storing_light_dust",()->new Item(new Item.Properties()));
 
     public static void register(IEventBus eventBus) {
             ITEMS.register(eventBus);
