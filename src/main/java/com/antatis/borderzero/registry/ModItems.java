@@ -14,16 +14,17 @@ public class ModItems {
     public static final DeferredRegister<Item> ITEMS=
             DeferredRegister.create(ForgeRegistries.ITEMS, BorderZero.MOD_ID);
 
-    public static final RegistryObject<Item> EYE_OF_TUNER =
-            ITEMS.register("eye_of_tuner",()->new EyeOfTunerItem(new Item.Properties()));
-    public static final RegistryObject<Item> BASIC_FORCE_ELIMINATOR =
-            ITEMS.register("basic_force_eliminator",()->new BasicForceEliminatorItem(new Item.Properties()));
     public static final RegistryObject<Item> NORTHERN_STAR =
             ITEMS.register("northern_star",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> LYRA =
             ITEMS.register("lyra",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> DREAM_KNIGHT =
             ITEMS.register("dream_knight",()->new Item(new Item.Properties()));
+
+    public static final RegistryObject<Item> EYE_OF_TUNER =
+            ITEMS.register("eye_of_tuner",()->new EyeOfTunerItem(new Item.Properties()));
+    public static final RegistryObject<Item> BASIC_FORCE_ELIMINATOR =
+            ITEMS.register("basic_force_eliminator",()->new BasicForceEliminatorItem(new Item.Properties()));
     public static final RegistryObject<Item> VIBRATION_ISOLATION_DEVICE =
             ITEMS.register("vibration_isolation_device",()->new VibrationIsolationDeviceItem(new Item.Properties()));
 

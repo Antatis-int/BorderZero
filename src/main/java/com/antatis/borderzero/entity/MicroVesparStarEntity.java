@@ -186,19 +186,10 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
 
     @Override
     protected void registerGoals() {
-        /*
-         * 战斗模式：
-         * 以半径 10 环绕目标。
-         */
         this.goalSelector.addGoal(
                 1,
-                new MicroVesparStarCircleTargetGoal(this, 2.0D, 32.0D, 4.0D)
+                new MicroVesparStarCircleTargetGoal(this, 4.0D, 32.0D, 8.0D)
         );
-
-        /*
-         * 非战斗模式：
-         * 地表上方 8~16 格随机飞行游荡。
-         */
         this.goalSelector.addGoal(
                 2,
                 new MicroVesparStarWanderGoal(this, 1.0D)
@@ -207,12 +198,6 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
         this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
 
-        /*
-         * 主动攻击大多数敌对怪物。
-         *
-         * Monster 是原版大多数敌对生物的基类：
-         * 僵尸、骷髅、苦力怕、蜘蛛、史莱姆等都可被覆盖。
-         */
         this.targetSelector.addGoal(
                 1,
                 new NearestAttackableTargetGoal<>(
@@ -225,10 +210,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
                 )
         );
 
-        /*
-         * 对玩家保持中立：
-         * 只有玩家攻击它后，isAngryAt(player) 才会为 true。
-         */
+
         this.targetSelector.addGoal(
                 2,
                 new NearestAttackableTargetGoal<>(
@@ -246,7 +228,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 10.0D)
-                .add(Attributes.FLYING_SPEED, 10.0D)
+                .add(Attributes.FLYING_SPEED, 5.0D)
                 .add(Attributes.MOVEMENT_SPEED, 5.0D)
                 .add(Attributes.FOLLOW_RANGE, 64.0D)
                 .add(Attributes.ATTACK_DAMAGE, 10.0D);
@@ -298,14 +280,6 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
             this.rayAttackCooldown--;
         }
 
-        /*
-         * 主动索敌冷却。
-         *
-         * 避免每 tick 扫描 32 格范围内所有怪物，
-         * 降低服务器性能压力。
-         *
-         * 5 tick = 0.25 秒。
-         */
         if (this.targetScanCooldown > 0) {
             this.targetScanCooldown--;
         } else {
@@ -322,11 +296,6 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
             this.clearLockedLook();
             return;
         }
-
-        /*
-         * 统一锁定目标视线。
-         * 不使用 LookControl，避免旋转抖动。
-         */
         this.lockLookAtTarget(target);
 
         if (this.distanceToSqr(target) <= RAY_ATTACK_RANGE * RAY_ATTACK_RANGE
@@ -338,13 +307,10 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
         }
     }
 
-    /**
-     * 常驻 40% 弹射物免伤。
-     */
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
         if (source.is(DamageTypeTags.IS_PROJECTILE)) {
-            amount *= 0.6F;
+            amount *= 0.5F;
         }
 
         LivingEntity oldTarget = this.getTarget();

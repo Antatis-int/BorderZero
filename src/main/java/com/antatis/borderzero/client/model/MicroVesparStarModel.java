@@ -49,16 +49,7 @@ public class MicroVesparStarModel extends GeoModel<MicroVesparStarEntity> {
             return;
         }
 
-        /*
-         * 不再控制 center 的 yaw。
-         *
-         * yaw 由实体本体在服务端 lockLookAtTarget() 中统一锁定。
-         * 这样不会再出现：
-         * - FlyingMoveControl 改实体 yaw
-         * - GeckoLib 再补偿 center yaw
-         * - LookControl 又试图改视线
-         * 三方互相抢旋转的问题。
-         */
+
         center.setRotY(0.0F);
         center.setRotZ(0.0F);
 
@@ -67,10 +58,7 @@ public class MicroVesparStarModel extends GeoModel<MicroVesparStarEntity> {
             return;
         }
 
-        /*
-         * center 只处理 pitch。
-         * 水平视线锁定由实体本体 yaw 完成。
-         */
+
         center.setRotX(-animatable.getLockedLookPitch() * Mth.DEG_TO_RAD);
     }
 }

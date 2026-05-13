@@ -27,10 +27,7 @@ public class MicroVesparStarWanderGoal extends Goal {
         if (this.mob.getTarget() != null) {
             return false;
         }
-
-        /*
-         * 不要每 tick 都重新寻路。
-         */
+        
         if (this.mob.getRandom().nextInt(30) != 0) {
             return false;
         }

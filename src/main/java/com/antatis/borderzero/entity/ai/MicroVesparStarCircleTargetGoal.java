@@ -31,11 +31,7 @@ public class MicroVesparStarCircleTargetGoal extends Goal {
         this.angularSpeedDegrees = angularSpeedDegrees;
         this.angle = mob.getRandom().nextDouble() * Math.PI * 2.0D;
         this.moveUpdateCooldown = 0;
-
-        /*
-         * 保留 LOOK flag，阻止其他 LookGoal 抢视线。
-         * 但本 Goal 不直接调用 LookControl。
-         */
+        
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 
@@ -78,11 +74,6 @@ public class MicroVesparStarCircleTargetGoal extends Goal {
         double x = targetPos.x + Math.cos(this.angle) * this.radius;
         double z = targetPos.z + Math.sin(this.angle) * this.radius;
 
-        /*
-         * 关键优化：
-         * 不再每 tick 扫描地表高度。
-         * 直接以目标高度为基准做低空环绕。
-         */
         double y = target.getY() + 8.0D + this.mob.getRandom().nextDouble() * 3.0D;
 
         this.mob.getNavigation().moveTo(x, y, z, this.speedModifier);

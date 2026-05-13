@@ -14,7 +14,7 @@ import java.util.UUID;
 public class EyeOfTunerItem extends CuriosItem {
     private static final UUID REACH_MODIFIER_ID = UUID.fromString("a7b9c6e4-faa6-7b7c-bede-9a8bfc156d88");
     private static final UUID B_REACH_MODIFIER_ID = UUID.fromString("b8c0d7e5-fbb7-8c8d-cfef-0b9cad167e99");
-    private static final double REACH_BOOST = 10.0;
+    private static final double REACH_BOOST = 5.0;
 
     private final ImmutableMultimap<Attribute, AttributeModifier> defaultModifiers;
 
