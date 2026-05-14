@@ -33,10 +33,7 @@ public class EternalStarryFogEvents {
             return;
         }
 
-        /*
-         * 水下迷雾固定为 biome 中的 water_fog_color = 2472934。
-         * 2472934 = #25BBE6。
-         */
+
         if (event.getCamera().getFluidInCamera() == FogType.WATER) {
             event.setRed(UNDERWATER_FOG_RED);
             event.setGreen(UNDERWATER_FOG_GREEN);
@@ -44,10 +41,6 @@ public class EternalStarryFogEvents {
             return;
         }
 
-        /*
-         * 非水下环境继续保持永烁星原的黑色天空/雾色。
-         * 这样夜视情况下天空仍不会发蓝。
-         */
         event.setRed(0.0F);
         event.setGreen(0.0F);
         event.setBlue(0.0F);

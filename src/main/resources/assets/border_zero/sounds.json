@@ -1,0 +1,7 @@
+{
+  "item.simple_recovery_syringe.use": {
+    "sounds": [
+      "border_zero:item/simple_recovery_syringe/recovery_syringe"
+    ]
+  }
+}

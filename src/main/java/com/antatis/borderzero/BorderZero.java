@@ -8,6 +8,7 @@ import com.antatis.borderzero.registry.ModEntities;
 import com.antatis.borderzero.registry.ModEvents;
 import com.antatis.borderzero.registry.ModCreativeModeTabs;
 import com.antatis.borderzero.registry.ModItems;
+import com.antatis.borderzero.registry.ModSoundEvents;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -43,6 +44,8 @@ public class BorderZero
         modEventBus.addListener(this::commonSetup);
 
         ModItems.register(modEventBus);
+
+        ModSoundEvents.register(modEventBus);
 
         ModCreativeModeTabs.register(modEventBus);
 
