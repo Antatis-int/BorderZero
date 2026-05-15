@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 public class SimpleRecoverySyringeItem extends Item implements RecoverySyringeItem {
     private static final float HEALING_RATIO = 0.5F;
     private static final int REGENERATION_DURATION = 5 * 20;
-    private static final int COOLDOWN_DURATION = 10 * 20;
+    private static final int COOLDOWN_DURATION = 5 * 20;
 
     public SimpleRecoverySyringeItem(Properties properties) {
         super(properties.stacksTo(64));

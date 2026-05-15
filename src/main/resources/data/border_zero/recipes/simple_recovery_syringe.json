@@ -1,16 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    " G ",
-    "RHR",
+    "RB ",
+    "GHG",
     " I "
   ],
   "key": {
-    "G": {
-      "item": "minecraft:glass_bottle"
-    },
     "R": {
       "item": "minecraft:redstone"
+    },
+    "B": {
+      "item": "minecraft:stone_button"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
     },
     "H": {
       "item": "minecraft:glistering_melon_slice"

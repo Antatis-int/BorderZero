@@ -2,6 +2,9 @@ package com.antatis.borderzero.item;
 
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -31,7 +34,7 @@ public interface RecoverySyringeItem {
             }
 
             player.getCooldowns().addCooldown(item, getCooldownDuration());
-            level.playSound(null, player.blockPosition(), getUseSound(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            playUseSoundFromPlayer(level, player);
 
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
@@ -39,5 +42,20 @@ public interface RecoverySyringeItem {
         }
 
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+    }
+
+    private void playUseSoundFromPlayer(Level level, Player player) {
+        if (level instanceof ServerLevel serverLevel) {
+            ClientboundSoundEntityPacket packet = new ClientboundSoundEntityPacket(
+                    BuiltInRegistries.SOUND_EVENT.wrapAsHolder(getUseSound()),
+                    SoundSource.PLAYERS,
+                    player,
+                    1.0F,
+                    1.0F,
+                    level.random.nextLong()
+            );
+
+            serverLevel.getChunkSource().broadcastAndSend(player, packet);
+        }
     }
 }
