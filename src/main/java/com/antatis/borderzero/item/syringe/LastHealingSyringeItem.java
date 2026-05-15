@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 public class LastHealingSyringeItem extends Item implements RecoverySyringeItem {
     private static final float HEALING_RATIO = 0.0F;
     private static final int REGENERATION_DURATION = 2 * 60 * 20;
-    private static final int COOLDOWN_DURATION = 5 * 20;
+    private static final int COOLDOWN_DURATION = 60 * 20;
 
     public LastHealingSyringeItem(Properties properties) {
         super(properties.stacksTo(64));
@@ -42,6 +42,6 @@ public class LastHealingSyringeItem extends Item implements RecoverySyringeItem 
 
     @Override
     public SoundEvent getUseSound() {
-        return ModSoundEvents.SIMPLE_RECOVERY_SYRINGE_USE.get();
+        return ModSoundEvents.SYRINGE_USE.get();
     }
 }

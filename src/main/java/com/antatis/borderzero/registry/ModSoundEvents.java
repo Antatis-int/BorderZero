@@ -12,8 +12,8 @@ public class ModSoundEvents {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, BorderZero.MOD_ID);
 
-    public static final RegistryObject<SoundEvent> SIMPLE_RECOVERY_SYRINGE_USE =
-            registerVariableRange("item.simple_recovery_syringe.use");
+    public static final RegistryObject<SoundEvent> SYRINGE_USE =
+            registerVariableRange("item.syringe.use");
 
     private static RegistryObject<SoundEvent> registerVariableRange(String name) {
         ResourceLocation location = ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, name);

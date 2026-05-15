@@ -15,7 +15,7 @@
   "item.border_zero.dream_knight": "§5§l梦境骑士徽记",
   "item.border_zero.vibration_isolation_device": "相位离振装置",
   "item.border_zero.energy_storing_light_dust": "§b蕴能光尘",
-  "item.border_zero.empty_syringe": "空充剂",
+  "item.border_zero.empty_syringe": "空充剂瓿",
   "item.border_zero.simple_recovery_syringe": "简易恢复充剂",
   "item.border_zero.last_healing_syringe": "缓释愈疗充剂",
   "item.border_zero.micro_vespar_star_spawn_egg": "生成 微烁星体",
@@ -23,7 +23,7 @@
   "entity.border_zero.micro_vespar_star": "微烁星体",
 
   "death.attack.blaster": "%1$s 在星光中湮为尘埃",
-  "death.attack.blaster.player": "%1$s 在与 %2$s 的战斗中在星光中湮为尘埃",
+  "death.attack.blaster.player": "%1$s 在与 %2$s 的战斗中被星光湮为尘埃",
 
   "origin.border_zero_origins.northern_star.description":"来自遥远异界的能量生命体，拥有极高的能量密度，能喷发出高能射流或进行相位转移，但却奇怪的会被阳光削弱。",
   "origin.border_zero_origins.northern_star.name":"§b北极星",

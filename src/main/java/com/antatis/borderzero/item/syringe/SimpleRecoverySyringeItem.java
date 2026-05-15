@@ -42,6 +42,6 @@ public class SimpleRecoverySyringeItem extends Item implements RecoverySyringeIt
 
     @Override
     public SoundEvent getUseSound() {
-        return ModSoundEvents.SIMPLE_RECOVERY_SYRINGE_USE.get();
+        return ModSoundEvents.SYRINGE_USE.get();
     }
 }

@@ -1,11 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    " BR",
+    "WBR",
     "IGI",
     " I "
   ],
   "key": {
+    "W": {
+      "item": "minecraft:water_bucket"
+    },
     "B": {
       "item": "minecraft:stone_button"
     },
