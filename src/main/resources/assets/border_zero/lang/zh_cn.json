@@ -18,6 +18,7 @@
   "item.border_zero.empty_syringe": "空充剂瓿",
   "item.border_zero.simple_recovery_syringe": "简易恢复充剂",
   "item.border_zero.last_healing_syringe": "缓释愈疗充剂",
+  "item.border_zero.sugar_solution_syringe": "糖溶液充剂",
   "item.border_zero.micro_vespar_star_spawn_egg": "生成 微烁星体",
 
   "entity.border_zero.micro_vespar_star": "微烁星体",

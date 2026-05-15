@@ -1,0 +1,37 @@
+package com.antatis.borderzero.item.syringe;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+public class SugarSolutionSyringeItem extends Item implements SyringeItem {
+    public static final String SUGAR_SOLUTION_VALUE_TAG = "BorderZeroSugarSolutionValue";
+    public static final String SUGAR_SOLUTION_TICK_TAG = "BorderZeroSugarSolutionTicks";
+    public static final int VALUE_PER_USE = 20;
+    public static final int COOLDOWN_DURATION = 5 * 20;
+
+    public SugarSolutionSyringeItem(Properties properties) {
+        super(properties.stacksTo(64));
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+
+        if (!level.isClientSide) {
+            CompoundTag persistentData = player.getPersistentData();
+            int value = persistentData.getInt(SUGAR_SOLUTION_VALUE_TAG);
+            persistentData.putInt(SUGAR_SOLUTION_VALUE_TAG, value + VALUE_PER_USE);
+
+            player.getCooldowns().addCooldown(this, COOLDOWN_DURATION);
+            playUseSoundFromPlayer(level, player);
+            consumeAndReturnEmptySyringe(player, stack);
+        }
+
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+    }
+}

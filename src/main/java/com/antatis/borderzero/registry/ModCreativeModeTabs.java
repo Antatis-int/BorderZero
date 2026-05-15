@@ -26,6 +26,7 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModItems.EMPTY_SYRINGE.get());
                         pOutput.accept(ModItems.SIMPLE_RECOVERY_SYRINGE.get());
                         pOutput.accept(ModItems.LAST_HEALING_SYRINGE.get());
+                        pOutput.accept(ModItems.SUGAR_SOLUTION_SYRINGE.get());
 
                         pOutput.accept(ModItems.MICRO_VESPAR_STAR_SPAWN_EGG.get());
                     }).build()

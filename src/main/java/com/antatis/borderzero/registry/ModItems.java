@@ -5,6 +5,7 @@ import com.antatis.borderzero.item.BasicForceEliminatorItem;
 import com.antatis.borderzero.item.EyeOfTunerItem;
 import com.antatis.borderzero.item.syringe.LastHealingSyringeItem;
 import com.antatis.borderzero.item.syringe.SimpleRecoverySyringeItem;
+import com.antatis.borderzero.item.syringe.SugarSolutionSyringeItem;
 import com.antatis.borderzero.item.VibrationIsolationDeviceItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.common.ForgeSpawnEggItem;
@@ -38,6 +39,8 @@ public class ModItems {
             ITEMS.register("simple_recovery_syringe",()->new SimpleRecoverySyringeItem(new Item.Properties()));
     public static final RegistryObject<Item> LAST_HEALING_SYRINGE =
             ITEMS.register("last_healing_syringe",()->new LastHealingSyringeItem(new Item.Properties()));
+    public static final RegistryObject<Item> SUGAR_SOLUTION_SYRINGE =
+            ITEMS.register("sugar_solution_syringe",()->new SugarSolutionSyringeItem(new Item.Properties()));
 
     public static final RegistryObject<Item> MICRO_VESPAR_STAR_SPAWN_EGG =
             ITEMS.register("micro_vespar_star_spawn_egg", () ->

@@ -1,0 +1,47 @@
+package com.antatis.borderzero.item.syringe;
+
+import com.antatis.borderzero.registry.ModItems;
+import com.antatis.borderzero.registry.ModSoundEvents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+public interface SyringeItem {
+    default SoundEvent getUseSound() {
+        return ModSoundEvents.SYRINGE_USE.get();
+    }
+
+    default void consumeAndReturnEmptySyringe(Player player, ItemStack stack) {
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
+            returnEmptySyringe(player);
+        }
+    }
+
+    default void returnEmptySyringe(Player player) {
+        ItemStack emptySyringe = new ItemStack(ModItems.EMPTY_SYRINGE.get());
+        if (!player.getInventory().add(emptySyringe)) {
+            player.drop(emptySyringe, false);
+        }
+    }
+
+    default void playUseSoundFromPlayer(Level level, Player player) {
+        if (level instanceof ServerLevel serverLevel) {
+            ClientboundSoundEntityPacket packet = new ClientboundSoundEntityPacket(
+                    BuiltInRegistries.SOUND_EVENT.wrapAsHolder(getUseSound()),
+                    SoundSource.PLAYERS,
+                    player,
+                    1.0F,
+                    1.0F,
+                    level.random.nextLong()
+            );
+
+            serverLevel.getChunkSource().broadcastAndSend(player, packet);
+        }
+    }
+}
