@@ -1,0 +1,47 @@
+package com.antatis.borderzero.item.syringe;
+
+import com.antatis.borderzero.registry.ModSoundEvents;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+public class LastHealingSyringeItem extends Item implements RecoverySyringeItem {
+    private static final float HEALING_RATIO = 0.0F;
+    private static final int REGENERATION_DURATION = 2 * 60 * 20;
+    private static final int COOLDOWN_DURATION = 5 * 20;
+
+    public LastHealingSyringeItem(Properties properties) {
+        super(properties.stacksTo(64));
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        return useRecoverySyringe(level, player, hand, this);
+    }
+
+    @Override
+    public float getHealingRatio() {
+        return HEALING_RATIO;
+    }
+
+    @Override
+    public MobEffectInstance getRecoveryEffect() {
+        return new MobEffectInstance(MobEffects.REGENERATION, REGENERATION_DURATION, 0);
+    }
+
+    @Override
+    public int getCooldownDuration() {
+        return COOLDOWN_DURATION;
+    }
+
+    @Override
+    public SoundEvent getUseSound() {
+        return ModSoundEvents.SIMPLE_RECOVERY_SYRINGE_USE.get();
+    }
+}

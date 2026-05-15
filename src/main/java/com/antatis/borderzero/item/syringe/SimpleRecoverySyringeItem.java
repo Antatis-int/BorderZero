@@ -1,4 +1,4 @@
-package com.antatis.borderzero.item;
+package com.antatis.borderzero.item.syringe;
 
 import com.antatis.borderzero.registry.ModSoundEvents;
 import net.minecraft.sounds.SoundEvent;

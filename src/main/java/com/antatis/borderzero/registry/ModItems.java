@@ -3,7 +3,8 @@ package com.antatis.borderzero.registry;
 import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.item.BasicForceEliminatorItem;
 import com.antatis.borderzero.item.EyeOfTunerItem;
-import com.antatis.borderzero.item.SimpleRecoverySyringeItem;
+import com.antatis.borderzero.item.syringe.LastHealingSyringeItem;
+import com.antatis.borderzero.item.syringe.SimpleRecoverySyringeItem;
 import com.antatis.borderzero.item.VibrationIsolationDeviceItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.common.ForgeSpawnEggItem;
@@ -31,8 +32,12 @@ public class ModItems {
             ITEMS.register("vibration_isolation_device",()->new VibrationIsolationDeviceItem(new Item.Properties()));
     public static final RegistryObject<Item> ENERGY_STORING_LIGHT_DUST =
             ITEMS.register("energy_storing_light_dust",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> EMPTY_SYRINGE =
+            ITEMS.register("empty_syringe",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> SIMPLE_RECOVERY_SYRINGE =
             ITEMS.register("simple_recovery_syringe",()->new SimpleRecoverySyringeItem(new Item.Properties()));
+    public static final RegistryObject<Item> LAST_HEALING_SYRINGE =
+            ITEMS.register("last_healing_syringe",()->new LastHealingSyringeItem(new Item.Properties()));
 
     public static final RegistryObject<Item> MICRO_VESPAR_STAR_SPAWN_EGG =
             ITEMS.register("micro_vespar_star_spawn_egg", () ->

@@ -148,14 +148,14 @@
 			"translation": [-7.5, -4, 7.5]
 		},
 		"firstperson_righthand": {
-			"rotation": [0, 0, -10],
-			"translation": [35, -5, 0],
-			"scale": [2, 2, 2]
+			"rotation": [0, 0, -15],
+			"translation": [60, 8, 15],
+			"scale": [4, 4, 4]
 		},
 		"firstperson_lefthand": {
-			"rotation": [0, 0, -10],
-			"translation": [7.5, 1, 0],
-			"scale": [2, 2, 2]
+			"rotation": [0, 0, -15],
+			"translation": [-2, 25, 15],
+			"scale": [4, 4, 4]
 		},
 		"ground": {
 			"translation": [11.75, 6, 11.5],

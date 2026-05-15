@@ -15,7 +15,9 @@
   "item.border_zero.dream_knight": "§5§lDream Knight Emblem",
   "item.border_zero.vibration_isolation_device": "Vibration Isolator",
   "item.border_zero.energy_storing_light_dust": "§bEnergy-Accumulating Light Dust",
+  "item.border_zero.empty_syringe": "Empty Syringe",
   "item.border_zero.simple_recovery_syringe": "Simple Recovery Syringe",
+  "item.border_zero.last_healing_syringe": "Sustained Healing Syringe",
   "item.border_zero.micro_vespar_star_spawn_egg": "Micro Vespar Star Spawn Egg",
 
   "entity.border_zero.micro_vespar_star": "Micro Glimmer Star",

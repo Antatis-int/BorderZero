@@ -23,7 +23,9 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModItems.NORTHERN_STAR.get());
                         pOutput.accept(ModItems.VIBRATION_ISOLATION_DEVICE.get());
                         pOutput.accept(ModItems.ENERGY_STORING_LIGHT_DUST.get());
+                        pOutput.accept(ModItems.EMPTY_SYRINGE.get());
                         pOutput.accept(ModItems.SIMPLE_RECOVERY_SYRINGE.get());
+                        pOutput.accept(ModItems.LAST_HEALING_SYRINGE.get());
 
                         pOutput.accept(ModItems.MICRO_VESPAR_STAR_SPAWN_EGG.get());
                     }).build()

@@ -1,27 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "RBR",
-    "GHG",
-    " I "
-  ],
-  "key": {
-    "R": {
-      "item": "minecraft:redstone"
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "border_zero:empty_syringe"
     },
-    "B": {
-      "item": "minecraft:stone_button"
-    },
-    "G": {
-      "item": "minecraft:glass_pane"
-    },
-    "H": {
+    {
       "item": "minecraft:glistering_melon_slice"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    {
+      "item": "minecraft:redstone"
     }
-  },
+  ],
   "result": {
     "item": "border_zero:simple_recovery_syringe",
     "count": 1

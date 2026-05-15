@@ -1,5 +1,6 @@
-package com.antatis.borderzero.item;
+package com.antatis.borderzero.item.syringe;
 
+import com.antatis.borderzero.registry.ModItems;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,10 +39,18 @@ public interface RecoverySyringeItem {
 
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
+                returnEmptySyringe(player);
             }
         }
 
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+    }
+
+    private void returnEmptySyringe(Player player) {
+        ItemStack emptySyringe = new ItemStack(ModItems.EMPTY_SYRINGE.get());
+        if (!player.getInventory().add(emptySyringe)) {
+            player.drop(emptySyringe, false);
+        }
     }
 
     private void playUseSoundFromPlayer(Level level, Player player) {
