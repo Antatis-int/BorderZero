@@ -1,22 +1,21 @@
-package com.antatis.borderzero.item.syringe;
+package com.antatis.borderzero.item.syringe.advanced;
 
-import com.antatis.borderzero.registry.ModSoundEvents;
-import net.minecraft.sounds.SoundEvent;
+import com.antatis.borderzero.item.syringe.RecoverySyringeItem;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-public class LastHealingSyringeItem extends Item implements RecoverySyringeItem {
-    private static final float HEALING_RATIO = 0.0F;
-    private static final int REGENERATION_DURATION = 2 * 60 * 20;
-    private static final int COOLDOWN_DURATION = 60 * 20;
+public class StandardRecoverySyringeItem extends Item implements RecoverySyringeItem {
+    private static final float HEALING_RATIO = 0.5F;
+    private static final int COOLDOWN_DURATION = 5 * 20;
 
-    public LastHealingSyringeItem(Properties properties) {
+    public StandardRecoverySyringeItem(Properties properties) {
         super(properties.stacksTo(64));
     }
 
@@ -32,7 +31,7 @@ public class LastHealingSyringeItem extends Item implements RecoverySyringeItem 
 
     @Override
     public MobEffectInstance getRecoveryEffect() {
-        return new MobEffectInstance(MobEffects.REGENERATION, REGENERATION_DURATION, 0);
+        return null;
     }
 
     @Override
@@ -41,7 +40,7 @@ public class LastHealingSyringeItem extends Item implements RecoverySyringeItem 
     }
 
     @Override
-    public SoundEvent getUseSound() {
-        return ModSoundEvents.SYRINGE_USE.get();
+    public Component getName(ItemStack stack) {
+        return super.getName(stack).copy().withStyle(ChatFormatting.AQUA);
     }
 }

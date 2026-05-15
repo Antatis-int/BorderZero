@@ -1,19 +1,18 @@
-package com.antatis.borderzero.item.syringe;
+package com.antatis.borderzero.item.syringe.normal;
 
 import com.antatis.borderzero.registry.ModSoundEvents;
+import com.antatis.borderzero.item.syringe.RecoverySyringeItem;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class SimpleRecoverySyringeItem extends Item implements RecoverySyringeItem {
-    private static final float HEALING_RATIO = 0.5F;
-    private static final int REGENERATION_DURATION = 5 * 20;
+    private static final float HEALING_RATIO = 0.25F;
     private static final int COOLDOWN_DURATION = 5 * 20;
 
     public SimpleRecoverySyringeItem(Properties properties) {
@@ -32,7 +31,7 @@ public class SimpleRecoverySyringeItem extends Item implements RecoverySyringeIt
 
     @Override
     public MobEffectInstance getRecoveryEffect() {
-        return new MobEffectInstance(MobEffects.REGENERATION, REGENERATION_DURATION, 1);
+        return null;
     }
 
     @Override

@@ -3,6 +3,7 @@ package com.antatis.borderzero.entity;
 import com.antatis.borderzero.entity.ai.MicroVesparStarCircleTargetGoal;
 import com.antatis.borderzero.entity.ai.MicroVesparStarWanderGoal;
 import com.antatis.borderzero.registry.ModDamageTypes;
+import com.antatis.borderzero.registry.ModSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -37,6 +38,7 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
@@ -548,6 +550,17 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
         Vec3 start = this.getCenterLookPosition();
         Vec3 end = target.getEyePosition();
         Vec3 direction = end.subtract(start);
+
+        serverLevel.playSound(
+                null,
+                start.x,
+                start.y,
+                start.z,
+                ModSoundEvents.MICRO_VESPAR_STAR_LASER_FIRE.get(),
+                SoundSource.HOSTILE,
+                1.0F,
+                1.2F
+        );
 
         int particleCount = 18;
 

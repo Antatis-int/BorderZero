@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "item": "border_zero:border_zero_tab_icon"
+    },
+    "title": {
+      "translate": "advancements.border_zero.root.title"
+    },
+    "description": {
+      "translate": "advancements.border_zero.root.description"
+    },
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": 0,
+    "y": 0
+  },
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

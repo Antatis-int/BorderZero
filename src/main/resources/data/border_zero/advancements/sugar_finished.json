@@ -1,0 +1,25 @@
+{
+  "parent": "border_zero:root",
+  "display": {
+    "icon": {
+      "item": "minecraft:sugar"
+    },
+    "title": {
+      "translate": "advancements.border_zero.sugar_finished.title"
+    },
+    "description": {
+      "translate": "advancements.border_zero.sugar_finished.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true,
+    "x": 0,
+    "y": -4
+  },
+  "criteria": {
+    "used_ultra_sugar_solution_syringe": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

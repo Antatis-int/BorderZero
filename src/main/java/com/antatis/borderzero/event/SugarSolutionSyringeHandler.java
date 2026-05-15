@@ -1,6 +1,6 @@
 package com.antatis.borderzero.event;
 
-import com.antatis.borderzero.item.syringe.SugarSolutionSyringeItem;
+import com.antatis.borderzero.item.syringe.normal.SugarSolutionSyringeItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -10,9 +10,11 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class SugarSolutionSyringeHandler {
     private static final int TICKS_PER_RESTORE = 5 * 20;
+    private static final int TICKS_PER_SATURATION_ONLY_RESTORE = 15 * 20;
     private static final int VALUE_COST_PER_RESTORE = 2;
     private static final int FOOD_RESTORE_AMOUNT = 2;
-    private static final float SATURATION_MODIFIER = 0.1F;
+    private static final float FOOD_RESTORE_SATURATION_MODIFIER = 0.25F;
+    private static final float SATURATION_ONLY_RESTORE_AMOUNT = 3.0F;
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
@@ -32,8 +34,15 @@ public class SugarSolutionSyringeHandler {
             return;
         }
 
+        FoodData foodData = player.getFoodData();
+        if (!canRestoreFoodOrSaturation(foodData)) {
+            persistentData.putInt(SugarSolutionSyringeItem.SUGAR_SOLUTION_TICK_TAG, TICKS_PER_RESTORE);
+            return;
+        }
+
+        int ticksPerRestore = getTicksPerRestore(foodData);
         int ticks = persistentData.getInt(SugarSolutionSyringeItem.SUGAR_SOLUTION_TICK_TAG) + 1;
-        if (ticks < TICKS_PER_RESTORE) {
+        if (ticks < ticksPerRestore) {
             persistentData.putInt(SugarSolutionSyringeItem.SUGAR_SOLUTION_TICK_TAG, ticks);
             return;
         }
@@ -44,7 +53,31 @@ public class SugarSolutionSyringeHandler {
                 Math.max(0, value - VALUE_COST_PER_RESTORE)
         );
 
-        FoodData foodData = player.getFoodData();
-        foodData.eat(FOOD_RESTORE_AMOUNT, SATURATION_MODIFIER);
+        restoreFoodOrSaturation(foodData);
+    }
+
+    private boolean canRestoreFoodOrSaturation(FoodData foodData) {
+        return foodData.getFoodLevel() < 20 || foodData.getSaturationLevel() < foodData.getFoodLevel();
+    }
+
+    private int getTicksPerRestore(FoodData foodData) {
+        if (foodData.getFoodLevel() < 20) {
+            return TICKS_PER_RESTORE;
+        }
+
+        return TICKS_PER_SATURATION_ONLY_RESTORE;
+    }
+
+    private void restoreFoodOrSaturation(FoodData foodData) {
+        if (foodData.getFoodLevel() < 20) {
+            foodData.eat(FOOD_RESTORE_AMOUNT, FOOD_RESTORE_SATURATION_MODIFIER);
+            return;
+        }
+
+        float newSaturation = Math.min(
+                foodData.getFoodLevel(),
+                foodData.getSaturationLevel() + SATURATION_ONLY_RESTORE_AMOUNT
+        );
+        foodData.setSaturation(newSaturation);
     }
 }

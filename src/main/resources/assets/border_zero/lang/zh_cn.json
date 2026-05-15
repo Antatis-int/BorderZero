@@ -1,4 +1,4 @@
-{
+﻿{
   "generator.border_zero.eternal_shining_star_plains": "永烁星原",
 
   "message.border_zero.vibration_isolation_device.dimension_missing": "相位离振装置启动失败，未找到目标点。",
@@ -9,6 +9,7 @@
 
   "item.border_zero.eye_of_tuner": "§6调律者之眼",
   "itemGroup.border_zero_tab": "零号边境",
+  "itemGroup.border_zero_syringe_tab": "零号边境 | 充剂",
   "item.border_zero.basic_force_eliminator": "基本力消除器",
   "item.border_zero.lyra": "§5§l【莱拉】的载体",
   "item.border_zero.northern_star": "§b§l北极星徽",
@@ -18,10 +19,16 @@
   "item.border_zero.empty_syringe": "空充剂瓿",
   "item.border_zero.simple_recovery_syringe": "简易恢复充剂",
   "item.border_zero.last_healing_syringe": "缓释愈疗充剂",
+  "item.border_zero.standard_recovery_syringe": "标准恢复充剂",
+  "item.border_zero.long_healing_syringe": "长效愈疗充剂",
   "item.border_zero.sugar_solution_syringe": "糖溶液充剂",
+  "item.border_zero.ultra_sugar_solution_syringe": "Ultra浓度糖溶液充剂",
   "item.border_zero.micro_vespar_star_spawn_egg": "生成 微烁星体",
 
   "entity.border_zero.micro_vespar_star": "微烁星体",
+  "subtitles.border_zero.item.syringe.use": "充剂注入",
+  "subtitles.border_zero.item.ultra_sugar_solution_syringe.use": "唐笑",
+  "subtitles.border_zero.entity.micro_vespar_star.laser_fire": "微烁星体发射射线",
 
   "death.attack.blaster": "%1$s 在星光中湮为尘埃",
   "death.attack.blaster.player": "%1$s 在与 %2$s 的战斗中被星光湮为尘埃",
@@ -77,6 +84,14 @@
   "power.border_zero_origins.dream_knight/knight_armor.description":"假面头盔，紧身战衣，是梦境骑士与梦魇对抗的保障，盔甲因现世压制不如梦相位中稳固，但你仍然拥有40%的伤害减免。",
   "power.border_zero_origins.dream_knight/knight_armor.name":"骑士战甲",
   "power.border_zero_origins.dream_knight/dream_mode_energy.description":"梦境骑士能够穿行于梦境与现实，由于此方世界规则的压制，你没法在梦相位中存在太长时间，且你需要至少40%的虚实充能才能切入梦相位，同时，若虚实充能低于20%，你会受到严重的虚弱和缓慢效果。",
-  "power.border_zero_origins.dream_knight/dream_mode_energy.name":"虚与实"
+  "power.border_zero_origins.dream_knight/dream_mode_energy.name":"虚与实",
+
+  "advancements.border_zero.root.title": "零号边境",
+  "advancements.border_zero.root.description": "跨越边境",
+  "advancements.border_zero.key.title": "钥匙",
+  "advancements.border_zero.key.description": "获得相位离振装置",
+  "advancements.border_zero.sugar_finished.title": "糖完了",
+  "advancements.border_zero.sugar_finished.description": "你成功使自己的血糖浓度值达到了一个下界之星单位。"
 
 }
+

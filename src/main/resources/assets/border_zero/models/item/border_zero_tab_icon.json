@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "border_zero:item/border_zero_tab_icon"
+  }
+}

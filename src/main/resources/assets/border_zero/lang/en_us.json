@@ -9,6 +9,7 @@
 
   "item.border_zero.eye_of_tuner": "§6Eye of Tuner",
   "itemGroup.border_zero_tab": "Border Zero",
+  "itemGroup.border_zero_syringe_tab": "Border Zero | Syringes",
   "item.border_zero.basic_force_eliminator": "Basic Force Eliminator",
   "item.border_zero.lyra": "§5§lCarrier of 【Lyra】",
   "item.border_zero.northern_star": "§b§lNorthern Star Emblem",
@@ -18,10 +19,23 @@
   "item.border_zero.empty_syringe": "Empty Syringe",
   "item.border_zero.simple_recovery_syringe": "Simple Recovery Syringe",
   "item.border_zero.last_healing_syringe": "Sustained Healing Syringe",
+  "item.border_zero.standard_recovery_syringe": "Standard Recovery Syringe",
+  "item.border_zero.long_healing_syringe": "Long-Lasting Healing Syringe",
   "item.border_zero.sugar_solution_syringe": "Sugar Solution Syringe",
+  "item.border_zero.ultra_sugar_solution_syringe": "Ultra Sugar Solution Syringe",
   "item.border_zero.micro_vespar_star_spawn_egg": "Micro Vespar Star Spawn Egg",
 
   "entity.border_zero.micro_vespar_star": "Micro Glimmer Star",
+  "subtitles.border_zero.item.syringe.use": "Syringe injects",
+  "subtitles.border_zero.item.ultra_sugar_solution_syringe.use": "Tang laughs",
+  "subtitles.border_zero.entity.micro_vespar_star.laser_fire": "Micro Glimmer Star fires",
+
+  "advancements.border_zero.root.title": "Border Zero",
+  "advancements.border_zero.root.description": "Beyond the border.",
+  "advancements.border_zero.key.title": "Key",
+  "advancements.border_zero.key.description": "Obtain a Vibration Isolator.",
+  "advancements.border_zero.sugar_finished.title": "Sugar Finished",
+  "advancements.border_zero.sugar_finished.description": "You successfully made your blood sugar concentration reach one Nether Star unit.",
 
   "death.attack.blaster": "%1$s faded into stardust",
   "death.attack.blaster.player": "%1$s faded into stardust in battle with %2$s",

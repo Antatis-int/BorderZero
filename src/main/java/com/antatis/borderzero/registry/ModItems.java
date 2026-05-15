@@ -3,9 +3,12 @@ package com.antatis.borderzero.registry;
 import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.item.BasicForceEliminatorItem;
 import com.antatis.borderzero.item.EyeOfTunerItem;
-import com.antatis.borderzero.item.syringe.LastHealingSyringeItem;
-import com.antatis.borderzero.item.syringe.SimpleRecoverySyringeItem;
-import com.antatis.borderzero.item.syringe.SugarSolutionSyringeItem;
+import com.antatis.borderzero.item.syringe.advanced.LongHealingSyringeItem;
+import com.antatis.borderzero.item.syringe.advanced.StandardRecoverySyringeItem;
+import com.antatis.borderzero.item.syringe.normal.LastHealingSyringeItem;
+import com.antatis.borderzero.item.syringe.normal.SimpleRecoverySyringeItem;
+import com.antatis.borderzero.item.syringe.normal.SugarSolutionSyringeItem;
+import com.antatis.borderzero.item.syringe.ultimate.UltraSugarSolutionSyringeItem;
 import com.antatis.borderzero.item.VibrationIsolationDeviceItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.common.ForgeSpawnEggItem;
@@ -24,6 +27,8 @@ public class ModItems {
             ITEMS.register("lyra",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> DREAM_KNIGHT =
             ITEMS.register("dream_knight",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BORDER_ZERO_TAB_ICON =
+            ITEMS.register("border_zero_tab_icon",()->new Item(new Item.Properties()));
 
     public static final RegistryObject<Item> EYE_OF_TUNER =
             ITEMS.register("eye_of_tuner",()->new EyeOfTunerItem(new Item.Properties()));
@@ -39,8 +44,14 @@ public class ModItems {
             ITEMS.register("simple_recovery_syringe",()->new SimpleRecoverySyringeItem(new Item.Properties()));
     public static final RegistryObject<Item> LAST_HEALING_SYRINGE =
             ITEMS.register("last_healing_syringe",()->new LastHealingSyringeItem(new Item.Properties()));
+    public static final RegistryObject<Item> STANDARD_RECOVERY_SYRINGE =
+            ITEMS.register("standard_recovery_syringe",()->new StandardRecoverySyringeItem(new Item.Properties()));
+    public static final RegistryObject<Item> LONG_HEALING_SYRINGE =
+            ITEMS.register("long_healing_syringe",()->new LongHealingSyringeItem(new Item.Properties()));
     public static final RegistryObject<Item> SUGAR_SOLUTION_SYRINGE =
             ITEMS.register("sugar_solution_syringe",()->new SugarSolutionSyringeItem(new Item.Properties()));
+    public static final RegistryObject<Item> ULTRA_SUGAR_SOLUTION_SYRINGE =
+            ITEMS.register("ultra_sugar_solution_syringe",()->new UltraSugarSolutionSyringeItem(new Item.Properties()));
 
     public static final RegistryObject<Item> MICRO_VESPAR_STAR_SPAWN_EGG =
             ITEMS.register("micro_vespar_star_spawn_egg", () ->

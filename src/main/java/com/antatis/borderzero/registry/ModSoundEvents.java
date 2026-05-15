@@ -14,10 +14,19 @@ public class ModSoundEvents {
 
     public static final RegistryObject<SoundEvent> SYRINGE_USE =
             registerVariableRange("item.syringe.use");
+    public static final RegistryObject<SoundEvent> ULTRA_SUGAR_SOLUTION_SYRINGE_USE =
+            registerVariableRange("item.ultra_sugar_solution_syringe.use");
+    public static final RegistryObject<SoundEvent> MICRO_VESPAR_STAR_LASER_FIRE =
+            registerFixedRange("entity.micro_vespar_star.laser_fire", 48.0F);
 
     private static RegistryObject<SoundEvent> registerVariableRange(String name) {
         ResourceLocation location = ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, name);
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(location));
+    }
+
+    private static RegistryObject<SoundEvent> registerFixedRange(String name, float range) {
+        ResourceLocation location = ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, name);
+        return SOUND_EVENTS.register(name, () -> SoundEvent.createFixedRangeEvent(location, range));
     }
 
     public static void register(IEventBus eventBus) {

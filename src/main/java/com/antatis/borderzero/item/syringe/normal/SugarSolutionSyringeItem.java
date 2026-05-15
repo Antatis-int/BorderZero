@@ -1,5 +1,6 @@
-package com.antatis.borderzero.item.syringe;
+package com.antatis.borderzero.item.syringe.normal;
 
+import com.antatis.borderzero.item.syringe.SyringeItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -11,8 +12,9 @@ import net.minecraft.world.level.Level;
 public class SugarSolutionSyringeItem extends Item implements SyringeItem {
     public static final String SUGAR_SOLUTION_VALUE_TAG = "BorderZeroSugarSolutionValue";
     public static final String SUGAR_SOLUTION_TICK_TAG = "BorderZeroSugarSolutionTicks";
-    public static final int VALUE_PER_USE = 20;
-    public static final int COOLDOWN_DURATION = 5 * 20;
+    public static final int MAX_VALUE = 40;
+    public static final int VALUE_PER_USE = 10;
+    public static final int COOLDOWN_DURATION = 20 * 20;
 
     public SugarSolutionSyringeItem(Properties properties) {
         super(properties.stacksTo(64));
@@ -25,7 +27,7 @@ public class SugarSolutionSyringeItem extends Item implements SyringeItem {
         if (!level.isClientSide) {
             CompoundTag persistentData = player.getPersistentData();
             int value = persistentData.getInt(SUGAR_SOLUTION_VALUE_TAG);
-            persistentData.putInt(SUGAR_SOLUTION_VALUE_TAG, value + VALUE_PER_USE);
+            persistentData.putInt(SUGAR_SOLUTION_VALUE_TAG, Math.min(MAX_VALUE, value + VALUE_PER_USE));
 
             player.getCooldowns().addCooldown(this, COOLDOWN_DURATION);
             playUseSoundFromPlayer(level, player);

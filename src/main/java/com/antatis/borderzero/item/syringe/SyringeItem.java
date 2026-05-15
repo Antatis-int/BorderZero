@@ -16,6 +16,14 @@ public interface SyringeItem {
         return ModSoundEvents.SYRINGE_USE.get();
     }
 
+    default float getUseSoundVolume() {
+        return 1.0F;
+    }
+
+    default float getUseSoundPitch() {
+        return 1.0F;
+    }
+
     default void consumeAndReturnEmptySyringe(Player player, ItemStack stack) {
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
@@ -36,8 +44,8 @@ public interface SyringeItem {
                     BuiltInRegistries.SOUND_EVENT.wrapAsHolder(getUseSound()),
                     SoundSource.PLAYERS,
                     player,
-                    1.0F,
-                    1.0F,
+                    getUseSoundVolume(),
+                    getUseSoundPitch(),
                     level.random.nextLong()
             );
 

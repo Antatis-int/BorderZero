@@ -1,7 +1,20 @@
 {
   "item.syringe.use": {
+    "subtitle": "subtitles.border_zero.item.syringe.use",
     "sounds": [
       "border_zero:item/syringe/syringe"
+    ]
+  },
+  "item.ultra_sugar_solution_syringe.use": {
+    "subtitle": "subtitles.border_zero.item.ultra_sugar_solution_syringe.use",
+    "sounds": [
+      "border_zero:item/syringe/laugh"
+    ]
+  },
+  "entity.micro_vespar_star.laser_fire": {
+    "subtitle": "subtitles.border_zero.entity.micro_vespar_star.laser_fire",
+    "sounds": [
+      "border_zero:entity/micro_vespar_star/laser_fire"
     ]
   }
 }
