@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "border_zero:energy_storing_light_dust"
+    },
+    {
+      "item": "border_zero:energy_storing_light_dust"
+    },
+    {
+      "item": "border_zero:energy_storing_light_dust"
+    },
+    {
+      "item": "border_zero:energy_storing_light_dust"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:echo_shard"
+    }
+  ],
+  "result": {
+    "item": "border_zero:dustlight_alloy_ingot_origin",
+    "count": 1
+  }
+}

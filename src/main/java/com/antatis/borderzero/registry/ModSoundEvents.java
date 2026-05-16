@@ -16,6 +16,12 @@ public class ModSoundEvents {
             registerVariableRange("item.syringe.use");
     public static final RegistryObject<SoundEvent> ULTRA_SUGAR_SOLUTION_SYRINGE_USE =
             registerVariableRange("item.ultra_sugar_solution_syringe.use");
+    public static final RegistryObject<SoundEvent> MICRO_VESPAR_STAR_ACTIVE =
+            registerFixedRange("entity.micro_vespar_star.active", 24.0F);
+    public static final RegistryObject<SoundEvent> MICRO_VESPAR_STAR_HURT =
+            registerVariableRange("entity.micro_vespar_star.hurt");
+    public static final RegistryObject<SoundEvent> MICRO_VESPAR_STAR_DEATH =
+            registerVariableRange("entity.micro_vespar_star.death");
     public static final RegistryObject<SoundEvent> MICRO_VESPAR_STAR_LASER_FIRE =
             registerFixedRange("entity.micro_vespar_star.laser_fire", 48.0F);
 

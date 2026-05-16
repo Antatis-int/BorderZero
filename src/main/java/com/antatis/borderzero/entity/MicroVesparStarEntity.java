@@ -12,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeUtil;
@@ -401,6 +402,27 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return distanceToClosestPlayer > DESPAWN_DISTANCE * DESPAWN_DISTANCE;
+    }
+
+    @Nullable
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return ModSoundEvents.MICRO_VESPAR_STAR_ACTIVE.get();
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(@NotNull DamageSource damageSource) {
+        return ModSoundEvents.MICRO_VESPAR_STAR_HURT.get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSoundEvents.MICRO_VESPAR_STAR_DEATH.get();
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 0.8F + this.random.nextFloat() * 0.4F;
     }
 
     private void scanAndLockNearestMonster() {

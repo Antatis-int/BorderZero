@@ -20,8 +20,11 @@ public class ModCreativeModeTabs {
                     .displayItems((pParameters,pOutput)->{
                         pOutput.accept(ModItems.EYE_OF_TUNER.get());
                         pOutput.accept(ModItems.BASIC_FORCE_ELIMINATOR.get());
+                        pOutput.accept(ModItems.VETERAN_TALISMAN.get());
                         pOutput.accept(ModItems.VIBRATION_ISOLATION_DEVICE.get());
                         pOutput.accept(ModItems.ENERGY_STORING_LIGHT_DUST.get());
+                        pOutput.accept(ModItems.DUSTLIGHT_ALLOY_INGOT_ORIGIN.get());
+                        pOutput.accept(ModItems.DUSTLIGHT_ALLOY_INGOT.get());
 
                         pOutput.accept(ModItems.MICRO_VESPAR_STAR_SPAWN_EGG.get());
                     }).build()
@@ -34,8 +37,10 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModItems.EMPTY_SYRINGE.get());
                         pOutput.accept(ModItems.SIMPLE_RECOVERY_SYRINGE.get());
                         pOutput.accept(ModItems.STANDARD_RECOVERY_SYRINGE.get());
+                        pOutput.accept(ModItems.STRONG_RECOVERY_SYRINGE.get());
                         pOutput.accept(ModItems.LAST_HEALING_SYRINGE.get());
                         pOutput.accept(ModItems.LONG_HEALING_SYRINGE.get());
+                        pOutput.accept(ModItems.PERSISTENT_HEALING_SYRINGE.get());
                         pOutput.accept(ModItems.SUGAR_SOLUTION_SYRINGE.get());
                     }).build()
             );

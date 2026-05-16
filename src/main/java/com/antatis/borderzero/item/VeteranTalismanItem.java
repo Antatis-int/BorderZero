@@ -1,0 +1,70 @@
+package com.antatis.borderzero.item;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
+import top.theillusivec4.curios.api.SlotContext;
+
+import java.util.List;
+
+public class VeteranTalismanItem extends CuriosItem {
+    public static final String COOLDOWN_UNTIL_TAG = "BorderZeroVeteranTalismanCooldownUntil";
+    public static final int COOLDOWN_TICKS = 10 * 60 * 20;
+    public static final int RESISTANCE_DURATION_TICKS = 3 * 20;
+    public static final int RESISTANCE_AMPLIFIER = 4;
+    public static final float RECOVERY_HEALTH_RATIO = 0.10F;
+
+    public VeteranTalismanItem(Properties properties) {
+        super(properties.stacksTo(1));
+    }
+
+    @Override
+    protected void equipmentTick(LivingEntity livingEntity) {
+
+    }
+
+    @Override
+    public void curioTick(SlotContext slotContext, ItemStack stack) {
+        super.curioTick(slotContext, stack);
+        long cooldownUntil = slotContext.entity().getPersistentData().getLong(COOLDOWN_UNTIL_TAG);
+
+        if (cooldownUntil > 0) {
+            stack.getOrCreateTag().putLong(COOLDOWN_UNTIL_TAG, cooldownUntil);
+        } else if (stack.hasTag()) {
+            stack.getTag().remove(COOLDOWN_UNTIL_TAG);
+        }
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.border_zero.veteran_talisman.lore_1")
+                .withStyle(ChatFormatting.YELLOW));
+        tooltip.add(Component.translatable("tooltip.border_zero.veteran_talisman.lore_2")
+                .withStyle(ChatFormatting.YELLOW));
+
+        if (level == null || !stack.hasTag()) {
+            return;
+        }
+
+        long cooldownUntil = stack.getTag().getLong(COOLDOWN_UNTIL_TAG);
+        long remainingTicks = cooldownUntil - level.getGameTime();
+
+        if (remainingTicks <= 0) {
+            return;
+        }
+
+        long remainingSeconds = (remainingTicks + 19) / 20;
+        long minutes = remainingSeconds / 60;
+        long seconds = remainingSeconds % 60;
+
+        tooltip.add(Component.translatable(
+                "tooltip.border_zero.veteran_talisman.cooldown",
+                minutes,
+                seconds
+        ).withStyle(ChatFormatting.GRAY));
+    }
+}
