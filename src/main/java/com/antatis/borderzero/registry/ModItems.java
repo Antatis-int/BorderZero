@@ -11,6 +11,8 @@ import com.antatis.borderzero.item.syringe.normal.SimpleRecoverySyringeItem;
 import com.antatis.borderzero.item.syringe.normal.SugarSolutionSyringeItem;
 import com.antatis.borderzero.item.syringe.premium.PersistentHealingSyringeItem;
 import com.antatis.borderzero.item.syringe.premium.StrongRecoverySyringeItem;
+import com.antatis.borderzero.item.syringe.ultimate.SpecialHealingSyringeItem;
+import com.antatis.borderzero.item.syringe.ultimate.SpecialRecoverySyringeItem;
 import com.antatis.borderzero.item.syringe.ultimate.UltraSugarSolutionSyringeItem;
 import com.antatis.borderzero.item.VibrationIsolationDeviceItem;
 import net.minecraft.world.item.Item;
@@ -65,6 +67,10 @@ public class ModItems {
             ITEMS.register("sugar_solution_syringe",()->new SugarSolutionSyringeItem(new Item.Properties()));
     public static final RegistryObject<Item> ULTRA_SUGAR_SOLUTION_SYRINGE =
             ITEMS.register("ultra_sugar_solution_syringe",()->new UltraSugarSolutionSyringeItem(new Item.Properties()));
+    public static final RegistryObject<Item> SPECIAL_RECOVERY_SYRINGE =
+            ITEMS.register("special_recovery_syringe",()->new SpecialRecoverySyringeItem(new Item.Properties()));
+    public static final RegistryObject<Item> SPECIAL_HEALING_SYRINGE =
+            ITEMS.register("special_healing_syringe",()->new SpecialHealingSyringeItem(new Item.Properties()));
 
     public static final RegistryObject<Item> MICRO_VESPAR_STAR_SPAWN_EGG =
             ITEMS.register("micro_vespar_star_spawn_egg", () ->

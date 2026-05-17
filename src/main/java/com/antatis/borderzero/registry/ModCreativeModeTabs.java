@@ -38,9 +38,11 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModItems.SIMPLE_RECOVERY_SYRINGE.get());
                         pOutput.accept(ModItems.STANDARD_RECOVERY_SYRINGE.get());
                         pOutput.accept(ModItems.STRONG_RECOVERY_SYRINGE.get());
+                        pOutput.accept(ModItems.SPECIAL_RECOVERY_SYRINGE.get());
                         pOutput.accept(ModItems.LAST_HEALING_SYRINGE.get());
                         pOutput.accept(ModItems.LONG_HEALING_SYRINGE.get());
                         pOutput.accept(ModItems.PERSISTENT_HEALING_SYRINGE.get());
+                        pOutput.accept(ModItems.SPECIAL_HEALING_SYRINGE.get());
                         pOutput.accept(ModItems.SUGAR_SOLUTION_SYRINGE.get());
                     }).build()
             );
