@@ -1,0 +1,7 @@
+{
+  "parent": "border_zero:item/simple_recovery_syringe",
+  "textures": {
+    "0": "border_zero:item/damage_blocking_syringe",
+    "particle": "border_zero:item/damage_blocking_syringe"
+  }
+}

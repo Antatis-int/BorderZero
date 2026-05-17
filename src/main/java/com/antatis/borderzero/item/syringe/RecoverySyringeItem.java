@@ -37,7 +37,7 @@ public interface RecoverySyringeItem extends SyringeItem {
             addGroupCooldown(player);
             playUseSoundFromPlayer(level, player);
 
-            consumeAndReturnEmptySyringe(player, stack);
+            stack = consumeAndReturnEmptySyringe(player, hand, stack);
         }
 
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
@@ -56,8 +56,11 @@ public interface RecoverySyringeItem extends SyringeItem {
             case HEALING:
                 player.getCooldowns().addCooldown(ModItems.LAST_HEALING_SYRINGE.get(), cooldownDuration);
                 player.getCooldowns().addCooldown(ModItems.LONG_HEALING_SYRINGE.get(), cooldownDuration);
+                player.getCooldowns().addCooldown(ModItems.FAST_HEALING_SYRINGE.get(), cooldownDuration);
                 player.getCooldowns().addCooldown(ModItems.PERSISTENT_HEALING_SYRINGE.get(), cooldownDuration);
+                player.getCooldowns().addCooldown(ModItems.CONDENSED_HEALING_SYRINGE.get(), cooldownDuration);
                 player.getCooldowns().addCooldown(ModItems.SPECIAL_HEALING_SYRINGE.get(), cooldownDuration);
+                player.getCooldowns().addCooldown(ModItems.VIOLENT_HEALING_SYRINGE.get(), cooldownDuration);
                 break;
         }
     }

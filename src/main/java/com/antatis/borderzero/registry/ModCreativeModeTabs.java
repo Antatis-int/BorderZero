@@ -34,16 +34,37 @@ public class ModCreativeModeTabs {
                     .icon(() -> new ItemStack(ModItems.EMPTY_SYRINGE.get()))
                     .title(Component.translatable("itemGroup.border_zero_syringe_tab"))
                     .displayItems((pParameters,pOutput)->{
+                        pOutput.accept(ModItems.LONG_TERM_PURIFIED_MIXTURE.get());
+                        pOutput.accept(ModItems.QUICK_EFFECT_PURIFIED_MIXTURE.get());
+                        pOutput.accept(ModItems.EXTRACT_COAGULANT_MIXTURE.get());
                         pOutput.accept(ModItems.EMPTY_SYRINGE.get());
+
                         pOutput.accept(ModItems.SIMPLE_RECOVERY_SYRINGE.get());
-                        pOutput.accept(ModItems.STANDARD_RECOVERY_SYRINGE.get());
-                        pOutput.accept(ModItems.STRONG_RECOVERY_SYRINGE.get());
-                        pOutput.accept(ModItems.SPECIAL_RECOVERY_SYRINGE.get());
                         pOutput.accept(ModItems.LAST_HEALING_SYRINGE.get());
-                        pOutput.accept(ModItems.LONG_HEALING_SYRINGE.get());
-                        pOutput.accept(ModItems.PERSISTENT_HEALING_SYRINGE.get());
-                        pOutput.accept(ModItems.SPECIAL_HEALING_SYRINGE.get());
                         pOutput.accept(ModItems.SUGAR_SOLUTION_SYRINGE.get());
+                        pOutput.accept(ModItems.MUSCLE_AMPLIFIER_SYRINGE.get());
+                        pOutput.accept(ModItems.DAMAGE_BLOCKING_SYRINGE.get());
+
+                        pOutput.accept(ModItems.STANDARD_RECOVERY_SYRINGE.get());
+                        pOutput.accept(ModItems.LONG_HEALING_SYRINGE.get());
+                        pOutput.accept(ModItems.FAST_HEALING_SYRINGE.get());
+                        pOutput.accept(ModItems.LONG_MUSCLE_AMPLIFIER_SYRINGE.get());
+                        pOutput.accept(ModItems.STRONG_MUSCLE_AMPLIFIER_SYRINGE.get());
+                        pOutput.accept(ModItems.STRONG_DAMAGE_BLOCKING_SYRINGE.get());
+
+                        pOutput.accept(ModItems.STRONG_RECOVERY_SYRINGE.get());
+                        pOutput.accept(ModItems.PERSISTENT_HEALING_SYRINGE.get());
+                        pOutput.accept(ModItems.CONDENSED_HEALING_SYRINGE.get());
+                        pOutput.accept(ModItems.PERSISTENT_MUSCLE_AMPLIFIER_SYRINGE.get());
+                        pOutput.accept(ModItems.CONDENSED_MUSCLE_AMPLIFIER_SYRINGE.get());
+                        pOutput.accept(ModItems.CONDENSED_DAMAGE_BLOCKING_SYRINGE.get());
+
+                        pOutput.accept(ModItems.SPECIAL_RECOVERY_SYRINGE.get());
+                        pOutput.accept(ModItems.SPECIAL_HEALING_SYRINGE.get());
+                        pOutput.accept(ModItems.VIOLENT_HEALING_SYRINGE.get());
+                        pOutput.accept(ModItems.PERPETUAL_MUSCLE_AMPLIFIER_SYRINGE.get());
+                        pOutput.accept(ModItems.VIOLENT_MUSCLE_AMPLIFIER_SYRINGE.get());
+                        pOutput.accept(ModItems.VIOLENT_DAMAGE_BLOCKING_SYRINGE.get());
                     }).build()
             );
 

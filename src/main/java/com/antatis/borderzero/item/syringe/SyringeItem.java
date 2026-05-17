@@ -7,6 +7,7 @@ import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -29,6 +30,26 @@ public interface SyringeItem {
             stack.shrink(1);
             returnEmptySyringe(player);
         }
+    }
+
+    default ItemStack consumeAndReturnEmptySyringe(Player player, InteractionHand hand, ItemStack stack) {
+        if (player.getAbilities().instabuild) {
+            return stack;
+        }
+
+        stack.shrink(1);
+        ItemStack emptySyringe = new ItemStack(ModItems.EMPTY_SYRINGE.get());
+
+        if (stack.isEmpty()) {
+            player.setItemInHand(hand, emptySyringe);
+            return emptySyringe;
+        }
+
+        if (!player.getInventory().add(emptySyringe)) {
+            player.drop(emptySyringe, false);
+        }
+
+        return stack;
     }
 
     default void returnEmptySyringe(Player player) {

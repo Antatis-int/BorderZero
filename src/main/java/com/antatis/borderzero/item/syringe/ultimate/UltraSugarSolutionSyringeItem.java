@@ -51,7 +51,7 @@ public class UltraSugarSolutionSyringeItem extends Item implements SyringeItem {
 
             player.getCooldowns().addCooldown(this, COOLDOWN_DURATION);
             playUseSoundFromPlayer(level, player);
-            consumeAndReturnEmptySyringe(player, stack);
+            stack = consumeAndReturnEmptySyringe(player, hand, stack);
             awardSugarFinishedAdvancement(player);
         }
 

@@ -5,16 +5,7 @@
       "item": "border_zero:simple_recovery_syringe"
     },
     {
-      "item": "border_zero:energy_storing_light_dust"
-    },
-    {
-      "item": "minecraft:glowstone_dust"
-    },
-    {
-      "item": "minecraft:glowstone_dust"
-    },
-    {
-      "item": "minecraft:blaze_powder"
+      "item": "border_zero:quick_effect_purified_mixture"
     }
   ],
   "result": {

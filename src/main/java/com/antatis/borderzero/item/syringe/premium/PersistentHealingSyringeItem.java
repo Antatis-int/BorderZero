@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 
 public class PersistentHealingSyringeItem extends Item implements RecoverySyringeItem {
     private static final float HEALING_RATIO = 0.0F;
-    private static final int REGENERATION_DURATION = 8 * 60 * 20;
+    private static final int REGENERATION_DURATION = 10 * 60 * 20;
     private static final int COOLDOWN_DURATION = 60 * 20;
 
     public PersistentHealingSyringeItem(Properties properties) {
