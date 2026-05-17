@@ -1,5 +1,7 @@
 package com.antatis.borderzero.item.syringe.ultimate;
 
+import org.jetbrains.annotations.NotNull;
+
 import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.registry.ModSoundEvents;
 import com.antatis.borderzero.item.syringe.SyringeItem;
@@ -34,7 +36,7 @@ public class UltraSugarSolutionSyringeItem extends Item implements SyringeItem {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         if (!level.isClientSide) {
@@ -59,7 +61,7 @@ public class UltraSugarSolutionSyringeItem extends Item implements SyringeItem {
     }
 
     @Override
-    public boolean isFoil(ItemStack stack) {
+    public boolean isFoil(@NotNull ItemStack stack) {
         return true;
     }
 
@@ -79,7 +81,7 @@ public class UltraSugarSolutionSyringeItem extends Item implements SyringeItem {
     }
 
     @Override
-    public Component getName(ItemStack stack) {
+    public @NotNull Component getName(@NotNull ItemStack stack) {
         return super.getName(stack).copy().withStyle(ChatFormatting.LIGHT_PURPLE);
     }
 

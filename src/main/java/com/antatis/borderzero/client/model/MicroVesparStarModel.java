@@ -37,9 +37,9 @@ public class MicroVesparStarModel extends GeoModel<MicroVesparStarEntity> {
 
     @Override
     public void setCustomAnimations(
-            MicroVesparStarEntity animatable,
+            @NotNull MicroVesparStarEntity animatable,
             long instanceId,
-            AnimationState<MicroVesparStarEntity> animationState
+            @NotNull AnimationState<MicroVesparStarEntity> animationState
     ) {
         super.setCustomAnimations(animatable, instanceId, animationState);
 

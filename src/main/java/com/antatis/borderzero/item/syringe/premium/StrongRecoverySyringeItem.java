@@ -1,5 +1,7 @@
 package com.antatis.borderzero.item.syringe.premium;
 
+import org.jetbrains.annotations.NotNull;
+
 import com.antatis.borderzero.item.syringe.RecoverySyringeItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -20,7 +22,7 @@ public class StrongRecoverySyringeItem extends Item implements RecoverySyringeIt
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         return useRecoverySyringe(level, player, hand, this);
     }
 
@@ -45,7 +47,7 @@ public class StrongRecoverySyringeItem extends Item implements RecoverySyringeIt
     }
 
     @Override
-    public Component getName(ItemStack stack) {
+    public @NotNull Component getName(@NotNull ItemStack stack) {
         return super.getName(stack).copy().withStyle(ChatFormatting.YELLOW);
     }
 }

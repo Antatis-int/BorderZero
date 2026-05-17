@@ -1,5 +1,7 @@
 package com.antatis.borderzero.item;
 
+import org.jetbrains.annotations.NotNull;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +30,7 @@ public class VeteranTalismanItem extends CuriosItem {
     }
 
     @Override
-    public void curioTick(SlotContext slotContext, ItemStack stack) {
+    public void curioTick(@NotNull SlotContext slotContext, @NotNull ItemStack stack) {
         super.curioTick(slotContext, stack);
         long cooldownUntil = slotContext.entity().getPersistentData().getLong(COOLDOWN_UNTIL_TAG);
 
@@ -40,7 +42,7 @@ public class VeteranTalismanItem extends CuriosItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.border_zero.veteran_talisman.lore_1")
                 .withStyle(ChatFormatting.YELLOW));
         tooltip.add(Component.translatable("tooltip.border_zero.veteran_talisman.lore_2")

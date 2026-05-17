@@ -6,6 +6,7 @@ package com.antatis.borderzero;
 //import com.antatis.borderzero.world.level.dimension.ModNoiseSettings;
 import com.antatis.borderzero.registry.ModEntities;
 import com.antatis.borderzero.registry.ModEvents;
+import com.antatis.borderzero.registry.ModBlocks;
 import com.antatis.borderzero.registry.ModCreativeModeTabs;
 import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModSoundEvents;
@@ -42,6 +43,8 @@ public class BorderZero
         IEventBus modEventBus = context.getModEventBus();
 
         modEventBus.addListener(this::commonSetup);
+
+        ModBlocks.register(modEventBus);
 
         ModItems.register(modEventBus);
 

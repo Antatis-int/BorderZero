@@ -31,6 +31,7 @@ import com.antatis.borderzero.item.syringe.ultimate.ViolentHealingSyringeItem;
 import com.antatis.borderzero.item.VibrationIsolationDeviceItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.BlockItem;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -64,6 +65,13 @@ public class ModItems {
             ITEMS.register("dustlight_alloy_ingot_origin",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> DUSTLIGHT_ALLOY_INGOT =
             ITEMS.register("dustlight_alloy_ingot",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SHINING_CRYSTAL =
+            ITEMS.register("shining_crystal",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SHINING_CRYSTAL_ORE =
+            ITEMS.register("shining_crystal_ore", () -> new BlockItem(
+                    ModBlocks.SHINING_CRYSTAL_ORE.get(),
+                    new Item.Properties()
+            ));
     public static final RegistryObject<Item> EMPTY_SYRINGE =
             ITEMS.register("empty_syringe",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> LONG_TERM_PURIFIED_MIXTURE =

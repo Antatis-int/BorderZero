@@ -9,5 +9,6 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new VeteranTalismanDeathProtectionHandler());
         forgeEventBus.register(new VoidFallTeleportHandler());
         forgeEventBus.register(new SugarSolutionSyringeHandler());
+        forgeEventBus.register(new ShiningCrystalOreSoundHandler());
     }
 }

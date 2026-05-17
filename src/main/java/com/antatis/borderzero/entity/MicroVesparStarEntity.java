@@ -734,7 +734,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     }
 
     @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+    public void registerControllers(@NotNull AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(
                 new AnimationController<>(
                         this,
@@ -754,7 +754,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NotNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.animationCache;
     }
 }

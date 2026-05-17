@@ -24,6 +24,8 @@ public class ModSoundEvents {
             registerVariableRange("entity.micro_vespar_star.death");
     public static final RegistryObject<SoundEvent> MICRO_VESPAR_STAR_LASER_FIRE =
             registerFixedRange("entity.micro_vespar_star.laser_fire", 48.0F);
+    public static final RegistryObject<SoundEvent> SHINING_CRYSTAL_ORE_BURST =
+            registerVariableRange("block.shining_crystal_ore.burst");
 
     private static RegistryObject<SoundEvent> registerVariableRange(String name) {
         ResourceLocation location = ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, name);

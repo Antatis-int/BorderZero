@@ -1,6 +1,8 @@
 
 package com.antatis.borderzero.item;
 
+import org.jetbrains.annotations.NotNull;
+
 import com.google.common.collect.ImmutableMultimap;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -39,7 +41,7 @@ public class EyeOfTunerItem extends CuriosItem {
 
 
     @Override
-    public ImmutableMultimap<Attribute, AttributeModifier> getAttributeModifiers(SlotContext slotContext, UUID uuid, ItemStack stack) {
+    public @NotNull ImmutableMultimap<Attribute, AttributeModifier> getAttributeModifiers(@NotNull SlotContext slotContext, @NotNull UUID uuid, @NotNull ItemStack stack) {
         return defaultModifiers;
     }
 }

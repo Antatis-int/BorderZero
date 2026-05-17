@@ -1,5 +1,7 @@
 package com.antatis.borderzero.item.syringe.normal;
 
+import org.jetbrains.annotations.NotNull;
+
 import com.antatis.borderzero.registry.ModSoundEvents;
 import com.antatis.borderzero.item.syringe.RecoverySyringeItem;
 import net.minecraft.sounds.SoundEvent;
@@ -15,14 +17,14 @@ import net.minecraft.world.level.Level;
 public class LastHealingSyringeItem extends Item implements RecoverySyringeItem {
     private static final float HEALING_RATIO = 0.0F;
     private static final int REGENERATION_DURATION = 2 * 60 * 20;
-    private static final int COOLDOWN_DURATION = 60 * 20;
+    private static final int COOLDOWN_DURATION = 5 * 20;
 
     public LastHealingSyringeItem(Properties properties) {
         super(properties.stacksTo(64));
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         return useRecoverySyringe(level, player, hand, this);
     }
 

@@ -1,5 +1,7 @@
 package com.antatis.borderzero.item.syringe.normal;
 
+import org.jetbrains.annotations.NotNull;
+
 import com.antatis.borderzero.item.syringe.SyringeItem;
 import com.antatis.borderzero.registry.ModItems;
 import net.minecraft.world.InteractionHand;
@@ -21,7 +23,7 @@ public class MuscleAmplifierSyringeItem extends Item implements SyringeItem {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide) {
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, STRENGTH_DURATION, STRENGTH_AMPLIFIER));

@@ -25,6 +25,8 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModItems.ENERGY_STORING_LIGHT_DUST.get());
                         pOutput.accept(ModItems.DUSTLIGHT_ALLOY_INGOT_ORIGIN.get());
                         pOutput.accept(ModItems.DUSTLIGHT_ALLOY_INGOT.get());
+                        pOutput.accept(ModItems.SHINING_CRYSTAL.get());
+                        pOutput.accept(ModItems.SHINING_CRYSTAL_ORE.get());
 
                         pOutput.accept(ModItems.MICRO_VESPAR_STAR_SPAWN_EGG.get());
                     }).build()

@@ -33,7 +33,7 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
     }
 
     @Override
-    public @NotNull Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
+    public @NotNull Vec3 getBrightnessDependentFogColor(@NotNull Vec3 fogColor, float brightness) {
         return new Vec3(0.002D, 0.004D, 0.006D);
     }
 

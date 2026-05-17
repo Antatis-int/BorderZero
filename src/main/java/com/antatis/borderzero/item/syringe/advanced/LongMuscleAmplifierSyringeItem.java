@@ -1,5 +1,7 @@
 package com.antatis.borderzero.item.syringe.advanced;
 
+import org.jetbrains.annotations.NotNull;
+
 import com.antatis.borderzero.item.syringe.SyringeItem;
 import com.antatis.borderzero.registry.ModItems;
 import net.minecraft.ChatFormatting;
@@ -18,13 +20,13 @@ public class LongMuscleAmplifierSyringeItem extends Item implements SyringeItem 
     private static final int STRENGTH_AMPLIFIER = 0;
     private static final int COOLDOWN_DURATION = 10 * 20;
     public LongMuscleAmplifierSyringeItem(Properties properties) { super(properties.stacksTo(64)); }
-    @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) { return useSyringe(level, player, hand); }
+    @Override public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) { return useSyringe(level, player, hand); }
     private InteractionResultHolder<ItemStack> useSyringe(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide) { player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, STRENGTH_DURATION, STRENGTH_AMPLIFIER)); addGroupCooldown(player); playUseSoundFromPlayer(level, player); stack = consumeAndReturnEmptySyringe(player, hand, stack); }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
-    @Override public Component getName(ItemStack stack) { return super.getName(stack).copy().withStyle(ChatFormatting.AQUA); }
+    @Override public @NotNull Component getName(@NotNull ItemStack stack) { return super.getName(stack).copy().withStyle(ChatFormatting.AQUA); }
     private static void addGroupCooldown(Player player) { addAll(player, COOLDOWN_DURATION); }
     public static void addAll(Player player, int cooldown) {
         player.getCooldowns().addCooldown(ModItems.MUSCLE_AMPLIFIER_SYRINGE.get(), cooldown); player.getCooldowns().addCooldown(ModItems.LONG_MUSCLE_AMPLIFIER_SYRINGE.get(), cooldown); player.getCooldowns().addCooldown(ModItems.PERSISTENT_MUSCLE_AMPLIFIER_SYRINGE.get(), cooldown); player.getCooldowns().addCooldown(ModItems.PERPETUAL_MUSCLE_AMPLIFIER_SYRINGE.get(), cooldown); player.getCooldowns().addCooldown(ModItems.STRONG_MUSCLE_AMPLIFIER_SYRINGE.get(), cooldown); player.getCooldowns().addCooldown(ModItems.CONDENSED_MUSCLE_AMPLIFIER_SYRINGE.get(), cooldown); player.getCooldowns().addCooldown(ModItems.VIOLENT_MUSCLE_AMPLIFIER_SYRINGE.get(), cooldown);

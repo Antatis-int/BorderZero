@@ -22,6 +22,8 @@
   "item.border_zero.energy_storing_light_dust": "§bEnergy-Accumulating Light Dust",
   "item.border_zero.dustlight_alloy_ingot_origin": "Raw Dustlight Alloy Ingot",
   "item.border_zero.dustlight_alloy_ingot": "Dustlight Alloy Ingot",
+  "item.border_zero.shining_crystal": "Shining Crystal",
+  "block.border_zero.shining_crystal_ore": "Shining Crystal Ore",
   "item.border_zero.empty_syringe": "Empty Syringe",
   "item.border_zero.long_term_purified_mixture": "Long-Term Purified Mixture",
   "item.border_zero.quick_effect_purified_mixture": "Strong Purified Mixture",
@@ -59,6 +61,7 @@
   "subtitles.border_zero.entity.micro_vespar_star.hurt": "Micro Vespar Star: Hurts",
   "subtitles.border_zero.entity.micro_vespar_star.death": "Micro Vespar Star: Dies",
   "subtitles.border_zero.entity.micro_vespar_star.laser_fire": "Micro Vespar Star: Fires",
+  "subtitles.border_zero.block.shining_crystal_ore.burst": "Shining Crystal Ore: Bursts",
 
   "advancements.border_zero.root.title": "Border Zero",
   "advancements.border_zero.root.description": "Amid the crevices of the world...",

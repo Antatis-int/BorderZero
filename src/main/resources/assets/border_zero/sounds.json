@@ -34,5 +34,11 @@
     "sounds": [
       "border_zero:entity/micro_vespar_star/laser_fire"
     ]
+  },
+  "block.shining_crystal_ore.burst": {
+    "subtitle": "subtitles.border_zero.block.shining_crystal_ore.burst",
+    "sounds": [
+      "border_zero:block/shining_crystal_ore"
+    ]
   }
 }
