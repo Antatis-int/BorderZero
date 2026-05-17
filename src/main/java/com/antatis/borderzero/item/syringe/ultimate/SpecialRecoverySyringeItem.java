@@ -40,6 +40,11 @@ public class SpecialRecoverySyringeItem extends Item implements RecoverySyringeI
     }
 
     @Override
+    public CooldownGroup getCooldownGroup() {
+        return CooldownGroup.RECOVERY;
+    }
+
+    @Override
     public boolean isFoil(ItemStack stack) {
         return true;
     }

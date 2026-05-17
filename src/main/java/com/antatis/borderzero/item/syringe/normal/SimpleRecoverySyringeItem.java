@@ -40,6 +40,11 @@ public class SimpleRecoverySyringeItem extends Item implements RecoverySyringeIt
     }
 
     @Override
+    public CooldownGroup getCooldownGroup() {
+        return CooldownGroup.RECOVERY;
+    }
+
+    @Override
     public SoundEvent getUseSound() {
         return ModSoundEvents.SYRINGE_USE.get();
     }

@@ -42,6 +42,11 @@ public class LastHealingSyringeItem extends Item implements RecoverySyringeItem 
     }
 
     @Override
+    public CooldownGroup getCooldownGroup() {
+        return CooldownGroup.HEALING;
+    }
+
+    @Override
     public SoundEvent getUseSound() {
         return ModSoundEvents.SYRINGE_USE.get();
     }

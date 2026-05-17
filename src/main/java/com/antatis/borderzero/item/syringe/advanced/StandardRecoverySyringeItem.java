@@ -40,6 +40,11 @@ public class StandardRecoverySyringeItem extends Item implements RecoverySyringe
     }
 
     @Override
+    public CooldownGroup getCooldownGroup() {
+        return CooldownGroup.RECOVERY;
+    }
+
+    @Override
     public Component getName(ItemStack stack) {
         return super.getName(stack).copy().withStyle(ChatFormatting.AQUA);
     }

@@ -1,5 +1,6 @@
 package com.antatis.borderzero.item.syringe;
 
+import com.antatis.borderzero.registry.ModItems;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -9,11 +10,18 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public interface RecoverySyringeItem extends SyringeItem {
+    enum CooldownGroup {
+        RECOVERY,
+        HEALING
+    }
+
     float getHealingRatio();
 
     MobEffectInstance getRecoveryEffect();
 
     int getCooldownDuration();
+
+    CooldownGroup getCooldownGroup();
 
     default InteractionResultHolder<ItemStack> useRecoverySyringe(Level level, Player player, InteractionHand hand, Item item) {
         ItemStack stack = player.getItemInHand(hand);
@@ -26,12 +34,31 @@ public interface RecoverySyringeItem extends SyringeItem {
                 player.addEffect(recoveryEffect);
             }
 
-            player.getCooldowns().addCooldown(item, getCooldownDuration());
+            addGroupCooldown(player);
             playUseSoundFromPlayer(level, player);
 
             consumeAndReturnEmptySyringe(player, stack);
         }
 
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+    }
+
+    default void addGroupCooldown(Player player) {
+        int cooldownDuration = getCooldownDuration();
+
+        switch (getCooldownGroup()) {
+            case RECOVERY:
+                player.getCooldowns().addCooldown(ModItems.SIMPLE_RECOVERY_SYRINGE.get(), cooldownDuration);
+                player.getCooldowns().addCooldown(ModItems.STANDARD_RECOVERY_SYRINGE.get(), cooldownDuration);
+                player.getCooldowns().addCooldown(ModItems.STRONG_RECOVERY_SYRINGE.get(), cooldownDuration);
+                player.getCooldowns().addCooldown(ModItems.SPECIAL_RECOVERY_SYRINGE.get(), cooldownDuration);
+                break;
+            case HEALING:
+                player.getCooldowns().addCooldown(ModItems.LAST_HEALING_SYRINGE.get(), cooldownDuration);
+                player.getCooldowns().addCooldown(ModItems.LONG_HEALING_SYRINGE.get(), cooldownDuration);
+                player.getCooldowns().addCooldown(ModItems.PERSISTENT_HEALING_SYRINGE.get(), cooldownDuration);
+                player.getCooldowns().addCooldown(ModItems.SPECIAL_HEALING_SYRINGE.get(), cooldownDuration);
+                break;
+        }
     }
 }

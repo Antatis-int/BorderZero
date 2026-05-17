@@ -42,6 +42,11 @@ public class LongHealingSyringeItem extends Item implements RecoverySyringeItem 
     }
 
     @Override
+    public CooldownGroup getCooldownGroup() {
+        return CooldownGroup.HEALING;
+    }
+
+    @Override
     public Component getName(ItemStack stack) {
         return super.getName(stack).copy().withStyle(ChatFormatting.AQUA);
     }

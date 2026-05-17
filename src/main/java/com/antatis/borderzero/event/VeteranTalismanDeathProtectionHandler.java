@@ -8,6 +8,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import top.theillusivec4.curios.api.CuriosApi;
@@ -60,6 +62,14 @@ public class VeteranTalismanDeathProtectionHandler {
                 VeteranTalismanItem.RESISTANCE_DURATION_TICKS,
                 VeteranTalismanItem.RESISTANCE_AMPLIFIER
         ));
+        entity.level().playSound(
+                null,
+                entity.blockPosition(),
+                SoundEvents.ELDER_GUARDIAN_CURSE,
+                SoundSource.PLAYERS,
+                1.0F,
+                1.0F
+        );
 
         CompoundTag persistentData = entity.getPersistentData();
         long cooldownUntil = gameTime + VeteranTalismanItem.COOLDOWN_TICKS;
