@@ -65,6 +65,7 @@
   "subtitles.border_zero.block.shining_crystal_ore.burst": "烁晶矿石：迸发",
   "enchantment.border_zero.origin_locking": "根源锁定",
   "effect.border_zero.regenerate_meltdown": "再生熔毁",
+  "effect.border_zero.ender_meltdown": "末影熔毁",
 
   "death.attack.blaster": "%1$s 在星光中湮为尘埃",
   "death.attack.blaster.player": "%1$s 在与 %2$s 的战斗中被星光湮为尘埃",

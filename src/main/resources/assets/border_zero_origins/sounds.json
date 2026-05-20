@@ -1,0 +1,12 @@
+{
+  "lyra_minus_one.meltdown_destruct": {
+    "sounds": [
+      "border_zero_origins:lyra_minus_one/meltdown_destruct"
+    ]
+  },
+  "lyra_minus_one.emp": {
+    "sounds": [
+      "border_zero_origins:lyra_minus_one/emp"
+    ]
+  }
+}

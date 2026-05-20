@@ -1,0 +1,6 @@
+{
+  "power.border_zero_origins.lyra_minus_one/emp_magnetic_burst.name": "EMP磁爆",
+  "power.border_zero_origins.lyra_minus_one/emp_magnetic_burst.description": "清空反应屏障，2秒后对周围生物造成魔法伤害并施加缓慢、虚弱、末影熔毁与失明。",
+  "power.border_zero_origins.lyra_minus_one/meltdown_self_destruct.name": "熔毁自爆",
+  "power.border_zero_origins.lyra_minus_one/meltdown_self_destruct.description": "清空反应屏障并过载机体，5.7秒后将自身生命降至1，对周围生物造成可穿墙的爆炸伤害与额外魔法伤害，并施加多种熔毁效果。"
+}

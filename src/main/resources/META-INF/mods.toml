@@ -51,6 +51,13 @@ versionRange="[4.4.9,)"
 ordering="NONE"
 side="BOTH"
 
+[[dependencies.border_zero]]
+modId="origins"
+mandatory=false
+versionRange="${origins_forge_version_range}"
+ordering="AFTER"
+side="BOTH"
+
 
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't

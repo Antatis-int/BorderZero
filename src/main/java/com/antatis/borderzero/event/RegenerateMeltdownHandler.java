@@ -31,7 +31,8 @@ public class RegenerateMeltdownHandler {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onMobEffectRemove(MobEffectEvent.Remove event) {
         if (event.getEffect() == ModEffects.REGENERATE_MELTDOWN.get()
-                && event.getEntity() != ALLOWED_REMOVAL_ENTITY.get()) {
+                && event.getEntity() != ALLOWED_REMOVAL_ENTITY.get()
+                && !EffectClearCommandRemoval.isEffectClearCommandRemoval()) {
             event.setCanceled(true);
         }
     }

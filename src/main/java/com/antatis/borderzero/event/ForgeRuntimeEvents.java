@@ -13,6 +13,7 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new OriginLockingDeathHandler());
         forgeEventBus.register(new OriginLockingSlotGuardHandler());
         forgeEventBus.register(new RegenerateMeltdownHandler());
+        forgeEventBus.register(new EnderMeltdownHandler());
         forgeEventBus.register(new EternalShiningStarPlainsSpawnFilterHandler());
     }
 }

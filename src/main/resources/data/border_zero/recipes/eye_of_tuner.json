@@ -6,8 +6,8 @@
     "GDG"
   ],
   "key": {
-    "G": { "item": "minecraft:gold_block" },
-    "D": { "item": "minecraft:diamond" },
+    "G": { "item": "border_zero:dustlight_alloy_ingot" },
+    "D": { "item": "border_zero:shining_crystal" },
     "N": { "item": "minecraft:nether_star" }
   },
   "result": {
