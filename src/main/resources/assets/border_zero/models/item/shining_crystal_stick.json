@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/stick",
+  "textures": {
+    "layer0": "border_zero:item/shining_crystal_stick"
+  }
+}

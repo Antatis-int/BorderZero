@@ -4,17 +4,25 @@ import com.antatis.borderzero.item.VeteranTalismanItem;
 import com.antatis.borderzero.registry.ModItems;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class VeteranTalismanDeathProtectionHandler {
@@ -48,9 +56,35 @@ public class VeteranTalismanDeathProtectionHandler {
         });
     }
 
+    @SubscribeEvent
+    public void onPlayerClone(PlayerEvent.Clone event) {
+        if (!event.isWasDeath()) {
+            return;
+        }
+
+        clearPlayerCooldown(event.getEntity());
+        clearHeldTalismanCooldownTags(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public void onLivingDrops(LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof Player)) {
+            return;
+        }
+
+        for (ItemEntity itemEntity : event.getDrops()) {
+            ItemStack stack = itemEntity.getItem();
+            if (stack.getItem() instanceof VeteranTalismanItem) {
+                VeteranTalismanItem.clearCooldownTag(stack);
+            }
+        }
+    }
+
     private static void preventDeath(LivingDamageEvent event, LivingEntity entity, SlotResult talisman, long gameTime) {
         event.setCanceled(true);
         event.setAmount(0.0F);
+
+        removeHarmfulEffects(entity);
 
         float recoveredHealth = Math.max(
                 1.0F,
@@ -85,5 +119,40 @@ public class VeteranTalismanDeathProtectionHandler {
                     VeteranTalismanItem.COOLDOWN_TICKS
             );
         }
+    }
+
+    private static void clearPlayerCooldown(Player player) {
+        player.getPersistentData().remove(VeteranTalismanItem.COOLDOWN_UNTIL_TAG);
+        player.getCooldowns().removeCooldown(ModItems.VETERAN_TALISMAN.get());
+    }
+
+    private static void clearHeldTalismanCooldownTags(Player player) {
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.getItem() instanceof VeteranTalismanItem) {
+                VeteranTalismanItem.clearCooldownTag(stack);
+            }
+        }
+
+        CuriosApi.getCuriosInventory(player).ifPresent(handler -> handler.findCurios(
+                stack -> stack.getItem() instanceof VeteranTalismanItem
+        ).forEach(slotResult -> VeteranTalismanItem.clearCooldownTag(slotResult.stack())));
+    }
+
+    private static void removeHarmfulEffects(LivingEntity entity) {
+        List<MobEffect> harmfulEffects = new ArrayList<>();
+        for (MobEffectInstance effectInstance : entity.getActiveEffects()) {
+            MobEffect effect = effectInstance.getEffect();
+            if (effect.getCategory() == MobEffectCategory.HARMFUL) {
+                harmfulEffects.add(effect);
+            }
+        }
+
+        RegenerateMeltdownHandler.allowRegenerateMeltdownRemoval(entity, () -> {
+            for (MobEffect effect : harmfulEffects) {
+                entity.removeEffect(effect);
+            }
+        });
     }
 }

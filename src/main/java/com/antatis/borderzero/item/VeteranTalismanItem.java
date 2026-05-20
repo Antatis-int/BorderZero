@@ -4,6 +4,7 @@ import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,12 +33,14 @@ public class VeteranTalismanItem extends CuriosItem {
     @Override
     public void curioTick(@NotNull SlotContext slotContext, @NotNull ItemStack stack) {
         super.curioTick(slotContext, stack);
-        long cooldownUntil = slotContext.entity().getPersistentData().getLong(COOLDOWN_UNTIL_TAG);
+        syncCooldownTag(slotContext.entity(), stack);
+    }
 
-        if (cooldownUntil > 0) {
-            stack.getOrCreateTag().putLong(COOLDOWN_UNTIL_TAG, cooldownUntil);
-        } else if (stack.hasTag()) {
-            stack.getTag().remove(COOLDOWN_UNTIL_TAG);
+    @Override
+    public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int slotId, boolean isSelected) {
+        super.inventoryTick(stack, level, entity, slotId, isSelected);
+        if (entity instanceof LivingEntity livingEntity) {
+            syncCooldownTag(livingEntity, stack);
         }
     }
 
@@ -68,5 +71,26 @@ public class VeteranTalismanItem extends CuriosItem {
                 minutes,
                 seconds
         ).withStyle(ChatFormatting.GRAY));
+    }
+
+    public static void clearCooldownTag(ItemStack stack) {
+        if (stack.hasTag()) {
+            stack.getTag().remove(COOLDOWN_UNTIL_TAG);
+        }
+    }
+
+    private static void syncCooldownTag(LivingEntity livingEntity, ItemStack stack) {
+        if (livingEntity.level().isClientSide) {
+            return;
+        }
+
+        long cooldownUntil = livingEntity.getPersistentData().getLong(COOLDOWN_UNTIL_TAG);
+        if (cooldownUntil > livingEntity.level().getGameTime()) {
+            stack.getOrCreateTag().putLong(COOLDOWN_UNTIL_TAG, cooldownUntil);
+            return;
+        }
+
+        livingEntity.getPersistentData().remove(COOLDOWN_UNTIL_TAG);
+        clearCooldownTag(stack);
     }
 }

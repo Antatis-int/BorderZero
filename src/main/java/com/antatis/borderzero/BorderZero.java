@@ -5,6 +5,8 @@ package com.antatis.borderzero;
 //import com.antatis.borderzero.world.level.dimension.ModNoiseParameters;
 //import com.antatis.borderzero.world.level.dimension.ModNoiseSettings;
 import com.antatis.borderzero.registry.ModEntities;
+import com.antatis.borderzero.registry.ModEnchantments;
+import com.antatis.borderzero.registry.ModEffects;
 import com.antatis.borderzero.registry.ModEvents;
 import com.antatis.borderzero.registry.ModBlocks;
 import com.antatis.borderzero.registry.ModCreativeModeTabs;
@@ -13,6 +15,12 @@ import com.antatis.borderzero.registry.ModSoundEvents;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
@@ -27,6 +35,8 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
+
+import java.util.Map;
 
 // The value here should match an entry in the META-INF/mods.toml file
 @Mod(BorderZero.MOD_ID)
@@ -49,6 +59,10 @@ public class BorderZero
         ModItems.register(modEventBus);
 
         ModSoundEvents.register(modEventBus);
+
+        ModEnchantments.register(modEventBus);
+
+        ModEffects.register(modEventBus);
 
         ModCreativeModeTabs.register(modEventBus);
 
@@ -96,6 +110,32 @@ public class BorderZero
         {
             event.accept(ModItems.EYE_OF_TUNER);
         }
+
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS && !hasOriginLockingBook(event))
+        {
+            event.accept(
+                    EnchantedBookItem.createForEnchantment(new EnchantmentInstance(
+                            ModEnchantments.ORIGIN_LOCKING.get(),
+                            ModEnchantments.ORIGIN_LOCKING.get().getMaxLevel()
+                    )),
+                    CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+            );
+        }
+    }
+
+    private static boolean hasOriginLockingBook(BuildCreativeModeTabContentsEvent event)
+    {
+        for (Map.Entry<ItemStack, CreativeModeTab.TabVisibility> entry : event.getEntries())
+        {
+            ItemStack stack = entry.getKey();
+            if (stack.is(Items.ENCHANTED_BOOK)
+                    && EnchantmentHelper.getEnchantments(stack).containsKey(ModEnchantments.ORIGIN_LOCKING.get()))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // You can use SubscribeEvent and let the Event Bus discover methods to call

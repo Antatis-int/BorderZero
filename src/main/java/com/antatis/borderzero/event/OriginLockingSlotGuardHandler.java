@@ -1,0 +1,145 @@
+package com.antatis.borderzero.event;
+
+import com.antatis.borderzero.enchantment.OriginLockingHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+public class OriginLockingSlotGuardHandler {
+    private static final long MAX_RECENT_GUARD_AGE = 40L;
+
+    @SubscribeEvent
+    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) {
+            return;
+        }
+
+        if (!(event.player instanceof ServerPlayer player)) {
+            return;
+        }
+
+        Inventory inventory = player.getInventory();
+        long gameTime = player.serverLevel().getGameTime();
+        boolean changed = false;
+
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            changed |= OriginLockingHelper.stampGuard(stack, player.getUUID(), slot, gameTime);
+        }
+
+        if (changed) {
+            inventory.setChanged();
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onItemToss(ItemTossEvent event) {
+        if (!(event.getPlayer() instanceof ServerPlayer player)) {
+            return;
+        }
+
+        if (restoreRecentGuardedStack(player, event.getEntity().getItem())) {
+            event.setCanceled(true);
+            event.getEntity().discard();
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || event.loadedFromDisk()) {
+            return;
+        }
+
+        if (!(event.getEntity() instanceof ItemEntity itemEntity)) {
+            return;
+        }
+
+        OriginLockingHelper.GuardInfo guardInfo = OriginLockingHelper.readGuard(itemEntity.getItem());
+        if (guardInfo == null || !isRecent(level, guardInfo)) {
+            return;
+        }
+
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(guardInfo.owner());
+        if (player != null && restoreGuardedStack(player, itemEntity.getItem(), guardInfo)) {
+            event.setCanceled(true);
+            itemEntity.discard();
+        }
+    }
+
+    private static boolean restoreRecentGuardedStack(ServerPlayer player, ItemStack stack) {
+        OriginLockingHelper.GuardInfo guardInfo = OriginLockingHelper.readGuard(stack);
+        if (guardInfo == null || !isRecent(player.serverLevel(), guardInfo)) {
+            return false;
+        }
+
+        return restoreGuardedStack(player, stack, guardInfo);
+    }
+
+    private static boolean restoreGuardedStack(ServerPlayer player, ItemStack stack, OriginLockingHelper.GuardInfo guardInfo) {
+        if (!player.getUUID().equals(guardInfo.owner()) || stack.isEmpty()) {
+            return false;
+        }
+
+        Inventory inventory = player.getInventory();
+        int slot = guardInfo.slot();
+        ItemStack restored = stack.copy();
+
+        if (slot >= 0 && slot < inventory.getContainerSize()) {
+            ItemStack current = inventory.getItem(slot);
+            if (current.isEmpty()) {
+                putInSlot(player, inventory, slot, restored);
+                stack.setCount(0);
+                return true;
+            }
+
+            if (ItemStack.isSameItemSameTags(current, restored)) {
+                mergeBackIntoCurrentSlot(current, restored);
+                inventory.setChanged();
+                player.containerMenu.broadcastChanges();
+                stack.setCount(0);
+                return true;
+            }
+        }
+
+        if (inventory.add(restored)) {
+            inventory.setChanged();
+            player.containerMenu.broadcastChanges();
+            stack.setCount(0);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static void putInSlot(ServerPlayer player, Inventory inventory, int slot, ItemStack stack) {
+        OriginLockingHelper.stampGuard(stack, player.getUUID(), slot, player.serverLevel().getGameTime());
+        inventory.setItem(slot, stack);
+        inventory.setChanged();
+        player.containerMenu.broadcastChanges();
+    }
+
+    private static void mergeBackIntoCurrentSlot(ItemStack current, ItemStack restored) {
+        if (!current.isStackable()) {
+            return;
+        }
+
+        int limit = current.getMaxStackSize();
+        int moved = Math.min(restored.getCount(), limit - current.getCount());
+        if (moved > 0) {
+            current.grow(moved);
+            restored.shrink(moved);
+        }
+    }
+
+    private static boolean isRecent(ServerLevel level, OriginLockingHelper.GuardInfo guardInfo) {
+        long age = level.getGameTime() - guardInfo.gameTime();
+        return age >= 0L && age <= MAX_RECENT_GUARD_AGE;
+    }
+}

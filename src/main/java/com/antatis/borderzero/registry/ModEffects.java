@@ -1,0 +1,21 @@
+package com.antatis.borderzero.registry;
+
+import com.antatis.borderzero.BorderZero;
+import com.antatis.borderzero.effect.RegenerateMeltdownEffect;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public class ModEffects {
+    public static final DeferredRegister<MobEffect> MOB_EFFECTS =
+            DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, BorderZero.MOD_ID);
+
+    public static final RegistryObject<MobEffect> REGENERATE_MELTDOWN =
+            MOB_EFFECTS.register("regenerate_meltdown", RegenerateMeltdownEffect::new);
+
+    public static void register(IEventBus eventBus) {
+        MOB_EFFECTS.register(eventBus);
+    }
+}

@@ -14,7 +14,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class ShiningCrystalOreSoundHandler {
-    private static final int SEARCH_RADIUS = 6;
+    private static final int SEARCH_RADIUS = 5;
     private static final double SEARCH_RADIUS_SQR = SEARCH_RADIUS * SEARCH_RADIUS;
     private static final String COOLDOWN_UNTIL_TAG = "BorderZeroShiningCrystalOreSoundCooldownUntil";
     private static final int MIN_COOLDOWN_TICKS = 40;

@@ -10,5 +10,9 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new VoidFallTeleportHandler());
         forgeEventBus.register(new SugarSolutionSyringeHandler());
         forgeEventBus.register(new ShiningCrystalOreSoundHandler());
+        forgeEventBus.register(new OriginLockingDeathHandler());
+        forgeEventBus.register(new OriginLockingSlotGuardHandler());
+        forgeEventBus.register(new RegenerateMeltdownHandler());
+        forgeEventBus.register(new EternalShiningStarPlainsSpawnFilterHandler());
     }
 }

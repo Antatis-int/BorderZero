@@ -67,6 +67,8 @@ public class ModItems {
             ITEMS.register("dustlight_alloy_ingot",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> SHINING_CRYSTAL =
             ITEMS.register("shining_crystal",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SHINING_CRYSTAL_STICK =
+            ITEMS.register("shining_crystal_stick",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> SHINING_CRYSTAL_ORE =
             ITEMS.register("shining_crystal_ore", () -> new BlockItem(
                     ModBlocks.SHINING_CRYSTAL_ORE.get(),

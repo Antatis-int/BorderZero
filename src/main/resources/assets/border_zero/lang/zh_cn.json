@@ -1,4 +1,4 @@
-﻿{
+{
   "generator.border_zero.eternal_shining_star_plains": "永烁星原",
 
   "message.border_zero.vibration_isolation_device.dimension_missing": "相位离振装置启动失败，未找到目标点。",
@@ -23,6 +23,7 @@
   "item.border_zero.dustlight_alloy_ingot_origin": "尘光合金原坯",
   "item.border_zero.dustlight_alloy_ingot": "尘光合金锭",
   "item.border_zero.shining_crystal": "烁光晶体",
+  "item.border_zero.shining_crystal_stick": "烁光晶棒",
   "block.border_zero.shining_crystal_ore": "烁晶矿石",
   "item.border_zero.empty_syringe": "空充剂瓿",
   "item.border_zero.long_term_purified_mixture": "长效型提纯混剂",
@@ -62,6 +63,8 @@
   "subtitles.border_zero.entity.micro_vespar_star.death": "微烁星体：死亡",
   "subtitles.border_zero.entity.micro_vespar_star.laser_fire": "微烁星体：发射射线",
   "subtitles.border_zero.block.shining_crystal_ore.burst": "烁晶矿石：迸发",
+  "enchantment.border_zero.origin_locking": "根源锁定",
+  "effect.border_zero.regenerate_meltdown": "再生熔毁",
 
   "death.attack.blaster": "%1$s 在星光中湮为尘埃",
   "death.attack.blaster.player": "%1$s 在与 %2$s 的战斗中被星光湮为尘埃",
