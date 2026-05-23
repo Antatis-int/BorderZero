@@ -18,7 +18,7 @@ public interface SyringeItem {
     }
 
     default float getUseSoundVolume() {
-        return 1.0F;
+        return 0.5F;
     }
 
     default float getUseSoundPitch() {

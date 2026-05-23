@@ -30,6 +30,6 @@
   "key": "key.origins.secondary_active",
   "cooldown": 6000,
   "hud_render": {
-    "bar_index": 4
+    "bar_index": 5
   }
 }

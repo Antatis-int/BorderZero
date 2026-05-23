@@ -1,0 +1,6 @@
+{
+  "type": "apoli:modify_player_spawn",
+  "dimension": "border_zero:eternal_shining_star_plains",
+  "dimension_distance_multiplier": 1.0,
+  "spawn_strategy": "center"
+}

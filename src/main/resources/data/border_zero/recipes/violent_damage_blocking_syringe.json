@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "border_zero:condensed_damage_blocking_syringe"
+    },
+    {
+      "item": "border_zero:special_activated_agent"
+    }
+  ],
+  "result": {
+    "item": "border_zero:violent_damage_blocking_syringe",
+    "count": 1
+  }
+}

@@ -82,6 +82,8 @@ public class ModItems {
             ITEMS.register("quick_effect_purified_mixture",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> EXTRACT_COAGULANT_MIXTURE =
             ITEMS.register("extract_coagulant_mixture",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SPECIAL_ACTIVATED_AGENT =
+            ITEMS.register("special_activated_agent",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> SIMPLE_RECOVERY_SYRINGE =
             ITEMS.register("simple_recovery_syringe",()->new SimpleRecoverySyringeItem(new Item.Properties()));
     public static final RegistryObject<Item> LAST_HEALING_SYRINGE =

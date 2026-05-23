@@ -42,6 +42,7 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModItems.LONG_TERM_PURIFIED_MIXTURE.get());
                         pOutput.accept(ModItems.QUICK_EFFECT_PURIFIED_MIXTURE.get());
                         pOutput.accept(ModItems.EXTRACT_COAGULANT_MIXTURE.get());
+                        pOutput.accept(ModItems.SPECIAL_ACTIVATED_AGENT.get());
                         pOutput.accept(ModItems.EMPTY_SYRINGE.get());
 
                         // Recovery syringes
