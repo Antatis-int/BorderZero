@@ -2,9 +2,11 @@ package com.antatis.borderzero.client;
 
 import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.registry.ModEffects;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -15,8 +17,9 @@ import net.minecraftforge.fml.common.Mod;
         value = Dist.CLIENT
 )
 public class BlackWhiteningClientEvents {
-    private static final ResourceLocation DESATURATE_SHADER = new ResourceLocation("shaders/post/desaturate.json");
-    private static boolean shaderLoaded;
+    private static final ResourceLocation DESATURATE_SHADER = ResourceLocation.fromNamespaceAndPath("minecraft", "shaders/post/desaturate.json");
+    private static CameraType lastCameraType = CameraType.FIRST_PERSON;
+    private static boolean blackWhiteningLoaded;
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
@@ -26,17 +29,39 @@ public class BlackWhiteningClientEvents {
 
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.gameRenderer == null) {
+            lastCameraType = CameraType.FIRST_PERSON;
+            blackWhiteningLoaded = false;
             return;
         }
 
-        boolean hasEffect = minecraft.player.hasEffect(ModEffects.BLACK_WHITENING.get());
+        CameraType cameraType = minecraft.options.getCameraType();
+        boolean hasBlackWhitening = minecraft.player.hasEffect(ModEffects.BLACK_WHITENING.get());
 
-        if (hasEffect && !shaderLoaded) {
+        if (hasBlackWhitening && (!cameraType.equals(lastCameraType) || !blackWhiteningLoaded || minecraft.gameRenderer.currentEffect() == null)) {
             minecraft.gameRenderer.loadEffect(DESATURATE_SHADER);
-            shaderLoaded = true;
-        } else if (!hasEffect && shaderLoaded) {
+            blackWhiteningLoaded = true;
+        } else if (!hasBlackWhitening && blackWhiteningLoaded) {
             minecraft.gameRenderer.shutdownEffect();
-            shaderLoaded = false;
+            blackWhiteningLoaded = false;
+        }
+
+        lastCameraType = cameraType;
+    }
+
+    @SubscribeEvent
+    public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+            return;
+        }
+
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.gameRenderer == null || minecraft.options.getCameraType().isFirstPerson()) {
+            return;
+        }
+
+        if (minecraft.player.hasEffect(ModEffects.BLACK_WHITENING.get())) {
+            minecraft.gameRenderer.loadEffect(DESATURATE_SHADER);
+            blackWhiteningLoaded = true;
         }
     }
 }

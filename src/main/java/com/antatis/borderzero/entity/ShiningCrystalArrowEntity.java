@@ -36,7 +36,7 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
     private static final int BURST_WAVES = 5;
     private static final int BURST_PARTICLES_PER_WAVE = 32;
     private static final double BURST_INITIAL_SPEED = 0.18D;
-    private static final float BURST_BASE_DAMAGE = 2.0F;
+    private static final float BURST_BASE_DAMAGE = 5.0F;
     private static final float MIN_DIRECT_HIT_DAMAGE = 1.0F;
     private static final float MAX_DIRECT_HIT_DAMAGE = 10.0F;
     private static final float POWER_BONUS_PER_LEVEL = 0.25F;

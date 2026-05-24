@@ -10,6 +10,7 @@ import com.antatis.borderzero.registry.ModEffects;
 import com.antatis.borderzero.registry.ModEvents;
 import com.antatis.borderzero.registry.ModBlocks;
 import com.antatis.borderzero.registry.ModCreativeModeTabs;
+import com.antatis.borderzero.registry.ModDispenserBehaviors;
 import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModSoundEvents;
@@ -97,6 +98,7 @@ public class BorderZero
     {
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
+        event.enqueueWork(ModDispenserBehaviors::register);
 
         if (Config.logDirtBlock)
             LOGGER.info("DIRT BLOCK >> {}", ForgeRegistries.BLOCKS.getKey(Blocks.DIRT));

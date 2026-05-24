@@ -16,5 +16,6 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new EnderMeltdownHandler());
         forgeEventBus.register(new BlackWhiteningHandler());
         forgeEventBus.register(new EternalShiningStarPlainsSpawnFilterHandler());
+        forgeEventBus.register(new EternalShiningStarPlainsGrassSpreadHandler());
     }
 }

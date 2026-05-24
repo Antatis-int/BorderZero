@@ -1,0 +1,25 @@
+package com.antatis.borderzero.registry;
+
+import com.antatis.borderzero.entity.ShiningCrystalArrowEntity;
+import net.minecraft.core.Position;
+import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DispenserBlock;
+
+public class ModDispenserBehaviors {
+    public static void register() {
+        DispenserBlock.registerBehavior(ModItems.SHINING_CRYSTAL_ARROW.get(), new AbstractProjectileDispenseBehavior() {
+            @Override
+            protected Projectile getProjectile(Level level, Position position, ItemStack stack) {
+                ShiningCrystalArrowEntity arrow = new ShiningCrystalArrowEntity(
+                        ModEntities.SHINING_CRYSTAL_ARROW.get(),
+                        level
+                );
+                arrow.setPos(position.x(), position.y(), position.z());
+                return arrow;
+            }
+        });
+    }
+}
