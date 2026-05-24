@@ -3,6 +3,7 @@ package com.antatis.borderzero.entity;
 import com.antatis.borderzero.entity.ai.MicroVesparStarCircleTargetGoal;
 import com.antatis.borderzero.entity.ai.MicroVesparStarWanderGoal;
 import com.antatis.borderzero.registry.ModDamageTypes;
+import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -591,7 +592,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
             Vec3 point = start.add(direction.scale(progress));
 
             serverLevel.sendParticles(
-                    ParticleTypes.END_ROD,
+                    ModParticles.SHINING_STAR_PARTICLE.get(),
                     point.x,
                     point.y,
                     point.z,

@@ -1,0 +1,267 @@
+package com.antatis.borderzero.entity;
+
+import com.antatis.borderzero.registry.ModDamageTypes;
+import com.antatis.borderzero.registry.ModEntities;
+import com.antatis.borderzero.registry.ModItems;
+import com.antatis.borderzero.registry.ModParticles;
+import com.antatis.borderzero.registry.ModSoundEvents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntity {
+    private static final double BURST_RADIUS = 4.0D;
+    private static final double PARTICLE_Y_OFFSET = -0.25D;
+    private static final int TRAIL_PARTICLE_COUNT = 2;
+    private static final int BURST_WAVES = 5;
+    private static final int BURST_PARTICLES_PER_WAVE = 32;
+    private static final double BURST_INITIAL_SPEED = 0.18D;
+    private static final float BURST_BASE_DAMAGE = 2.0F;
+    private static final float MIN_DIRECT_HIT_DAMAGE = 1.0F;
+    private static final float MAX_DIRECT_HIT_DAMAGE = 10.0F;
+    private static final float POWER_BONUS_PER_LEVEL = 0.25F;
+
+    private boolean burst;
+    private float launchPower = 1.0F;
+
+    private final AnimatableInstanceCache animationCache =
+            GeckoLibUtil.createInstanceCache(this);
+
+    public ShiningCrystalArrowEntity(EntityType<? extends ShiningCrystalArrowEntity> entityType, Level level) {
+        super(entityType, level);
+        configure();
+    }
+
+    public ShiningCrystalArrowEntity(Level level, LivingEntity owner) {
+        super(ModEntities.SHINING_CRYSTAL_ARROW.get(), owner, level);
+        configure();
+        applyPowerEnchantment(owner);
+    }
+
+    private void configure() {
+        this.setNoGravity(true);
+        this.pickup = Pickup.DISALLOWED;
+    }
+
+    @Override
+    public void shoot(double x, double y, double z, float velocity, float inaccuracy) {
+        this.launchPower = Mth.clamp(velocity / 3.0F, 0.0F, 1.0F);
+        super.shoot(x, y, z, velocity, inaccuracy);
+    }
+
+    @Override
+    public void shootFromRotation(Entity shooter, float xRot, float yRot, float pitchOffset, float velocity, float inaccuracy) {
+        this.launchPower = Mth.clamp(velocity / 3.0F, 0.0F, 1.0F);
+        super.shootFromRotation(shooter, xRot, yRot, pitchOffset, velocity, inaccuracy);
+    }
+
+    private void applyPowerEnchantment(LivingEntity owner) {
+        int powerLevel = EnchantmentHelper.getEnchantmentLevel(Enchantments.POWER_ARROWS, owner);
+        if (powerLevel > 0) {
+            this.setBaseDamage(this.getBaseDamage() + powerLevel * POWER_BONUS_PER_LEVEL);
+        }
+    }
+
+    @Override
+    public void tick() {
+        this.setNoGravity(true);
+        Vec3 movementBeforeTick = this.getDeltaMovement();
+        super.tick();
+        keepCurrentSpeed(movementBeforeTick);
+        spawnTrailParticles();
+    }
+
+    @Override
+    protected void onHitEntity(@NotNull EntityHitResult result) {
+        float directHitDamage = damageDirectHit(result.getEntity());
+        burst(result.getLocation(), directHitDamage);
+    }
+
+    @Override
+    protected void onHitBlock(@NotNull BlockHitResult result) {
+        burst(result.getLocation(), computeDirectHitDamage());
+    }
+
+    private void burst(Vec3 center, float directHitDamage) {
+        if (this.burst) {
+            return;
+        }
+
+        this.burst = true;
+
+        if (this.level() instanceof ServerLevel serverLevel) {
+            DamageSource damageSource = createBlasterDamageSource(serverLevel);
+            float burstDamage = BURST_BASE_DAMAGE + directHitDamage * 0.5F;
+            AABB area = AABB.ofSize(center, BURST_RADIUS * 2.0D, BURST_RADIUS * 2.0D, BURST_RADIUS * 2.0D);
+
+            Entity owner = this.getOwner();
+
+            for (LivingEntity target : serverLevel.getEntitiesOfClass(LivingEntity.class, area, Entity::isAlive)) {
+                if (target == owner) {
+                    continue;
+                }
+
+                if (target.distanceToSqr(center) <= BURST_RADIUS * BURST_RADIUS) {
+                    target.hurt(damageSource, burstDamage);
+                }
+            }
+
+            serverLevel.playSound(
+                    null,
+                    center.x,
+                    center.y,
+                    center.z,
+                    ModSoundEvents.SHINING_CRYSTAL_ARROW_HIT.get(),
+                    SoundSource.PLAYERS,
+                    1.2F,
+                    0.7F + serverLevel.random.nextFloat() * 0.6F
+            );
+            spawnBurstParticles(serverLevel, center.add(0.0D, PARTICLE_Y_OFFSET, 0.0D));
+        }
+
+        this.discard();
+    }
+
+    private float damageDirectHit(Entity target) {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return 0.0F;
+        }
+
+        float directDamage = computeDirectHitDamage();
+        target.hurt(createBlasterDamageSource(serverLevel), directDamage);
+        return directDamage;
+    }
+
+    private float computeDirectHitDamage() {
+        int damage = Mth.ceil(Mth.lerp(this.launchPower, MIN_DIRECT_HIT_DAMAGE, MAX_DIRECT_HIT_DAMAGE));
+
+        if (this.isCritArrow()) {
+            long bonus = this.random.nextInt(damage / 2 + 2);
+            damage = (int) Math.min(bonus + damage, Integer.MAX_VALUE);
+        }
+
+        return (float) damage;
+    }
+
+    private DamageSource createBlasterDamageSource(ServerLevel serverLevel) {
+        return new DamageSource(
+                serverLevel.registryAccess()
+                        .registryOrThrow(Registries.DAMAGE_TYPE)
+                        .getHolderOrThrow(ModDamageTypes.BLASTER),
+                this,
+                this.getOwner()
+        );
+    }
+
+    private static void spawnBurstParticles(ServerLevel serverLevel, Vec3 center) {
+        for (int wave = 0; wave < BURST_WAVES; wave++) {
+            double radius = BURST_RADIUS * (wave + 1) / BURST_WAVES;
+            double speed = BURST_INITIAL_SPEED * (1.0D - wave * 0.12D);
+
+            for (int i = 0; i < BURST_PARTICLES_PER_WAVE; i++) {
+                Vec3 direction = randomUnitVector(serverLevel);
+                Vec3 position = center.add(direction.scale(radius));
+
+                serverLevel.sendParticles(
+                        ModParticles.SHINING_STAR_PARTICLE.get(),
+                        position.x,
+                        position.y,
+                        position.z,
+                        0,
+                        direction.x,
+                        direction.y,
+                        direction.z,
+                        speed
+                );
+            }
+        }
+    }
+
+    private static Vec3 randomUnitVector(ServerLevel serverLevel) {
+        double x;
+        double y;
+        double z;
+        double lengthSquared;
+
+        do {
+            x = serverLevel.random.nextDouble() * 2.0D - 1.0D;
+            y = serverLevel.random.nextDouble() * 2.0D - 1.0D;
+            z = serverLevel.random.nextDouble() * 2.0D - 1.0D;
+            lengthSquared = x * x + y * y + z * z;
+        } while (lengthSquared <= 0.0001D || lengthSquared > 1.0D);
+
+        double length = Math.sqrt(lengthSquared);
+        return new Vec3(x / length, y / length, z / length);
+    }
+
+    private void keepCurrentSpeed(Vec3 movementBeforeTick) {
+        if (this.burst || !this.isAlive()) {
+            return;
+        }
+
+        double speedBeforeTick = movementBeforeTick.length();
+        Vec3 movementAfterTick = this.getDeltaMovement();
+
+        if (speedBeforeTick <= 0.0D || movementAfterTick.lengthSqr() <= 0.0D) {
+            return;
+        }
+
+        this.setDeltaMovement(movementAfterTick.normalize().scale(speedBeforeTick));
+    }
+
+    private void spawnTrailParticles() {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+
+        Vec3 movement = this.getDeltaMovement();
+        double speed = movement.length();
+        Vec3 backward = speed > 0.0D ? movement.normalize().scale(-0.25D) : Vec3.ZERO;
+
+        serverLevel.sendParticles(
+                ParticleTypes.END_ROD,
+                this.getX() + backward.x,
+                this.getY() + this.getBbHeight() * 0.5D + PARTICLE_Y_OFFSET + backward.y,
+                this.getZ() + backward.z,
+                TRAIL_PARTICLE_COUNT,
+                0.015D,
+                0.015D,
+                0.015D,
+                0.0D
+        );
+    }
+
+    @Override
+    protected @NotNull ItemStack getPickupItem() {
+        return new ItemStack(ModItems.SHINING_CRYSTAL_ARROW.get());
+    }
+
+    @Override
+    public void registerControllers(@NotNull AnimatableManager.ControllerRegistrar controllers) {
+    }
+
+    @Override
+    public @NotNull AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.animationCache;
+    }
+}

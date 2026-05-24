@@ -3,6 +3,7 @@ package com.antatis.borderzero.registry;
 import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.item.BasicForceEliminatorItem;
 import com.antatis.borderzero.item.EyeOfTunerItem;
+import com.antatis.borderzero.item.ShiningCrystalArrowItem;
 import com.antatis.borderzero.item.VeteranTalismanItem;
 import com.antatis.borderzero.item.syringe.advanced.LongHealingSyringeItem;
 import com.antatis.borderzero.item.syringe.advanced.FastHealingSyringeItem;
@@ -69,6 +70,8 @@ public class ModItems {
             ITEMS.register("shining_crystal",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> SHINING_CRYSTAL_STICK =
             ITEMS.register("shining_crystal_stick",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SHINING_CRYSTAL_ARROW =
+            ITEMS.register("shining_crystal_arrow", () -> new ShiningCrystalArrowItem(new Item.Properties()));
     public static final RegistryObject<Item> SHINING_CRYSTAL_ORE =
             ITEMS.register("shining_crystal_ore", () -> new BlockItem(
                     ModBlocks.SHINING_CRYSTAL_ORE.get(),

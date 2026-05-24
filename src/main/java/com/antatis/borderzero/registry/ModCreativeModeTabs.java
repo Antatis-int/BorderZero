@@ -27,6 +27,7 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModItems.DUSTLIGHT_ALLOY_INGOT.get());
                         pOutput.accept(ModItems.SHINING_CRYSTAL.get());
                         pOutput.accept(ModItems.SHINING_CRYSTAL_STICK.get());
+                        pOutput.accept(ModItems.SHINING_CRYSTAL_ARROW.get());
                         pOutput.accept(ModItems.SHINING_CRYSTAL_ORE.get());
 
                         pOutput.accept(ModItems.MICRO_VESPAR_STAR_SPAWN_EGG.get());

@@ -2,6 +2,7 @@ package com.antatis.borderzero.client;
 
 import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.client.renderer.MicroVesparStarRenderer;
+import com.antatis.borderzero.client.renderer.ShiningCrystalArrowRenderer;
 import com.antatis.borderzero.registry.ModEntities;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -20,6 +21,10 @@ public class ClientModEvents {
         event.registerEntityRenderer(
                 ModEntities.MICRO_VESPAR_STAR.get(),
                 MicroVesparStarRenderer::new
+        );
+        event.registerEntityRenderer(
+                ModEntities.SHINING_CRYSTAL_ARROW.get(),
+                ShiningCrystalArrowRenderer::new
         );
     }
 }

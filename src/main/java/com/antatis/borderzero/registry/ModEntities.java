@@ -2,6 +2,7 @@ package com.antatis.borderzero.registry;
 
 import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.entity.MicroVesparStarEntity;
+import com.antatis.borderzero.entity.ShiningCrystalArrowEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -21,6 +22,15 @@ public class ModEntities {
                             .clientTrackingRange(8)
                             .updateInterval(3)
                             .build("micro_vespar_star")
+            );
+
+    public static final RegistryObject<EntityType<ShiningCrystalArrowEntity>> SHINING_CRYSTAL_ARROW =
+            ENTITIES.register("shining_crystal_arrow", () ->
+                    EntityType.Builder.<ShiningCrystalArrowEntity>of(ShiningCrystalArrowEntity::new, MobCategory.MISC)
+                            .sized(0.5F, 0.5F)
+                            .clientTrackingRange(4)
+                            .updateInterval(20)
+                            .build("shining_crystal_arrow")
             );
 
     public static void register(IEventBus eventBus) {

@@ -11,6 +11,7 @@ import com.antatis.borderzero.registry.ModEvents;
 import com.antatis.borderzero.registry.ModBlocks;
 import com.antatis.borderzero.registry.ModCreativeModeTabs;
 import com.antatis.borderzero.registry.ModItems;
+import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModSoundEvents;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
@@ -59,6 +60,8 @@ public class BorderZero
         ModItems.register(modEventBus);
 
         ModSoundEvents.register(modEventBus);
+
+        ModParticles.register(modEventBus);
 
         ModEnchantments.register(modEventBus);
 
@@ -109,6 +112,7 @@ public class BorderZero
         if (event.getTabKey() == CreativeModeTabs.COMBAT)
         {
             event.accept(ModItems.EYE_OF_TUNER);
+            event.accept(ModItems.SHINING_CRYSTAL_ARROW);
         }
 
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS && !hasOriginLockingBook(event))

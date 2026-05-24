@@ -1,6 +1,7 @@
 package com.antatis.borderzero.registry;
 
 import com.antatis.borderzero.BorderZero;
+import com.antatis.borderzero.effect.BlackWhiteningEffect;
 import com.antatis.borderzero.effect.EnderMeltdownEffect;
 import com.antatis.borderzero.effect.RegenerateMeltdownEffect;
 import net.minecraft.world.effect.MobEffect;
@@ -18,6 +19,9 @@ public class ModEffects {
 
     public static final RegistryObject<MobEffect> ENDER_MELTDOWN =
             MOB_EFFECTS.register("ender_meltdown", EnderMeltdownEffect::new);
+
+    public static final RegistryObject<MobEffect> BLACK_WHITENING =
+            MOB_EFFECTS.register("black_whitening", BlackWhiteningEffect::new);
 
     public static void register(IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);

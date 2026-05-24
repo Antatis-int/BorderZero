@@ -1,0 +1,73 @@
+package com.antatis.borderzero.event;
+
+import com.antatis.borderzero.registry.ModEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.MobEffectEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class BlackWhiteningHandler {
+    private static final ThreadLocal<LivingEntity> ALLOWED_REMOVAL_ENTITY = new ThreadLocal<>();
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onMobEffectRemove(MobEffectEvent.Remove event) {
+        if (event.getEffect() == ModEffects.BLACK_WHITENING.get()
+                && event.getEntity() != ALLOWED_REMOVAL_ENTITY.get()
+                && !EffectClearCommandRemoval.isEffectClearCommandRemoval()) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onLivingChangeTarget(LivingChangeTargetEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (!(entity instanceof Mob mob)) {
+            return;
+        }
+
+        if (!hasBlackWhitening(mob)) {
+            return;
+        }
+
+        LivingEntity originalTarget = event.getNewTarget();
+        if (originalTarget == null) {
+            return;
+        }
+
+        List<LivingEntity> candidates = new ArrayList<>();
+        for (LivingEntity candidate : mob.level().getEntitiesOfClass(
+                LivingEntity.class,
+                mob.getBoundingBox().inflate(16.0D, 8.0D, 16.0D),
+                target -> target != mob
+                        && target.isAlive()
+                        && TargetingConditions.forCombat().test(mob, target)
+        )) {
+            candidates.add(candidate);
+        }
+
+        if (candidates.isEmpty()) {
+            return;
+        }
+
+        event.setNewTarget(candidates.get(mob.getRandom().nextInt(candidates.size())));
+    }
+
+    public static void allowBlackWhiteningRemoval(LivingEntity entity, Runnable action) {
+        ALLOWED_REMOVAL_ENTITY.set(entity);
+        try {
+            action.run();
+        } finally {
+            ALLOWED_REMOVAL_ENTITY.remove();
+        }
+    }
+
+    public static boolean hasBlackWhitening(LivingEntity entity) {
+        return entity.hasEffect(ModEffects.BLACK_WHITENING.get());
+    }
+}

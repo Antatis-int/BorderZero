@@ -40,5 +40,11 @@
     "sounds": [
       "border_zero:block/shining_crystal_ore"
     ]
+  },
+  "entity.shining_crystal_arrow.hit": {
+    "subtitle": "subtitles.border_zero.entity.shining_crystal_arrow.hit",
+    "sounds": [
+      "border_zero:entity/shining_crystal_arrow/hit"
+    ]
   }
 }
