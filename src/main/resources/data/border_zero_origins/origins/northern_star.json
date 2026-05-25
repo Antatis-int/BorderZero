@@ -14,7 +14,8 @@
 		"border_zero_origins:northern_star/unstable",
 		"border_zero_origins:northern_star/blaster",
 		"border_zero_origins:northern_star/energy",
-		"border_zero_origins:northern_star/charge"
+		"border_zero_origins:northern_star/charge",
+		"border_zero_origins:northern_star/astral_charge"
 	],
 	"icon":"border_zero:northern_star",
 	"impact":3

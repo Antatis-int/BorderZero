@@ -5,6 +5,7 @@ import com.antatis.borderzero.client.renderer.ChargedShiningCrystalArrowRenderer
 import com.antatis.borderzero.client.renderer.MicroVesparStarRenderer;
 import com.antatis.borderzero.client.renderer.ShiningCrystalArrowRenderer;
 import com.antatis.borderzero.registry.ModEntities;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -30,6 +31,10 @@ public class ClientModEvents {
         event.registerEntityRenderer(
                 ModEntities.CHARGED_SHINING_CRYSTAL_ARROW.get(),
                 ChargedShiningCrystalArrowRenderer::new
+        );
+        event.registerEntityRenderer(
+                ModEntities.NORTHERN_STAR_BEAM_ARROW.get(),
+                NoopRenderer::new
         );
     }
 }

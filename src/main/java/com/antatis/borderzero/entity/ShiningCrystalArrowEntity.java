@@ -147,6 +147,7 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
 
                 if (target.distanceToSqr(center) <= burstRadius * burstRadius) {
                     target.hurt(damageSource, burstDamage);
+                    onBurstAffectTarget(serverLevel, target, center);
                 }
             }
 
@@ -197,12 +198,16 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
         );
     }
 
-    private static void spawnBurstParticles(ServerLevel serverLevel, Vec3 center, double burstRadius) {
-        for (int wave = 0; wave < BURST_WAVES; wave++) {
-            double radius = burstRadius * (wave + 1) / BURST_WAVES;
-            double speed = BURST_INITIAL_SPEED * (1.0D - wave * 0.12D);
+    private void spawnBurstParticles(ServerLevel serverLevel, Vec3 center, double burstRadius) {
+        int burstWaves = getBurstWaves();
+        int particlesPerWave = getBurstParticlesPerWave();
+        double initialSpeed = getBurstInitialParticleSpeed();
 
-            for (int i = 0; i < BURST_PARTICLES_PER_WAVE; i++) {
+        for (int wave = 0; wave < burstWaves; wave++) {
+            double radius = burstRadius * (wave + 1) / burstWaves;
+            double speed = initialSpeed * (1.0D - wave * 0.12D);
+
+            for (int i = 0; i < particlesPerWave; i++) {
                 Vec3 direction = randomUnitVector(serverLevel);
                 Vec3 position = center.add(direction.scale(radius));
 
@@ -305,6 +310,21 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
 
     protected int getTrailParticleCount() {
         return TRAIL_PARTICLE_COUNT;
+    }
+
+    protected int getBurstWaves() {
+        return BURST_WAVES;
+    }
+
+    protected int getBurstParticlesPerWave() {
+        return BURST_PARTICLES_PER_WAVE;
+    }
+
+    protected double getBurstInitialParticleSpeed() {
+        return BURST_INITIAL_SPEED;
+    }
+
+    protected void onBurstAffectTarget(ServerLevel serverLevel, LivingEntity target, Vec3 center) {
     }
 
     @Override

@@ -1,0 +1,14 @@
+{
+	"type":"origins:action_over_time",
+	"entity_action":{
+		"type":"origins:change_resource",
+		"resource":"border_zero_origins:northern_star/energy",
+		"change":5
+	},
+	"interval":1,
+	"condition":{
+		"type":"origins:dimension",
+		"dimension":"border_zero:eternal_shining_star_plains"
+	},
+	"hidden":true
+}
