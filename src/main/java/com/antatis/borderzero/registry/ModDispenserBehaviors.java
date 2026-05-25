@@ -1,5 +1,6 @@
 package com.antatis.borderzero.registry;
 
+import com.antatis.borderzero.entity.ChargedShiningCrystalArrowEntity;
 import com.antatis.borderzero.entity.ShiningCrystalArrowEntity;
 import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
@@ -15,6 +16,17 @@ public class ModDispenserBehaviors {
             protected Projectile getProjectile(Level level, Position position, ItemStack stack) {
                 ShiningCrystalArrowEntity arrow = new ShiningCrystalArrowEntity(
                         ModEntities.SHINING_CRYSTAL_ARROW.get(),
+                        level
+                );
+                arrow.setPos(position.x(), position.y(), position.z());
+                return arrow;
+            }
+        });
+        DispenserBlock.registerBehavior(ModItems.CHARGED_SHINING_CRYSTAL_ARROW.get(), new AbstractProjectileDispenseBehavior() {
+            @Override
+            protected Projectile getProjectile(Level level, Position position, ItemStack stack) {
+                ChargedShiningCrystalArrowEntity arrow = new ChargedShiningCrystalArrowEntity(
+                        ModEntities.CHARGED_SHINING_CRYSTAL_ARROW.get(),
                         level
                 );
                 arrow.setPos(position.x(), position.y(), position.z());

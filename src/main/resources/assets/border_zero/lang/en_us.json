@@ -25,6 +25,7 @@
   "item.border_zero.shining_crystal": "Shining Crystal",
   "item.border_zero.shining_crystal_stick": "Shining Crystal Stick",
   "item.border_zero.shining_crystal_arrow": "Shining Crystal Arrow",
+  "item.border_zero.shining_crystal_arrow_mk2": "Charged Shining Crystal Arrow",
   "block.border_zero.shining_crystal_ore": "Shining Crystal Ore",
   "item.border_zero.empty_syringe": "Empty Syringe",
   "item.border_zero.long_term_purified_mixture": "Long-Term Purified Mixture",
@@ -58,6 +59,7 @@
   "item.border_zero.micro_vespar_star_spawn_egg": "Micro Floating Star Spirit Spawn Egg",
 
   "entity.border_zero.micro_vespar_star": "Micro Floating Star Spirit",
+  "entity.border_zero.shining_crystal_arrow_mk2": "Charged Shining Crystal Arrow",
   "subtitles.border_zero.item.syringe.use": "Syringe injects",
   "subtitles.border_zero.item.ultra_sugar_solution_syringe.use": "Tang laughs",
   "subtitles.border_zero.entity.micro_vespar_star.active": "Micro Floating Star Spirit: Oscillates",
@@ -66,6 +68,7 @@
   "subtitles.border_zero.entity.micro_vespar_star.laser_fire": "Micro Floating Star Spirit: Fires",
   "subtitles.border_zero.block.shining_crystal_ore.burst": "Shining Crystal Ore: Bursts",
   "subtitles.border_zero.entity.shining_crystal_arrow.hit": "Shining Crystal Arrow: Bursts",
+  "subtitles.border_zero.entity.shining_crystal_arrow_mk2.hit": "Charged Shining Crystal Arrow: Bursts",
   "enchantment.border_zero.origin_locking": "Origin Locking",
   "effect.border_zero.regenerate_meltdown": "Regenerate Meltdown",
   "effect.border_zero.ender_meltdown": "Ender Meltdown",

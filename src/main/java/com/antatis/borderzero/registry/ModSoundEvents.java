@@ -28,6 +28,8 @@ public class ModSoundEvents {
             registerVariableRange("block.shining_crystal_ore.burst");
     public static final RegistryObject<SoundEvent> SHINING_CRYSTAL_ARROW_HIT =
             registerVariableRange("entity.shining_crystal_arrow.hit");
+    public static final RegistryObject<SoundEvent> CHARGED_SHINING_CRYSTAL_ARROW_HIT =
+            registerVariableRange("entity.shining_crystal_arrow_mk2.hit");
 
     private static RegistryObject<SoundEvent> registerVariableRange(String name) {
         ResourceLocation location = ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, name);

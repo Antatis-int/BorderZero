@@ -5,10 +5,12 @@ import com.antatis.borderzero.registry.ModEntities;
 import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModSoundEvents;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -40,9 +42,11 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
     private static final float MIN_DIRECT_HIT_DAMAGE = 1.0F;
     private static final float MAX_DIRECT_HIT_DAMAGE = 10.0F;
     private static final float POWER_BONUS_PER_LEVEL = 0.25F;
+    private static final float FULLY_CHARGED_VELOCITY = 2.9F;
 
     private boolean burst;
     private float launchPower = 1.0F;
+    private boolean fullyCharged;
 
     private final AnimatableInstanceCache animationCache =
             GeckoLibUtil.createInstanceCache(this);
@@ -58,6 +62,12 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
         applyPowerEnchantment(owner);
     }
 
+    protected ShiningCrystalArrowEntity(EntityType<? extends ShiningCrystalArrowEntity> entityType, Level level, LivingEntity owner) {
+        super(entityType, owner, level);
+        configure();
+        applyPowerEnchantment(owner);
+    }
+
     private void configure() {
         this.setNoGravity(true);
         this.pickup = Pickup.DISALLOWED;
@@ -66,13 +76,26 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
     @Override
     public void shoot(double x, double y, double z, float velocity, float inaccuracy) {
         this.launchPower = Mth.clamp(velocity / 3.0F, 0.0F, 1.0F);
-        super.shoot(x, y, z, velocity, inaccuracy);
+        this.fullyCharged = velocity >= FULLY_CHARGED_VELOCITY;
+        super.shoot(x, y, z, velocity * getVelocityMultiplier(), inaccuracy);
+        this.setCritArrow(false);
     }
 
     @Override
     public void shootFromRotation(Entity shooter, float xRot, float yRot, float pitchOffset, float velocity, float inaccuracy) {
         this.launchPower = Mth.clamp(velocity / 3.0F, 0.0F, 1.0F);
-        super.shootFromRotation(shooter, xRot, yRot, pitchOffset, velocity, inaccuracy);
+        this.fullyCharged = velocity >= FULLY_CHARGED_VELOCITY;
+        super.shootFromRotation(shooter, xRot, yRot, pitchOffset, velocity * getVelocityMultiplier(), inaccuracy);
+        this.setCritArrow(false);
+    }
+
+    @Override
+    public void setCritArrow(boolean critArrow) {
+        if (critArrow) {
+            this.fullyCharged = true;
+        }
+
+        super.setCritArrow(false);
     }
 
     private void applyPowerEnchantment(LivingEntity owner) {
@@ -111,8 +134,9 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
 
         if (this.level() instanceof ServerLevel serverLevel) {
             DamageSource damageSource = createBlasterDamageSource(serverLevel);
-            float burstDamage = BURST_BASE_DAMAGE + directHitDamage * 0.5F;
-            AABB area = AABB.ofSize(center, BURST_RADIUS * 2.0D, BURST_RADIUS * 2.0D, BURST_RADIUS * 2.0D);
+            float burstDamage = getBurstBaseDamage() + directHitDamage * getBurstDirectHitDamageMultiplier();
+            double burstRadius = getBurstRadius();
+            AABB area = AABB.ofSize(center, burstRadius * 2.0D, burstRadius * 2.0D, burstRadius * 2.0D);
 
             Entity owner = this.getOwner();
 
@@ -121,7 +145,7 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
                     continue;
                 }
 
-                if (target.distanceToSqr(center) <= BURST_RADIUS * BURST_RADIUS) {
+                if (target.distanceToSqr(center) <= burstRadius * burstRadius) {
                     target.hurt(damageSource, burstDamage);
                 }
             }
@@ -131,12 +155,12 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
                     center.x,
                     center.y,
                     center.z,
-                    ModSoundEvents.SHINING_CRYSTAL_ARROW_HIT.get(),
+                    getBurstSound().get(),
                     SoundSource.PLAYERS,
                     1.2F,
                     0.7F + serverLevel.random.nextFloat() * 0.6F
             );
-            spawnBurstParticles(serverLevel, center.add(0.0D, PARTICLE_Y_OFFSET, 0.0D));
+            spawnBurstParticles(serverLevel, center.add(0.0D, PARTICLE_Y_OFFSET, 0.0D), burstRadius);
         }
 
         this.discard();
@@ -155,12 +179,12 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
     private float computeDirectHitDamage() {
         int damage = Mth.ceil(Mth.lerp(this.launchPower, MIN_DIRECT_HIT_DAMAGE, MAX_DIRECT_HIT_DAMAGE));
 
-        if (this.isCritArrow()) {
+        if (this.fullyCharged) {
             long bonus = this.random.nextInt(damage / 2 + 2);
             damage = (int) Math.min(bonus + damage, Integer.MAX_VALUE);
         }
 
-        return (float) damage;
+        return damage * getDirectHitDamageMultiplier();
     }
 
     private DamageSource createBlasterDamageSource(ServerLevel serverLevel) {
@@ -173,9 +197,9 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
         );
     }
 
-    private static void spawnBurstParticles(ServerLevel serverLevel, Vec3 center) {
+    private static void spawnBurstParticles(ServerLevel serverLevel, Vec3 center, double burstRadius) {
         for (int wave = 0; wave < BURST_WAVES; wave++) {
-            double radius = BURST_RADIUS * (wave + 1) / BURST_WAVES;
+            double radius = burstRadius * (wave + 1) / BURST_WAVES;
             double speed = BURST_INITIAL_SPEED * (1.0D - wave * 0.12D);
 
             for (int i = 0; i < BURST_PARTICLES_PER_WAVE; i++) {
@@ -239,16 +263,48 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
         Vec3 backward = speed > 0.0D ? movement.normalize().scale(-0.25D) : Vec3.ZERO;
 
         serverLevel.sendParticles(
-                ParticleTypes.END_ROD,
+                getTrailParticleType(),
                 this.getX() + backward.x,
                 this.getY() + this.getBbHeight() * 0.5D + PARTICLE_Y_OFFSET + backward.y,
                 this.getZ() + backward.z,
-                TRAIL_PARTICLE_COUNT,
+                getTrailParticleCount(),
                 0.015D,
                 0.015D,
                 0.015D,
                 0.0D
         );
+    }
+
+    protected float getVelocityMultiplier() {
+        return 1.0F;
+    }
+
+    protected float getDirectHitDamageMultiplier() {
+        return 1.0F;
+    }
+
+    protected float getBurstBaseDamage() {
+        return BURST_BASE_DAMAGE;
+    }
+
+    protected float getBurstDirectHitDamageMultiplier() {
+        return 0.5F;
+    }
+
+    protected double getBurstRadius() {
+        return BURST_RADIUS;
+    }
+
+    protected net.minecraftforge.registries.RegistryObject<SoundEvent> getBurstSound() {
+        return ModSoundEvents.SHINING_CRYSTAL_ARROW_HIT;
+    }
+
+    protected ParticleOptions getTrailParticleType() {
+        return ParticleTypes.END_ROD;
+    }
+
+    protected int getTrailParticleCount() {
+        return TRAIL_PARTICLE_COUNT;
     }
 
     @Override

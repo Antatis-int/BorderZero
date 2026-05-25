@@ -1,6 +1,7 @@
 package com.antatis.borderzero.registry;
 
 import com.antatis.borderzero.BorderZero;
+import com.antatis.borderzero.entity.ChargedShiningCrystalArrowEntity;
 import com.antatis.borderzero.entity.MicroVesparStarEntity;
 import com.antatis.borderzero.entity.ShiningCrystalArrowEntity;
 import net.minecraft.world.entity.EntityType;
@@ -31,6 +32,15 @@ public class ModEntities {
                             .clientTrackingRange(4)
                             .updateInterval(20)
                             .build("shining_crystal_arrow")
+            );
+
+    public static final RegistryObject<EntityType<ChargedShiningCrystalArrowEntity>> CHARGED_SHINING_CRYSTAL_ARROW =
+            ENTITIES.register("shining_crystal_arrow_mk2", () ->
+                    EntityType.Builder.<ChargedShiningCrystalArrowEntity>of(ChargedShiningCrystalArrowEntity::new, MobCategory.MISC)
+                            .sized(0.5F, 0.5F)
+                            .clientTrackingRange(4)
+                            .updateInterval(20)
+                            .build("shining_crystal_arrow_mk2")
             );
 
     public static void register(IEventBus eventBus) {

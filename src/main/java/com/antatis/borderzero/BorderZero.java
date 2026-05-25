@@ -115,6 +115,7 @@ public class BorderZero
         {
             event.accept(ModItems.EYE_OF_TUNER);
             event.accept(ModItems.SHINING_CRYSTAL_ARROW);
+            event.accept(ModItems.CHARGED_SHINING_CRYSTAL_ARROW);
         }
 
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS && !hasOriginLockingBook(event))

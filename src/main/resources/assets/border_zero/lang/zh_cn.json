@@ -25,6 +25,7 @@
   "item.border_zero.shining_crystal": "烁光晶体",
   "item.border_zero.shining_crystal_stick": "烁光晶棒",
   "item.border_zero.shining_crystal_arrow": "闪晶矢",
+  "item.border_zero.shining_crystal_arrow_mk2": "充能闪晶矢",
   "block.border_zero.shining_crystal_ore": "烁晶矿石",
   "item.border_zero.empty_syringe": "空充剂瓿",
   "item.border_zero.long_term_purified_mixture": "长效型提纯混剂",
@@ -58,6 +59,7 @@
   "item.border_zero.micro_vespar_star_spawn_egg": "生成 微浮星灵",
 
   "entity.border_zero.micro_vespar_star": "微浮星灵",
+  "entity.border_zero.shining_crystal_arrow_mk2": "充能闪晶矢",
   "subtitles.border_zero.item.syringe.use": "充剂注入",
   "subtitles.border_zero.item.ultra_sugar_solution_syringe.use": "唐笑",
   "subtitles.border_zero.entity.micro_vespar_star.active": "微浮星灵：震荡",
@@ -66,6 +68,7 @@
   "subtitles.border_zero.entity.micro_vespar_star.laser_fire": "微浮星灵：发射射线",
   "subtitles.border_zero.block.shining_crystal_ore.burst": "烁晶矿石：迸发",
   "subtitles.border_zero.entity.shining_crystal_arrow.hit": "闪晶矢：爆散",
+  "subtitles.border_zero.entity.shining_crystal_arrow_mk2.hit": "充能闪晶矢：爆散",
   "enchantment.border_zero.origin_locking": "根源锁定",
   "effect.border_zero.regenerate_meltdown": "再生熔毁",
   "effect.border_zero.ender_meltdown": "末影熔毁",

@@ -46,5 +46,11 @@
     "sounds": [
       "border_zero:entity/shining_crystal_arrow/hit"
     ]
+  },
+  "entity.shining_crystal_arrow_mk2.hit": {
+    "subtitle": "subtitles.border_zero.entity.shining_crystal_arrow_mk2.hit",
+    "sounds": [
+      "border_zero:entity/shining_crystal_arrow_mk2/shining_crystal_arrow_mk2"
+    ]
   }
 }
