@@ -11,6 +11,7 @@ import com.antatis.borderzero.registry.ModEvents;
 import com.antatis.borderzero.registry.ModBlocks;
 import com.antatis.borderzero.registry.ModCreativeModeTabs;
 import com.antatis.borderzero.registry.ModDispenserBehaviors;
+import com.antatis.borderzero.registry.ModRegistryChecks;
 import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModSoundEvents;
@@ -98,7 +99,10 @@ public class BorderZero
     {
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
-        event.enqueueWork(ModDispenserBehaviors::register);
+        event.enqueueWork(() -> {
+            ModRegistryChecks.verifyRequiredEntries();
+            ModDispenserBehaviors.register();
+        });
 
         if (Config.logDirtBlock)
             LOGGER.info("DIRT BLOCK >> {}", ForgeRegistries.BLOCKS.getKey(Blocks.DIRT));
@@ -113,9 +117,9 @@ public class BorderZero
     {
         if (event.getTabKey() == CreativeModeTabs.COMBAT)
         {
-            event.accept(ModItems.EYE_OF_TUNER);
-            event.accept(ModItems.SHINING_CRYSTAL_ARROW);
-            event.accept(ModItems.CHARGED_SHINING_CRYSTAL_ARROW);
+            event.accept(ModRegistryChecks.requirePresent(ModItems.EYE_OF_TUNER));
+            event.accept(ModRegistryChecks.requirePresent(ModItems.SHINING_CRYSTAL_ARROW));
+            event.accept(ModRegistryChecks.requirePresent(ModItems.CHARGED_SHINING_CRYSTAL_ARROW));
         }
 
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS && !hasOriginLockingBook(event))

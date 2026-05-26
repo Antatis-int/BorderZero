@@ -35,7 +35,7 @@ public class BlackWhiteningClientEvents {
         }
 
         CameraType cameraType = minecraft.options.getCameraType();
-        boolean hasBlackWhitening = minecraft.player.hasEffect(ModEffects.BLACK_WHITENING.get());
+        boolean hasBlackWhitening = ModEffects.hasBlackWhitening(minecraft.player);
 
         if (hasBlackWhitening && (!cameraType.equals(lastCameraType) || !blackWhiteningLoaded || minecraft.gameRenderer.currentEffect() == null)) {
             minecraft.gameRenderer.loadEffect(DESATURATE_SHADER);
@@ -59,7 +59,7 @@ public class BlackWhiteningClientEvents {
             return;
         }
 
-        if (minecraft.player.hasEffect(ModEffects.BLACK_WHITENING.get())) {
+        if (ModEffects.hasBlackWhitening(minecraft.player)) {
             minecraft.gameRenderer.loadEffect(DESATURATE_SHADER);
             blackWhiteningLoaded = true;
         }

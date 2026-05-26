@@ -1,6 +1,7 @@
 package com.antatis.borderzero.entity;
 
 import com.antatis.borderzero.registry.ModEntities;
+import com.antatis.borderzero.registry.ModEffects;
 import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModSoundEvents;
@@ -18,7 +19,7 @@ import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
 
 public class NorthernStarBeamArrowEntity extends ShiningCrystalArrowEntity {
-    private static final int MAX_FLIGHT_TICKS = 60;
+    private static final int MAX_FLIGHT_TICKS = 120;
     private static final int SUPPRESSION_DURATION_TICKS = 100;
 
     public NorthernStarBeamArrowEntity(EntityType<? extends NorthernStarBeamArrowEntity> entityType, Level level) {
@@ -44,8 +45,8 @@ public class NorthernStarBeamArrowEntity extends ShiningCrystalArrowEntity {
     }
 
     @Override
-    protected float getDirectHitDamageMultiplier() {
-        return 0.4F;
+    protected float computeDirectHitDamage() {
+        return 10.0F;
     }
 
     @Override
@@ -55,12 +56,12 @@ public class NorthernStarBeamArrowEntity extends ShiningCrystalArrowEntity {
 
     @Override
     protected float getBurstDirectHitDamageMultiplier() {
-        return 0.0F;
+        return 0.5F;
     }
 
     @Override
     protected double getBurstRadius() {
-        return 8.0D;
+        return 4.0D;
     }
 
     @Override
@@ -80,22 +81,22 @@ public class NorthernStarBeamArrowEntity extends ShiningCrystalArrowEntity {
 
     @Override
     protected int getBurstWaves() {
-        return 8;
+        return 5;
     }
 
     @Override
     protected int getBurstParticlesPerWave() {
-        return 48;
+        return 32;
     }
 
     @Override
     protected double getBurstInitialParticleSpeed() {
-        return 0.24D;
+        return 0.18D;
     }
 
     @Override
     protected void onBurstAffectTarget(ServerLevel serverLevel, LivingEntity target, Vec3 center) {
-        target.addEffect(new MobEffectInstance(MobEffects.WITHER, SUPPRESSION_DURATION_TICKS, 1, false, true));
+        target.addEffect(new MobEffectInstance(ModEffects.REGENERATE_MELTDOWN.get(), SUPPRESSION_DURATION_TICKS, 0, false, true));
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, SUPPRESSION_DURATION_TICKS, 5, false, true));
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SUPPRESSION_DURATION_TICKS, 5, false, true));
         target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SUPPRESSION_DURATION_TICKS, 5, false, true));

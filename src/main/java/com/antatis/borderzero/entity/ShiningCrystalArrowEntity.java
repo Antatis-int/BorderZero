@@ -5,6 +5,7 @@ import com.antatis.borderzero.registry.ModEntities;
 import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModSoundEvents;
+import java.util.Optional;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -16,14 +17,17 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -109,6 +113,11 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
     public void tick() {
         this.setNoGravity(true);
         Vec3 movementBeforeTick = this.getDeltaMovement();
+
+        if (handleFriendlyFireBlockedPlayerHit(movementBeforeTick)) {
+            return;
+        }
+
         super.tick();
         keepCurrentSpeed(movementBeforeTick);
         spawnTrailParticles();
@@ -146,8 +155,9 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
                 }
 
                 if (target.distanceToSqr(center) <= burstRadius * burstRadius) {
-                    target.hurt(damageSource, burstDamage);
-                    onBurstAffectTarget(serverLevel, target, center);
+                    if (target.hurt(damageSource, burstDamage)) {
+                        onBurstAffectTarget(serverLevel, target, center);
+                    }
                 }
             }
 
@@ -173,11 +183,62 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
         }
 
         float directDamage = computeDirectHitDamage();
-        target.hurt(createBlasterDamageSource(serverLevel), directDamage);
-        return directDamage;
+        return target.hurt(createBlasterDamageSource(serverLevel), directDamage) ? directDamage : 0.0F;
     }
 
-    private float computeDirectHitDamage() {
+    private boolean handleFriendlyFireBlockedPlayerHit(Vec3 movement) {
+        if (!(this.level() instanceof ServerLevel serverLevel) || this.burst || !this.isAlive()) {
+            return false;
+        }
+
+        Entity owner = this.getOwner();
+        if (!(owner instanceof Player ownerPlayer) || movement.lengthSqr() <= 0.0D) {
+            return false;
+        }
+
+        Vec3 start = this.position();
+        Vec3 end = start.add(movement);
+        HitResult blockHit = serverLevel.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (blockHit.getType() != HitResult.Type.MISS) {
+            end = blockHit.getLocation();
+        }
+
+        AABB scanBox = this.getBoundingBox().expandTowards(movement).inflate(1.0D);
+        Player target = findFriendlyFireBlockedPlayer(serverLevel, ownerPlayer, start, end, scanBox);
+        if (target == null) {
+            return false;
+        }
+
+        this.onHitEntity(new EntityHitResult(target));
+        return true;
+    }
+
+    private Player findFriendlyFireBlockedPlayer(ServerLevel serverLevel, Player ownerPlayer, Vec3 start, Vec3 end, AABB scanBox) {
+        double closestDistance = Double.MAX_VALUE;
+        Player closestTarget = null;
+
+        for (Player target : serverLevel.getEntitiesOfClass(Player.class, scanBox, Entity::canBeHitByProjectile)) {
+            if (target == ownerPlayer || target.getRootVehicle() == ownerPlayer.getRootVehicle() || ownerPlayer.canHarmPlayer(target)) {
+                continue;
+            }
+
+            AABB targetBox = target.getBoundingBox().inflate(0.3D);
+            Optional<Vec3> hitLocation = targetBox.clip(start, end);
+            if (hitLocation.isEmpty()) {
+                continue;
+            }
+
+            double distance = start.distanceToSqr(hitLocation.get());
+            if (distance < closestDistance) {
+                closestDistance = distance;
+                closestTarget = target;
+            }
+        }
+
+        return closestTarget;
+    }
+
+    protected float computeDirectHitDamage() {
         int damage = Mth.ceil(Mth.lerp(this.launchPower, MIN_DIRECT_HIT_DAMAGE, MAX_DIRECT_HIT_DAMAGE));
 
         if (this.fullyCharged) {

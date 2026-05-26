@@ -15,70 +15,70 @@ public class ModCreativeModeTabs {
 
     public static final RegistryObject<CreativeModeTab> BORDER_ZERO_TAB =
             CREATIVE_MODE_TABS.register("border_zero_tab", () -> CreativeModeTab.builder()
-                    .icon(() -> new ItemStack(ModItems.BORDER_ZERO_TAB_ICON.get()))
+                    .icon(() -> new ItemStack(ModRegistryChecks.requirePresent(ModItems.BORDER_ZERO_TAB_ICON)))
                     .title(Component.translatable("itemGroup.border_zero_tab"))
                     .displayItems((pParameters,pOutput)->{
-                        pOutput.accept(ModItems.EYE_OF_TUNER.get());
-                        pOutput.accept(ModItems.BASIC_FORCE_ELIMINATOR.get());
-                        pOutput.accept(ModItems.VETERAN_TALISMAN.get());
-                        pOutput.accept(ModItems.VIBRATION_ISOLATION_DEVICE.get());
-                        pOutput.accept(ModItems.ENERGY_STORING_LIGHT_DUST.get());
-                        pOutput.accept(ModItems.DUSTLIGHT_ALLOY_INGOT_ORIGIN.get());
-                        pOutput.accept(ModItems.DUSTLIGHT_ALLOY_INGOT.get());
-                        pOutput.accept(ModItems.SHINING_CRYSTAL.get());
-                        pOutput.accept(ModItems.SHINING_CRYSTAL_STICK.get());
-                        pOutput.accept(ModItems.SHINING_CRYSTAL_ARROW.get());
-                        pOutput.accept(ModItems.CHARGED_SHINING_CRYSTAL_ARROW.get());
-                        pOutput.accept(ModItems.SHINING_CRYSTAL_ORE.get());
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.EYE_OF_TUNER));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.BASIC_FORCE_ELIMINATOR));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.VETERAN_TALISMAN));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.VIBRATION_ISOLATION_DEVICE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.ENERGY_STORING_LIGHT_DUST));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_ALLOY_INGOT_ORIGIN));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_ALLOY_INGOT));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.SHINING_CRYSTAL));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.SHINING_CRYSTAL_STICK));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.SHINING_CRYSTAL_ARROW));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.CHARGED_SHINING_CRYSTAL_ARROW));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.SHINING_CRYSTAL_ORE));
 
-                        pOutput.accept(ModItems.MICRO_VESPAR_STAR_SPAWN_EGG.get());
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.MICRO_VESPAR_STAR_SPAWN_EGG));
                     }).build()
             );
     public static final RegistryObject<CreativeModeTab> BORDER_ZERO_SYRINGE_TAB =
             CREATIVE_MODE_TABS.register("border_zero_syringe_tab", () -> CreativeModeTab.builder()
-                    .icon(() -> new ItemStack(ModItems.EMPTY_SYRINGE.get()))
+                    .icon(() -> new ItemStack(ModRegistryChecks.requirePresent(ModItems.EMPTY_SYRINGE)))
                     .title(Component.translatable("itemGroup.border_zero_syringe_tab"))
                     .withTabsBefore(BORDER_ZERO_TAB.getId())
                     .displayItems((pParameters,pOutput)->{
                         // Materials and base syringe components
-                        pOutput.accept(ModItems.LONG_TERM_PURIFIED_MIXTURE.get());
-                        pOutput.accept(ModItems.QUICK_EFFECT_PURIFIED_MIXTURE.get());
-                        pOutput.accept(ModItems.EXTRACT_COAGULANT_MIXTURE.get());
-                        pOutput.accept(ModItems.SPECIAL_ACTIVATED_AGENT.get());
-                        pOutput.accept(ModItems.EMPTY_SYRINGE.get());
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.LONG_TERM_PURIFIED_MIXTURE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.QUICK_EFFECT_PURIFIED_MIXTURE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.EXTRACT_COAGULANT_MIXTURE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.SPECIAL_ACTIVATED_AGENT));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.EMPTY_SYRINGE));
 
                         // Recovery syringes
-                        pOutput.accept(ModItems.SIMPLE_RECOVERY_SYRINGE.get());
-                        pOutput.accept(ModItems.STANDARD_RECOVERY_SYRINGE.get());
-                        pOutput.accept(ModItems.STRONG_RECOVERY_SYRINGE.get());
-                        pOutput.accept(ModItems.SPECIAL_RECOVERY_SYRINGE.get());
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.SIMPLE_RECOVERY_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.STANDARD_RECOVERY_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.STRONG_RECOVERY_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.SPECIAL_RECOVERY_SYRINGE));
 
                         // Healing syringes
-                        pOutput.accept(ModItems.LAST_HEALING_SYRINGE.get());
-                        pOutput.accept(ModItems.LONG_HEALING_SYRINGE.get());
-                        pOutput.accept(ModItems.FAST_HEALING_SYRINGE.get());
-                        pOutput.accept(ModItems.PERSISTENT_HEALING_SYRINGE.get());
-                        pOutput.accept(ModItems.CONDENSED_HEALING_SYRINGE.get());
-                        pOutput.accept(ModItems.SPECIAL_HEALING_SYRINGE.get());
-                        pOutput.accept(ModItems.VIOLENT_HEALING_SYRINGE.get());
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.LAST_HEALING_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.LONG_HEALING_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.FAST_HEALING_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.PERSISTENT_HEALING_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.CONDENSED_HEALING_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.SPECIAL_HEALING_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.VIOLENT_HEALING_SYRINGE));
 
                         // Sugar solution syringes
-                        pOutput.accept(ModItems.SUGAR_SOLUTION_SYRINGE.get());
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.SUGAR_SOLUTION_SYRINGE));
 
                         // Muscle amplifier syringes
-                        pOutput.accept(ModItems.MUSCLE_AMPLIFIER_SYRINGE.get());
-                        pOutput.accept(ModItems.LONG_MUSCLE_AMPLIFIER_SYRINGE.get());
-                        pOutput.accept(ModItems.STRONG_MUSCLE_AMPLIFIER_SYRINGE.get());
-                        pOutput.accept(ModItems.PERSISTENT_MUSCLE_AMPLIFIER_SYRINGE.get());
-                        pOutput.accept(ModItems.CONDENSED_MUSCLE_AMPLIFIER_SYRINGE.get());
-                        pOutput.accept(ModItems.PERPETUAL_MUSCLE_AMPLIFIER_SYRINGE.get());
-                        pOutput.accept(ModItems.VIOLENT_MUSCLE_AMPLIFIER_SYRINGE.get());
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.MUSCLE_AMPLIFIER_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.LONG_MUSCLE_AMPLIFIER_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.STRONG_MUSCLE_AMPLIFIER_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.PERSISTENT_MUSCLE_AMPLIFIER_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.CONDENSED_MUSCLE_AMPLIFIER_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.PERPETUAL_MUSCLE_AMPLIFIER_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.VIOLENT_MUSCLE_AMPLIFIER_SYRINGE));
 
                         // Damage blocking syringes
-                        pOutput.accept(ModItems.DAMAGE_BLOCKING_SYRINGE.get());
-                        pOutput.accept(ModItems.STRONG_DAMAGE_BLOCKING_SYRINGE.get());
-                        pOutput.accept(ModItems.CONDENSED_DAMAGE_BLOCKING_SYRINGE.get());
-                        pOutput.accept(ModItems.VIOLENT_DAMAGE_BLOCKING_SYRINGE.get());
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DAMAGE_BLOCKING_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.STRONG_DAMAGE_BLOCKING_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.CONDENSED_DAMAGE_BLOCKING_SYRINGE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.VIOLENT_DAMAGE_BLOCKING_SYRINGE));
                     }).build()
             );
 

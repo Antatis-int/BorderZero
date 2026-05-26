@@ -5,6 +5,7 @@ import com.antatis.borderzero.effect.BlackWhiteningEffect;
 import com.antatis.borderzero.effect.EnderMeltdownEffect;
 import com.antatis.borderzero.effect.RegenerateMeltdownEffect;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -25,5 +26,13 @@ public class ModEffects {
 
     public static void register(IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);
+    }
+
+    public static boolean isBlackWhiteningRegistered() {
+        return BLACK_WHITENING.isPresent();
+    }
+
+    public static boolean hasBlackWhitening(LivingEntity entity) {
+        return isBlackWhiteningRegistered() && entity.hasEffect(BLACK_WHITENING.get());
     }
 }

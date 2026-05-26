@@ -3,7 +3,7 @@
 	"entity_action":{
 		"type":"origins:change_resource",
 		"resource":"border_zero_origins:northern_star/energy",
-		"change":5
+		"change":2.5
 	},
 	"interval":1,
 	"condition":{

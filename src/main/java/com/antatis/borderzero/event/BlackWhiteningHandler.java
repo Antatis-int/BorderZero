@@ -17,6 +17,10 @@ public class BlackWhiteningHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onMobEffectRemove(MobEffectEvent.Remove event) {
+        if (!ModEffects.isBlackWhiteningRegistered()) {
+            return;
+        }
+
         if (event.getEffect() == ModEffects.BLACK_WHITENING.get()
                 && event.getEntity() != ALLOWED_REMOVAL_ENTITY.get()
                 && !EffectClearCommandRemoval.isEffectClearCommandRemoval()) {
@@ -68,6 +72,6 @@ public class BlackWhiteningHandler {
     }
 
     public static boolean hasBlackWhitening(LivingEntity entity) {
-        return entity.hasEffect(ModEffects.BLACK_WHITENING.get());
+        return ModEffects.hasBlackWhitening(entity);
     }
 }

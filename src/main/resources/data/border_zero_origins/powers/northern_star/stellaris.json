@@ -1,45 +1,20 @@
 {
 	"type": "origins:multiple",
 	"flight": {
-		"type": "origins:creative_flight",
-		"condition": {
-			"type": "origins:resource",
-			"resource": "*:*_timer",
-			"comparison": ">",
-			"compare_to": 1
-		}
+		"type": "origins:creative_flight"
 	},
-	"elytra":{
-		"type":"origins:elytra_flight",
-		"render_elytra":false
-	},
-	"timer": {
-		"type": "origins:resource",
-		"min": 0,
-		"max": 500,
-		"hud_render": {
-			"bar_index": 4
-		}
-	},
-	"countdown": {
+	"flight_bridge": {
 		"type": "origins:action_over_time",
 		"entity_action": {
-			"type": "origins:if_else",
-			"condition": {
-				"type": "origins:creative_flying"
-			},
-			"if_action": {
-				"type": "origins:change_resource",
-				"resource": "*:*_timer",
-				"change": -2
-			},
-			"else_action": {
-				"type": "origins:change_resource",
-				"resource": "*:*_timer",
-				"change": 1
-			}
+			"type": "origins:execute_command",
+			"command": "tag @s add bzo_northern_star_flight"
 		},
-		"interval": 2
+		"interval": 10,
+		"hidden": true
+	},
+	"elytra": {
+		"type": "origins:elytra_flight",
+		"render_elytra": false
 	},
 	"buffs": {
 		"type": "origins:stacking_status_effect",
@@ -55,12 +30,12 @@
 			}
 		]
 	},
-	"resist":{
-	"type":"origins:effect_immunity",
-	"effects":[
-		"minecraft:poison",
-		"minecraft:wither",
-		"minecraft:darkness"
-	]
+	"resist": {
+		"type": "origins:effect_immunity",
+		"effects": [
+			"minecraft:poison",
+			"minecraft:wither",
+			"minecraft:darkness"
+		]
 	}
 }

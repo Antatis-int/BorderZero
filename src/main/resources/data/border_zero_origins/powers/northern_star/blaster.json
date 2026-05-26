@@ -10,6 +10,6 @@
 		"comparison":">=",
 		"compare_to":50
 	},
-	"cooldown":0,
+	"cooldown":10,
 	"key":"key.origins.secondary_active"
 }
