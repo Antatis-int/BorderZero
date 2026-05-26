@@ -35,6 +35,7 @@ public class NorthernStarFlightBridgeHandler {
     private final Map<UUID, Integer> lastPulseTicks = new HashMap<>();
     private final Map<UUID, Integer> resyncTicks = new HashMap<>();
     private final Set<UUID> bridgeGrantedFlight = new HashSet<>();
+    private final Set<UUID> pendingAbilitySync = new HashSet<>();
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
@@ -47,19 +48,20 @@ public class NorthernStarFlightBridgeHandler {
         }
 
         UUID playerId = player.getUUID();
-        int gameTime = (int) player.serverLevel().getGameTime();
+        int serverTick = player.server.getTickCount();
         boolean isNorthernStar = isNorthernStar(player);
 
         if (player.getTags().contains(FLIGHT_PULSE_TAG)) {
             player.removeTag(FLIGHT_PULSE_TAG);
 
             if (isNorthernStar) {
-                lastPulseTicks.put(playerId, gameTime);
+                lastPulseTicks.put(playerId, serverTick);
             }
         }
 
         if (!isNorthernStar) {
             lastPulseTicks.remove(playerId);
+            pendingAbilitySync.remove(playerId);
             revokeBridgeFlight(player);
             return;
         }
@@ -75,10 +77,11 @@ public class NorthernStarFlightBridgeHandler {
             return;
         }
 
-        boolean hasRecentPulse = gameTime - lastPulseTicks.getOrDefault(playerId, Integer.MIN_VALUE) <= PULSE_VALID_TICKS;
+        boolean forceSync = pendingAbilitySync.remove(playerId);
+        boolean hasRecentPulse = serverTick - lastPulseTicks.getOrDefault(playerId, Integer.MIN_VALUE) <= PULSE_VALID_TICKS;
 
-        if (hasRecentPulse) {
-            grantFlight(player);
+        if (hasRecentPulse || remainingResyncTicks > 0) {
+            grantFlight(player, forceSync);
         } else {
             revokeBridgeFlight(player);
             lastPulseTicks.remove(playerId);
@@ -106,11 +109,13 @@ public class NorthernStarFlightBridgeHandler {
         lastPulseTicks.remove(originalId);
         resyncTicks.remove(originalId);
         bridgeGrantedFlight.remove(originalId);
+        pendingAbilitySync.remove(originalId);
         scheduleResync(event.getEntity().getUUID());
     }
 
     private void scheduleResync(UUID playerId) {
         resyncTicks.put(playerId, RESYNC_TICKS);
+        pendingAbilitySync.add(playerId);
     }
 
     private static boolean isNorthernStar(ServerPlayer player) {
@@ -119,11 +124,16 @@ public class NorthernStarFlightBridgeHandler {
                 .orElse(false);
     }
 
-    private void grantFlight(ServerPlayer player) {
+    private void grantFlight(ServerPlayer player, boolean forceSync) {
         Abilities abilities = player.getAbilities();
+        boolean changed = false;
 
         if (!abilities.mayfly) {
             abilities.mayfly = true;
+            changed = true;
+        }
+
+        if (changed || forceSync) {
             player.onUpdateAbilities();
         }
 
