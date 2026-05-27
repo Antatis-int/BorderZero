@@ -10,10 +10,9 @@ import java.util.UUID;
 
 public final class OriginLockingHelper {
     private static final String GUARD_TAG = BorderZero.MOD_ID + "_origin_locking_guard";
+    private static final String ID_TAG = "Id";
     private static final String OWNER_TAG = "Owner";
     private static final String SLOT_TAG = "Slot";
-    private static final String GAME_TIME_TAG = "GameTime";
-    private static final long GUARD_REFRESH_INTERVAL = 10L;
 
     private OriginLockingHelper() {
     }
@@ -24,29 +23,30 @@ public final class OriginLockingHelper {
                 && stack.getEnchantmentLevel(Enchantments.VANISHING_CURSE) <= 0;
     }
 
-    public static boolean stampGuard(ItemStack stack, UUID owner, int slot, long gameTime) {
+    public static boolean stampGuard(ItemStack stack, UUID owner, int slot) {
         if (!shouldBind(stack)) {
             return clearGuard(stack);
         }
 
         CompoundTag guardTag = stack.getOrCreateTagElement(GUARD_TAG);
-        boolean changed = !guardTag.hasUUID(OWNER_TAG)
-                || !owner.equals(guardTag.getUUID(OWNER_TAG))
-                || guardTag.getInt(SLOT_TAG) != slot
-                || shouldRefreshGameTime(guardTag.getLong(GAME_TIME_TAG), gameTime);
+        boolean changed = false;
 
-        if (changed) {
+        if (!guardTag.hasUUID(ID_TAG)) {
+            guardTag.putUUID(ID_TAG, UUID.randomUUID());
+            changed = true;
+        }
+
+        if (!guardTag.hasUUID(OWNER_TAG) || !owner.equals(guardTag.getUUID(OWNER_TAG))) {
             guardTag.putUUID(OWNER_TAG, owner);
+            changed = true;
+        }
+
+        if (!guardTag.contains(SLOT_TAG) || guardTag.getInt(SLOT_TAG) != slot) {
             guardTag.putInt(SLOT_TAG, slot);
-            guardTag.putLong(GAME_TIME_TAG, gameTime);
+            changed = true;
         }
 
         return changed;
-    }
-
-    private static boolean shouldRefreshGameTime(long previousGameTime, long gameTime) {
-        long age = gameTime - previousGameTime;
-        return age < 0L || age >= GUARD_REFRESH_INTERVAL;
     }
 
     public static boolean clearGuard(ItemStack stack) {
@@ -77,22 +77,26 @@ public final class OriginLockingHelper {
         }
 
         CompoundTag guardTag = tag.getCompound(GUARD_TAG);
-        if (!guardTag.hasUUID(OWNER_TAG)) {
+        if (!guardTag.hasUUID(ID_TAG) || !guardTag.hasUUID(OWNER_TAG) || !guardTag.contains(SLOT_TAG)) {
             return null;
         }
 
-        return new GuardInfo(guardTag.getUUID(OWNER_TAG), guardTag.getInt(SLOT_TAG), guardTag.getLong(GAME_TIME_TAG));
+        return new GuardInfo(guardTag.getUUID(ID_TAG), guardTag.getUUID(OWNER_TAG), guardTag.getInt(SLOT_TAG));
     }
 
     public static final class GuardInfo {
+        private final UUID id;
         private final UUID owner;
         private final int slot;
-        private final long gameTime;
 
-        private GuardInfo(UUID owner, int slot, long gameTime) {
+        private GuardInfo(UUID id, UUID owner, int slot) {
+            this.id = id;
             this.owner = owner;
             this.slot = slot;
-            this.gameTime = gameTime;
+        }
+
+        public UUID id() {
+            return id;
         }
 
         public UUID owner() {
@@ -101,10 +105,6 @@ public final class OriginLockingHelper {
 
         public int slot() {
             return slot;
-        }
-
-        public long gameTime() {
-            return gameTime;
         }
     }
 }

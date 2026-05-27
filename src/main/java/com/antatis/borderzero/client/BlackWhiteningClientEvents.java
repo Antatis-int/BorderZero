@@ -17,7 +17,7 @@ import net.minecraftforge.fml.common.Mod;
         value = Dist.CLIENT
 )
 public class BlackWhiteningClientEvents {
-    private static final ResourceLocation DESATURATE_SHADER = ResourceLocation.fromNamespaceAndPath("minecraft", "shaders/post/desaturate.json");
+    private static final ResourceLocation DESATURATE_SHADER = ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, "shaders/post/black_whitening.json");
     private static CameraType lastCameraType = CameraType.FIRST_PERSON;
     private static boolean blackWhiteningLoaded;
 

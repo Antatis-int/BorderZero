@@ -3,6 +3,7 @@ package com.antatis.borderzero.registry;
 import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.item.BasicForceEliminatorItem;
 import com.antatis.borderzero.item.ChargedShiningCrystalArrowItem;
+import com.antatis.borderzero.item.DustLightThrusterItem;
 import com.antatis.borderzero.item.EyeOfTunerItem;
 import com.antatis.borderzero.item.ShiningCrystalArrowItem;
 import com.antatis.borderzero.item.VeteranTalismanItem;
@@ -63,6 +64,8 @@ public class ModItems {
             ITEMS.register("vibration_isolation_device",()->new VibrationIsolationDeviceItem(new Item.Properties()));
     public static final RegistryObject<Item> ENERGY_STORING_LIGHT_DUST =
             ITEMS.register("energy_storing_light_dust",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DUST_LIGHT_THRUSTER =
+            ITEMS.register("dust_light_thruster",()->new DustLightThrusterItem(new Item.Properties()));
     public static final RegistryObject<Item> DUSTLIGHT_ALLOY_INGOT_ORIGIN =
             ITEMS.register("dustlight_alloy_ingot_origin",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> DUSTLIGHT_ALLOY_INGOT =

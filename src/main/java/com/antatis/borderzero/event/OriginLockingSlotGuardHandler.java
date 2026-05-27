@@ -12,8 +12,14 @@ import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.UUID;
+
 public class OriginLockingSlotGuardHandler {
     private static final long MAX_RECENT_GUARD_AGE = 40L;
+    private final Map<UUID, RecentGuard> recentGuards = new HashMap<>();
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
@@ -31,8 +37,11 @@ public class OriginLockingSlotGuardHandler {
 
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
-            changed |= OriginLockingHelper.stampGuard(stack, player.getUUID(), slot, gameTime);
+            changed |= OriginLockingHelper.stampGuard(stack, player.getUUID(), slot);
+            rememberGuard(stack, gameTime);
         }
+
+        forgetExpiredGuards(gameTime);
 
         if (changed) {
             inventory.setChanged();
@@ -73,7 +82,7 @@ public class OriginLockingSlotGuardHandler {
         }
     }
 
-    private static boolean restoreRecentGuardedStack(ServerPlayer player, ItemStack stack) {
+    private boolean restoreRecentGuardedStack(ServerPlayer player, ItemStack stack) {
         OriginLockingHelper.GuardInfo guardInfo = OriginLockingHelper.readGuard(stack);
         if (guardInfo == null || !isRecent(player.serverLevel(), guardInfo)) {
             return false;
@@ -119,7 +128,7 @@ public class OriginLockingSlotGuardHandler {
     }
 
     private static void putInSlot(ServerPlayer player, Inventory inventory, int slot, ItemStack stack) {
-        OriginLockingHelper.stampGuard(stack, player.getUUID(), slot, player.serverLevel().getGameTime());
+        OriginLockingHelper.stampGuard(stack, player.getUUID(), slot);
         inventory.setItem(slot, stack);
         inventory.setChanged();
         player.containerMenu.broadcastChanges();
@@ -138,8 +147,35 @@ public class OriginLockingSlotGuardHandler {
         }
     }
 
-    private static boolean isRecent(ServerLevel level, OriginLockingHelper.GuardInfo guardInfo) {
-        long age = level.getGameTime() - guardInfo.gameTime();
+    private boolean isRecent(ServerLevel level, OriginLockingHelper.GuardInfo guardInfo) {
+        RecentGuard recentGuard = recentGuards.get(guardInfo.id());
+        if (recentGuard == null
+                || !recentGuard.owner().equals(guardInfo.owner())
+                || recentGuard.slot() != guardInfo.slot()) {
+            return false;
+        }
+
+        long age = level.getGameTime() - recentGuard.gameTime();
         return age >= 0L && age <= MAX_RECENT_GUARD_AGE;
+    }
+
+    private void rememberGuard(ItemStack stack, long gameTime) {
+        OriginLockingHelper.GuardInfo guardInfo = OriginLockingHelper.readGuard(stack);
+        if (guardInfo != null) {
+            recentGuards.put(guardInfo.id(), new RecentGuard(guardInfo.owner(), guardInfo.slot(), gameTime));
+        }
+    }
+
+    private void forgetExpiredGuards(long gameTime) {
+        Iterator<Map.Entry<UUID, RecentGuard>> iterator = recentGuards.entrySet().iterator();
+        while (iterator.hasNext()) {
+            RecentGuard recentGuard = iterator.next().getValue();
+            if (gameTime - recentGuard.gameTime() > MAX_RECENT_GUARD_AGE) {
+                iterator.remove();
+            }
+        }
+    }
+
+    private record RecentGuard(UUID owner, int slot, long gameTime) {
     }
 }

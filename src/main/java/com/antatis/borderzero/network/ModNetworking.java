@@ -1,0 +1,38 @@
+package com.antatis.borderzero.network;
+
+import com.antatis.borderzero.BorderZero;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+public final class ModNetworking {
+    private static final String PROTOCOL_VERSION = "1";
+    private static int packetId = 0;
+
+    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+            ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, "main"),
+            () -> PROTOCOL_VERSION,
+            PROTOCOL_VERSION::equals,
+            PROTOCOL_VERSION::equals
+    );
+
+    private ModNetworking() {
+    }
+
+    public static void register() {
+        CHANNEL.messageBuilder(DustLightThrusterInputPacket.class, nextPacketId(), NetworkDirection.PLAY_TO_SERVER)
+                .encoder(DustLightThrusterInputPacket::encode)
+                .decoder(DustLightThrusterInputPacket::decode)
+                .consumerMainThread(DustLightThrusterInputPacket::handle)
+                .add();
+    }
+
+    public static void sendDustLightThrusterInput(boolean jumpDown) {
+        CHANNEL.sendToServer(new DustLightThrusterInputPacket(jumpDown));
+    }
+
+    private static int nextPacketId() {
+        return packetId++;
+    }
+}

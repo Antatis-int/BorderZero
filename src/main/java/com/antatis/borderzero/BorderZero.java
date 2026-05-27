@@ -15,6 +15,7 @@ import com.antatis.borderzero.registry.ModRegistryChecks;
 import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModSoundEvents;
+import com.antatis.borderzero.network.ModNetworking;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -100,6 +101,7 @@ public class BorderZero
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
         event.enqueueWork(() -> {
+            ModNetworking.register();
             ModRegistryChecks.verifyRequiredEntries();
             ModDispenserBehaviors.register();
         });

@@ -20,5 +20,6 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new EternalShiningStarPlainsCropGrowthHandler());
         forgeEventBus.register(new NorthernStarBeamCommandHandler());
         forgeEventBus.register(new NorthernStarFlightBridgeHandler());
+        forgeEventBus.register(new DustLightThrusterElytraProtectionHandler());
     }
 }

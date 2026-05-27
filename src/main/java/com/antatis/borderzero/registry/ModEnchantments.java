@@ -1,6 +1,7 @@
 package com.antatis.borderzero.registry;
 
 import com.antatis.borderzero.BorderZero;
+import com.antatis.borderzero.enchantment.HighCapacityEnchantment;
 import com.antatis.borderzero.enchantment.OriginLockingEnchantment;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -14,6 +15,8 @@ public class ModEnchantments {
 
     public static final RegistryObject<Enchantment> ORIGIN_LOCKING =
             ENCHANTMENTS.register("origin_locking", OriginLockingEnchantment::new);
+    public static final RegistryObject<Enchantment> HIGH_CAPACITY =
+            ENCHANTMENTS.register("high_capacity", HighCapacityEnchantment::new);
 
     public static void register(IEventBus eventBus) {
         ENCHANTMENTS.register(eventBus);
