@@ -21,5 +21,7 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new NorthernStarBeamCommandHandler());
         forgeEventBus.register(new NorthernStarFlightBridgeHandler());
         forgeEventBus.register(new DustLightThrusterElytraProtectionHandler());
+        forgeEventBus.register(new DustLightThrusterKineticDamageHandler());
+        forgeEventBus.register(new DustLightThrusterSelfChargingHandler());
     }
 }

@@ -67,6 +67,7 @@
     "subtitles.border_zero.entity.shining_crystal_arrow.hit": "闪晶矢：爆散",
     "subtitles.border_zero.entity.shining_crystal_arrow_mk2.hit": "充能闪晶矢：爆散",
     "enchantment.border_zero.origin_locking": "根源锁定",
+    "enchantment.border_zero.origin_locking.desc": "死亡后保留该物品，并阻止其被丢弃或离开受守卫的槽位。",
     "effect.border_zero.regenerate_meltdown": "再生熔毁",
     "effect.border_zero.ender_meltdown": "末影熔毁",
     "effect.border_zero.black_whitening": "黑白化",
@@ -83,5 +84,8 @@
     "item.border_zero.dust_light_thruster": "尘光推进器",
     "tooltip.border_zero.dust_light_thruster.fuel": "燃料：%s / %s",
     "tooltip.border_zero.dust_light_thruster.charge": "用鼠标抓取蕴能光尘后，在此物品上左键可充能。",
-    "enchantment.border_zero.high_capacity": "高容量"
+    "enchantment.border_zero.high_capacity": "高容量",
+    "enchantment.border_zero.high_capacity.desc": "每级使尘光推进器的最大燃料容量提高 3600。",
+    "enchantment.border_zero.self_charging": "自充能",
+    "enchantment.border_zero.self_charging.desc": "装备尘光推进器时缓慢恢复燃料：在永烁星原每 2 秒恢复 1 点，在其它维度每 5 秒恢复 1 点。"
 }

@@ -67,6 +67,7 @@
     "subtitles.border_zero.entity.shining_crystal_arrow.hit": "Shining Crystal Arrow: Bursts",
     "subtitles.border_zero.entity.shining_crystal_arrow_mk2.hit": "Charged Shining Crystal Arrow: Bursts",
     "enchantment.border_zero.origin_locking": "Origin Locking",
+    "enchantment.border_zero.origin_locking.desc": "Bound items are kept after death and resist being dropped or moved out of their guarded slot.",
     "effect.border_zero.regenerate_meltdown": "Regenerate Meltdown",
     "effect.border_zero.ender_meltdown": "Ender Meltdown",
     "effect.border_zero.black_whitening": "Black Whitening",
@@ -83,5 +84,8 @@
     "item.border_zero.dust_light_thruster": "Dustlight Thruster",
     "tooltip.border_zero.dust_light_thruster.fuel": "Fuel: %s / %s",
     "tooltip.border_zero.dust_light_thruster.charge": "Left-click this with Energy-Accumulating Light Dust on the cursor to charge it.",
-    "enchantment.border_zero.high_capacity": "High Capacity"
+    "enchantment.border_zero.high_capacity": "High Capacity",
+    "enchantment.border_zero.high_capacity.desc": "Increases a Dustlight Thruster's maximum fuel capacity by 3600 per level.",
+    "enchantment.border_zero.self_charging": "Self Charging",
+    "enchantment.border_zero.self_charging.desc": "Slowly restores fuel to an equipped Dustlight Thruster: 1 fuel every 2 seconds in Eternal Shining Star Plains, or every 5 seconds elsewhere."
 }

@@ -133,6 +133,21 @@ public class DustLightThrusterItem extends CuriosItem {
         return BASE_MAX_FUEL + highCapacityLevel * FUEL_PER_HIGH_CAPACITY_LEVEL;
     }
 
+    public static boolean addFuel(ItemStack stack, int amount) {
+        if (amount <= 0) {
+            return false;
+        }
+
+        int fuel = getFuel(stack);
+        int maxFuel = getMaxFuel(stack);
+        if (fuel >= maxFuel) {
+            return false;
+        }
+
+        setFuel(stack, Math.min(maxFuel, fuel + amount));
+        return true;
+    }
+
     public static boolean hasFuelForBoost(Player player, ItemStack stack) {
         return player.getAbilities().instabuild || getFuel(stack) > 0;
     }
@@ -233,6 +248,7 @@ public class DustLightThrusterItem extends CuriosItem {
     @Override
     public boolean canApplyAtEnchantingTable(@NotNull ItemStack stack, @NotNull Enchantment enchantment) {
         return enchantment == ModEnchantments.HIGH_CAPACITY.get()
+                || enchantment == ModEnchantments.SELF_CHARGING.get()
                 || super.canApplyAtEnchantingTable(stack, enchantment);
     }
 }
