@@ -122,6 +122,10 @@ public class BorderZero
             event.accept(ModRegistryChecks.requirePresent(ModItems.EYE_OF_TUNER));
             event.accept(ModRegistryChecks.requirePresent(ModItems.SHINING_CRYSTAL_ARROW));
             event.accept(ModRegistryChecks.requirePresent(ModItems.CHARGED_SHINING_CRYSTAL_ARROW));
+            event.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_HELMET));
+            event.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_CHESTPLATE));
+            event.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_LEGGINGS));
+            event.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_BOOTS));
         }
 
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS && !hasOriginLockingBook(event))

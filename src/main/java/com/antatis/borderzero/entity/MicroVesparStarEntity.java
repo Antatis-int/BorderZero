@@ -1,13 +1,11 @@
 package com.antatis.borderzero.entity;
 
+import com.antatis.borderzero.combat.BlasterRayAttack;
 import com.antatis.borderzero.entity.ai.MicroVesparStarCircleTargetGoal;
 import com.antatis.borderzero.entity.ai.MicroVesparStarWanderGoal;
-import com.antatis.borderzero.registry.ModDamageTypes;
-import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -40,7 +38,6 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
@@ -560,49 +557,8 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
             return;
         }
 
-        DamageSource damageSource = new DamageSource(
-                serverLevel.registryAccess()
-                        .registryOrThrow(Registries.DAMAGE_TYPE)
-                        .getHolderOrThrow(ModDamageTypes.BLASTER),
-                this,
-                this
-        );
-
-        target.hurt(damageSource, RAY_ATTACK_DAMAGE);
-
         Vec3 start = this.getCenterLookPosition();
-        Vec3 end = target.getEyePosition();
-        Vec3 direction = end.subtract(start);
-
-        serverLevel.playSound(
-                null,
-                start.x,
-                start.y,
-                start.z,
-                ModSoundEvents.MICRO_VESPAR_STAR_LASER_FIRE.get(),
-                SoundSource.HOSTILE,
-                1.0F,
-                1.2F
-        );
-
-        int particleCount = 18;
-
-        for (int i = 0; i <= particleCount; i++) {
-            double progress = i / (double) particleCount;
-            Vec3 point = start.add(direction.scale(progress));
-
-            serverLevel.sendParticles(
-                    ModParticles.SHINING_STAR_PARTICLE.get(),
-                    point.x,
-                    point.y,
-                    point.z,
-                    1,
-                    0.0D,
-                    0.0D,
-                    0.0D,
-                    0.0D
-            );
-        }
+        BlasterRayAttack.perform(serverLevel, this, this, start, target, RAY_ATTACK_DAMAGE);
     }
 
     /**

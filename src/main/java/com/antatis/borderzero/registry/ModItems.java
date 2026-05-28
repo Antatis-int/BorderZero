@@ -3,6 +3,7 @@ package com.antatis.borderzero.registry;
 import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.item.BasicForceEliminatorItem;
 import com.antatis.borderzero.item.ChargedShiningCrystalArrowItem;
+import com.antatis.borderzero.item.DustlightArmorItem;
 import com.antatis.borderzero.item.DustLightThrusterItem;
 import com.antatis.borderzero.item.EyeOfTunerItem;
 import com.antatis.borderzero.item.ShiningCrystalArrowItem;
@@ -32,7 +33,6 @@ import com.antatis.borderzero.item.syringe.ultimate.SpecialRecoverySyringeItem;
 import com.antatis.borderzero.item.syringe.ultimate.UltraSugarSolutionSyringeItem;
 import com.antatis.borderzero.item.syringe.ultimate.ViolentHealingSyringeItem;
 import com.antatis.borderzero.item.VibrationIsolationDeviceItem;
-import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.BlockItem;
 import net.minecraftforge.common.ForgeSpawnEggItem;
@@ -70,6 +70,30 @@ public class ModItems {
             ITEMS.register("dustlight_alloy_ingot_origin",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> DUSTLIGHT_ALLOY_INGOT =
             ITEMS.register("dustlight_alloy_ingot",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DUSTLIGHT_HELMET =
+            ITEMS.register("dustlight_helmet", () -> new DustlightArmorItem(
+                    ModArmorMaterials.DUSTLIGHT,
+                    DustlightArmorItem.Type.HELMET,
+                    new Item.Properties().fireResistant()
+            ));
+    public static final RegistryObject<Item> DUSTLIGHT_CHESTPLATE =
+            ITEMS.register("dustlight_chestplate", () -> new DustlightArmorItem(
+                    ModArmorMaterials.DUSTLIGHT,
+                    DustlightArmorItem.Type.CHESTPLATE,
+                    new Item.Properties().fireResistant()
+            ));
+    public static final RegistryObject<Item> DUSTLIGHT_LEGGINGS =
+            ITEMS.register("dustlight_leggings", () -> new DustlightArmorItem(
+                    ModArmorMaterials.DUSTLIGHT,
+                    DustlightArmorItem.Type.LEGGINGS,
+                    new Item.Properties().fireResistant()
+            ));
+    public static final RegistryObject<Item> DUSTLIGHT_BOOTS =
+            ITEMS.register("dustlight_boots", () -> new DustlightArmorItem(
+                    ModArmorMaterials.DUSTLIGHT,
+                    DustlightArmorItem.Type.BOOTS,
+                    new Item.Properties().fireResistant()
+            ));
     public static final RegistryObject<Item> SHINING_CRYSTAL =
             ITEMS.register("shining_crystal",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> SHINING_CRYSTAL_STICK =

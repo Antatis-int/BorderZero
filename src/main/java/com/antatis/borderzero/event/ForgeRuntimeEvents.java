@@ -1,8 +1,16 @@
 package com.antatis.borderzero.event;
 
+import com.antatis.borderzero.BorderZero;
+import com.mojang.logging.LogUtils;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
+import org.slf4j.Logger;
 
 public class ForgeRuntimeEvents {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final String ORIGINS_MOD_ID = "origins";
+    private static final String NORTHERN_STAR_FLIGHT_BRIDGE_HANDLER_CLASS =
+            "com.antatis.borderzero.event.NorthernStarFlightBridgeHandler";
 
     public static void register(IEventBus forgeEventBus) {
         forgeEventBus.register(new BasicForceEliminatorHurtHandler());
@@ -19,9 +27,25 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new EternalShiningStarPlainsGrassSpreadHandler());
         forgeEventBus.register(new EternalShiningStarPlainsCropGrowthHandler());
         forgeEventBus.register(new NorthernStarBeamCommandHandler());
-        forgeEventBus.register(new NorthernStarFlightBridgeHandler());
+        forgeEventBus.register(new DustlightArmorSetRetaliationHandler());
+        registerOriginsEvents(forgeEventBus);
         forgeEventBus.register(new DustLightThrusterElytraProtectionHandler());
         forgeEventBus.register(new DustLightThrusterKineticDamageHandler());
         forgeEventBus.register(new DustLightThrusterSelfChargingHandler());
+    }
+
+    private static void registerOriginsEvents(IEventBus forgeEventBus) {
+        if (!ModList.get().isLoaded(ORIGINS_MOD_ID)) {
+            LOGGER.info("{} is not loaded; skipping Origins integration events for {}", ORIGINS_MOD_ID, BorderZero.MOD_ID);
+            return;
+        }
+
+        try {
+            forgeEventBus.register(Class.forName(NORTHERN_STAR_FLIGHT_BRIDGE_HANDLER_CLASS)
+                    .getConstructor()
+                    .newInstance());
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Failed to register Origins integration events for " + BorderZero.MOD_ID, exception);
+        }
     }
 }

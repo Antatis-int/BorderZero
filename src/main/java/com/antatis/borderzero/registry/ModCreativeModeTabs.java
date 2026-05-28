@@ -26,6 +26,10 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUST_LIGHT_THRUSTER));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_ALLOY_INGOT_ORIGIN));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_ALLOY_INGOT));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_HELMET));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_CHESTPLATE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_LEGGINGS));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_BOOTS));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.SHINING_CRYSTAL));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.SHINING_CRYSTAL_STICK));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.SHINING_CRYSTAL_ARROW));
