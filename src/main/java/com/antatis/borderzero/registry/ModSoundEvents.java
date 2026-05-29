@@ -24,6 +24,12 @@ public class ModSoundEvents {
             registerVariableRange("entity.micro_vespar_star.death");
     public static final RegistryObject<SoundEvent> MICRO_VESPAR_STAR_LASER_FIRE =
             registerFixedRange("entity.micro_vespar_star.laser_fire", 48.0F);
+    public static final RegistryObject<SoundEvent> PROTOTYPE_SHIELD_PROJECTOR_HURT =
+            registerVariableRange("item.prototype_shield_projector.hurt");
+    public static final RegistryObject<SoundEvent> PROTOTYPE_SHIELD_PROJECTOR_OVERLOAD_POWERDOWN =
+            registerVariableRange("item.prototype_shield_projector.overload_powerdown");
+    public static final RegistryObject<SoundEvent> PROTOTYPE_SHIELD_PROJECTOR_RECHARGE =
+            registerVariableRange("item.prototype_shield_projector.recharge");
     public static final RegistryObject<SoundEvent> SHINING_CRYSTAL_ORE_BURST =
             registerVariableRange("block.shining_crystal_ore.burst");
     public static final RegistryObject<SoundEvent> SHINING_CRYSTAL_ARROW_HIT =

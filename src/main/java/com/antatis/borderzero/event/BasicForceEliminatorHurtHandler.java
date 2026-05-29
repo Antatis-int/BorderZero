@@ -13,21 +13,18 @@ public class BasicForceEliminatorHurtHandler {
 
     @SubscribeEvent
     public void onLivingHurt(LivingHurtEvent event) {
-        LivingEntity entity = event.getEntity();
-
-        CuriosApi.getCuriosInventory(entity).ifPresent(handler -> {
+        CuriosApi.getCuriosInventory(event.getEntity()).ifPresent(handler -> {
             List<SlotResult> results = handler.findCurios(
                     stack -> stack.getItem() instanceof BasicForceEliminatorItem
             );
 
             if (!results.isEmpty()) {
-                float newAmount = Math.max(
-                        0,
-                        event.getAmount() - BasicForceEliminatorItem.DAMAGE_REDUCTION
-                );
-
-                event.setAmount(newAmount);
+                event.setAmount(applyReduction(event.getAmount()));
             }
         });
+    }
+
+    public static float applyReduction(float amount) {
+        return Math.max(0.0F, amount - BasicForceEliminatorItem.DAMAGE_REDUCTION);
     }
 }

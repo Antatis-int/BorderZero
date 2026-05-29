@@ -16,6 +16,7 @@ public class ModBlocks {
     public static final RegistryObject<Block> SHINING_CRYSTAL_ORE =
             BLOCKS.register("shining_crystal_ore", () -> new Block(
                     BlockBehaviour.Properties.copy(Blocks.DIAMOND_ORE)
+                            .strength(3.0F, 3.0F)
                             .requiresCorrectToolForDrops()
             ));
 

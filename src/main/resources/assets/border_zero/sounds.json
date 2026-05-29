@@ -35,6 +35,24 @@
       "border_zero:entity/micro_vespar_star/laser_fire"
     ]
   },
+  "item.prototype_shield_projector.hurt": {
+    "subtitle": "subtitles.border_zero.item.prototype_shield_projector.hurt",
+    "sounds": [
+      "border_zero:item/prototype_shield_projector/energy_shield_impact"
+    ]
+  },
+  "item.prototype_shield_projector.overload_powerdown": {
+    "subtitle": "subtitles.border_zero.item.prototype_shield_projector.overload_powerdown",
+    "sounds": [
+      "border_zero:item/prototype_shield_projector/energy_shield_overload_powerdown"
+    ]
+  },
+  "item.prototype_shield_projector.recharge": {
+    "subtitle": "subtitles.border_zero.item.prototype_shield_projector.recharge",
+    "sounds": [
+      "border_zero:item/prototype_shield_projector/energy_shield_regenerate_expanding_field"
+    ]
+  },
   "block.shining_crystal_ore.burst": {
     "subtitle": "subtitles.border_zero.block.shining_crystal_ore.burst",
     "sounds": [

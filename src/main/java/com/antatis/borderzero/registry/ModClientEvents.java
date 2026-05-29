@@ -1,10 +1,12 @@
 package com.antatis.borderzero.registry;
 
 import com.antatis.borderzero.BorderZero;
+import com.antatis.borderzero.client.PrototypeShieldProjectorHudOverlay;
 import com.antatis.borderzero.client.particle.ShiningStarParticle;
 import com.antatis.borderzero.client.EternalStarrySkyEffects;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -31,5 +33,10 @@ public final class ModClientEvents {
     @SubscribeEvent
     public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.SHINING_STAR_PARTICLE.get(), ShiningStarParticle.Provider::new);
+    }
+
+    @SubscribeEvent
+    public static void registerGuiOverlays(RegisterGuiOverlaysEvent event) {
+        event.registerAboveAll("prototype_shield_projector", PrototypeShieldProjectorHudOverlay.OVERLAY);
     }
 }

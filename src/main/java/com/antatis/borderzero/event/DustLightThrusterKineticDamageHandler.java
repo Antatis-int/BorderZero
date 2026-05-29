@@ -8,7 +8,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 
 public class DustLightThrusterKineticDamageHandler {
-    private static final float KINETIC_DAMAGE_MULTIPLIER = 0.2F;
+    private static final float KINETIC_DAMAGE_MULTIPLIER = 0.0F;
 
     @SubscribeEvent
     public void onLivingHurt(LivingHurtEvent event) {

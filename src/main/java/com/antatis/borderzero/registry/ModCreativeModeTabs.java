@@ -22,6 +22,7 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.BASIC_FORCE_ELIMINATOR));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.VETERAN_TALISMAN));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.VIBRATION_ISOLATION_DEVICE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.PROTOTYPE_SHIELD_PROJECTOR));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.ENERGY_STORING_LIGHT_DUST));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUST_LIGHT_THRUSTER));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_ALLOY_INGOT_ORIGIN));

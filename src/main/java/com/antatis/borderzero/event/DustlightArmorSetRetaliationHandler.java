@@ -26,7 +26,7 @@ import java.util.UUID;
 
 public class DustlightArmorSetRetaliationHandler {
     private static final float RETALIATION_DAMAGE = 6.0F;
-    private static final int TARGET_COOLDOWN_TICKS = 10;
+    private static final int[] TARGET_COOLDOWN_TICKS_BY_ARMOR_PIECES = {0, 200, 100, 40, 10};
     private static final double RAY_ORIGIN_RADIUS = 6.0D;
     private static final double[] RAY_ORIGIN_RADII = {6.0D, 4.5D, 3.0D};
     private static final double[] HEAD_Y_OFFSETS = {3.0D, 2.25D, 1.5D};
@@ -52,7 +52,8 @@ public class DustlightArmorSetRetaliationHandler {
             return;
         }
 
-        if (!isWearingFullDustlightSet(wearer)) {
+        int armorPieces = countDustlightArmorPieces(wearer);
+        if (armorPieces <= 0) {
             return;
         }
 
@@ -84,7 +85,7 @@ public class DustlightArmorSetRetaliationHandler {
                 targetId,
                 rayStart
         ));
-        setCooldown(wearerId, targetId, currentTick);
+        setCooldown(wearerId, targetId, currentTick, getTargetCooldownTicks(armorPieces));
     }
 
     @SubscribeEvent
@@ -119,7 +120,7 @@ public class DustlightArmorSetRetaliationHandler {
             return;
         }
 
-        if (!isWearingFullDustlightSet(wearer)) {
+        if (countDustlightArmorPieces(wearer) <= 0) {
             return;
         }
 
@@ -148,11 +149,25 @@ public class DustlightArmorSetRetaliationHandler {
         return null;
     }
 
-    private static boolean isWearingFullDustlightSet(LivingEntity entity) {
-        return entity.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.DUSTLIGHT_HELMET.get())
-                && entity.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.DUSTLIGHT_CHESTPLATE.get())
-                && entity.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.DUSTLIGHT_LEGGINGS.get())
-                && entity.getItemBySlot(EquipmentSlot.FEET).is(ModItems.DUSTLIGHT_BOOTS.get());
+    private static int countDustlightArmorPieces(LivingEntity entity) {
+        int pieces = 0;
+        if (entity.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.DUSTLIGHT_HELMET.get())) {
+            pieces++;
+        }
+        if (entity.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.DUSTLIGHT_CHESTPLATE.get())) {
+            pieces++;
+        }
+        if (entity.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.DUSTLIGHT_LEGGINGS.get())) {
+            pieces++;
+        }
+        if (entity.getItemBySlot(EquipmentSlot.FEET).is(ModItems.DUSTLIGHT_BOOTS.get())) {
+            pieces++;
+        }
+        return pieces;
+    }
+
+    private static int getTargetCooldownTicks(int armorPieces) {
+        return TARGET_COOLDOWN_TICKS_BY_ARMOR_PIECES[Math.min(armorPieces, TARGET_COOLDOWN_TICKS_BY_ARMOR_PIECES.length - 1)];
     }
 
     private boolean isOnCooldown(UUID wearerId, UUID targetId, int currentTick) {
@@ -164,10 +179,10 @@ public class DustlightArmorSetRetaliationHandler {
         return targetCooldowns.getOrDefault(targetId, Integer.MIN_VALUE) > currentTick;
     }
 
-    private void setCooldown(UUID wearerId, UUID targetId, int currentTick) {
+    private void setCooldown(UUID wearerId, UUID targetId, int currentTick, int cooldownTicks) {
         cooldownsByWearer
                 .computeIfAbsent(wearerId, unused -> new HashMap<>())
-                .put(targetId, currentTick + TARGET_COOLDOWN_TICKS);
+                .put(targetId, currentTick + cooldownTicks);
     }
 
     private static Vec3 findReachableRayStart(ServerLevel level, LivingEntity target) {

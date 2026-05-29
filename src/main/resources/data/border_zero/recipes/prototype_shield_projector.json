@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DDD",
+    "DND",
+    " D "
+  ],
+  "key": {
+    "D": {
+      "item": "border_zero:dustlight_alloy_ingot"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "result": {
+    "item": "border_zero:prototype_shield_projector",
+    "count": 1
+  }
+}

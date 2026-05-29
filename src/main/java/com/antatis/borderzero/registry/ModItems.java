@@ -6,6 +6,7 @@ import com.antatis.borderzero.item.ChargedShiningCrystalArrowItem;
 import com.antatis.borderzero.item.DustlightArmorItem;
 import com.antatis.borderzero.item.DustLightThrusterItem;
 import com.antatis.borderzero.item.EyeOfTunerItem;
+import com.antatis.borderzero.item.PrototypeShieldProjectorItem;
 import com.antatis.borderzero.item.ShiningCrystalArrowItem;
 import com.antatis.borderzero.item.VeteranTalismanItem;
 import com.antatis.borderzero.item.syringe.advanced.LongHealingSyringeItem;
@@ -62,6 +63,8 @@ public class ModItems {
             ITEMS.register("veteran_talisman",()->new VeteranTalismanItem(new Item.Properties()));
     public static final RegistryObject<Item> VIBRATION_ISOLATION_DEVICE =
             ITEMS.register("vibration_isolation_device",()->new VibrationIsolationDeviceItem(new Item.Properties()));
+    public static final RegistryObject<Item> PROTOTYPE_SHIELD_PROJECTOR =
+            ITEMS.register("prototype_shield_projector",()->new PrototypeShieldProjectorItem(new Item.Properties()));
     public static final RegistryObject<Item> ENERGY_STORING_LIGHT_DUST =
             ITEMS.register("energy_storing_light_dust",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> DUST_LIGHT_THRUSTER =

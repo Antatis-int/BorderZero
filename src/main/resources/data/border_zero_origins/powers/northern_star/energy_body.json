@@ -9,7 +9,7 @@
     },
     "light_dust_generation": {
         "type": "origins:action_over_time",
-        "interval": 6000,
+        "interval": 12000,
         "entity_action": {
             "type": "origins:execute_command",
             "command": "give @s border_zero:energy_storing_light_dust 1"
