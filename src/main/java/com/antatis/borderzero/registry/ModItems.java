@@ -3,6 +3,7 @@ package com.antatis.borderzero.registry;
 import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.item.BasicForceEliminatorItem;
 import com.antatis.borderzero.item.ChargedShiningCrystalArrowItem;
+import com.antatis.borderzero.item.DustLightTouchItem;
 import com.antatis.borderzero.item.DustlightArmorItem;
 import com.antatis.borderzero.item.DustLightThrusterItem;
 import com.antatis.borderzero.item.EyeOfTunerItem;
@@ -57,6 +58,8 @@ public class ModItems {
 
     public static final RegistryObject<Item> EYE_OF_TUNER =
             ITEMS.register("eye_of_tuner",()->new EyeOfTunerItem(new Item.Properties()));
+    public static final RegistryObject<Item> DUST_LIGHT_TOUCH =
+            ITEMS.register("dust_light_touch",()->new DustLightTouchItem(new Item.Properties()));
     public static final RegistryObject<Item> BASIC_FORCE_ELIMINATOR =
             ITEMS.register("basic_force_eliminator",()->new BasicForceEliminatorItem(new Item.Properties()));
     public static final RegistryObject<Item> VETERAN_TALISMAN =

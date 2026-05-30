@@ -19,6 +19,7 @@ public class ModCreativeModeTabs {
                     .title(Component.translatable("itemGroup.border_zero_tab"))
                     .displayItems((pParameters,pOutput)->{
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.EYE_OF_TUNER));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUST_LIGHT_TOUCH));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.BASIC_FORCE_ELIMINATOR));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.VETERAN_TALISMAN));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.VIBRATION_ISOLATION_DEVICE));
