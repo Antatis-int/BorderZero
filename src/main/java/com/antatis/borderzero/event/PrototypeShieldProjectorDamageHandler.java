@@ -1,10 +1,14 @@
 package com.antatis.borderzero.event;
 
 import com.antatis.borderzero.item.PrototypeShieldProjectorItem;
+import com.antatis.borderzero.item.syringe.SyringeItem;
 import com.antatis.borderzero.registry.ModSoundEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.UseAnim;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.eventbus.api.Event;
@@ -77,6 +81,10 @@ public class PrototypeShieldProjectorDamageHandler {
             return;
         }
 
+        if (isSelfConsumedEffect(entity) || SyringeItem.isApplyingSyringeEffect()) {
+            return;
+        }
+
         CuriosApi.getCuriosInventory(entity).ifPresent(handler -> {
             List<SlotResult> projectors = handler.findCurios(
                     stack -> stack.getItem() instanceof PrototypeShieldProjectorItem
@@ -87,5 +95,22 @@ public class PrototypeShieldProjectorDamageHandler {
                 event.setResult(Event.Result.DENY);
             }
         });
+    }
+
+    private static boolean isSelfConsumedEffect(LivingEntity entity) {
+        if (!entity.isUsingItem()) {
+            return false;
+        }
+
+        ItemStack stack = entity.getUseItem();
+        if (stack.isEmpty()) {
+            return false;
+        }
+
+        UseAnim useAnim = stack.getUseAnimation();
+        return stack.isEdible()
+                || stack.getItem() instanceof PotionItem
+                || useAnim == UseAnim.EAT
+                || useAnim == UseAnim.DRINK;
     }
 }

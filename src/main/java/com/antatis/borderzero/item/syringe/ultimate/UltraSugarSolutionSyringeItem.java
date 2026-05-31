@@ -45,7 +45,7 @@ public class UltraSugarSolutionSyringeItem extends Item implements SyringeItem {
                     SugarSolutionSyringeItem.SUGAR_SOLUTION_VALUE_TAG,
                     SugarSolutionSyringeItem.MAX_VALUE
             );
-            player.addEffect(new MobEffectInstance(
+            applySyringeEffect(player, new MobEffectInstance(
                     MobEffects.DAMAGE_RESISTANCE,
                     RESISTANCE_DURATION,
                     RESISTANCE_AMPLIFIER

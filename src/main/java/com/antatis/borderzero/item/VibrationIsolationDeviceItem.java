@@ -146,7 +146,7 @@ public class VibrationIsolationDeviceItem extends Item {
     }
 
     private static BlockPos findSafeTeleportPosNear(ServerLevel level, int centerX, int centerZ) {
-        for (int radius = 0; radius <= 64; radius += 4) {
+        for (int radius = 0; radius <= 16; radius += 4) {
             for (int dx = -radius; dx <= radius; dx += 4) {
                 for (int dz = -radius; dz <= radius; dz += 4) {
                     int x = centerX + dx;

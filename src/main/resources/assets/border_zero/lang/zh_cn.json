@@ -65,6 +65,7 @@
     "entity.border_zero.shining_crystal_arrow_mk2": "充能闪晶矢",
     "subtitles.border_zero.item.syringe.use": "充剂注入",
     "subtitles.border_zero.item.ultra_sugar_solution_syringe.use": "唐笑",
+    "subtitles.border_zero.item.dust_light_blade.slash": "尘光之锋：斩击",
     "subtitles.border_zero.entity.micro_vespar_star.active": "微浮星灵：震荡",
     "subtitles.border_zero.entity.micro_vespar_star.hurt": "微浮星灵：受伤",
     "subtitles.border_zero.item.prototype_shield_projector.hurt": "护盾：受损",
@@ -97,4 +98,5 @@
     "enchantment.border_zero.high_capacity.desc": "每级使尘光推进器的最大燃料容量提高 3600。",
     "enchantment.border_zero.self_charging": "自充能",
     "enchantment.border_zero.self_charging.desc": "装备尘光推进器时缓慢恢复燃料：在永烁星原每 2 秒恢复 1 点，在其它维度每 5 秒恢复 1 点。"
+    ,"item.border_zero.dust_light_blade": "§b尘光之锋"
 }

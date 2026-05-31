@@ -18,7 +18,7 @@ public class BlackWhiteningEffect extends MobEffect {
             new DustParticleOptions(new Vector3f(1.0F, 1.0F, 1.0F), 1.0F);
 
     public BlackWhiteningEffect() {
-        super(MobEffectCategory.HARMFUL, 0x808080);
+        super(MobEffectCategory.BENEFICIAL, 0x808080);
     }
 
     @Override

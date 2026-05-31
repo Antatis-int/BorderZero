@@ -11,6 +11,12 @@
       "border_zero:item/syringe/laugh"
     ]
   },
+  "item.dust_light_blade.slash": {
+    "subtitle": "subtitles.border_zero.item.dust_light_blade.slash",
+    "sounds": [
+      "minecraft:item/trident/throw"
+    ]
+  },
   "entity.micro_vespar_star.active": {
     "subtitle": "subtitles.border_zero.entity.micro_vespar_star.active",
     "sounds": [

@@ -26,7 +26,7 @@ public class MuscleAmplifierSyringeItem extends Item implements SyringeItem {
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide) {
-            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, STRENGTH_DURATION, STRENGTH_AMPLIFIER));
+            applySyringeEffect(player, new MobEffectInstance(MobEffects.DAMAGE_BOOST, STRENGTH_DURATION, STRENGTH_AMPLIFIER));
             addGroupCooldown(player);
             playUseSoundFromPlayer(level, player);
             stack = consumeAndReturnEmptySyringe(player, hand, stack);

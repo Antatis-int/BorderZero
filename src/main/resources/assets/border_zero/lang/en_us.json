@@ -65,6 +65,7 @@
     "entity.border_zero.shining_crystal_arrow_mk2": "Charged Shining Crystal Arrow",
     "subtitles.border_zero.item.syringe.use": "Syringe injects",
     "subtitles.border_zero.item.ultra_sugar_solution_syringe.use": "Tang laughs",
+    "subtitles.border_zero.item.dust_light_blade.slash": "Dustlight Blade: Slashes",
     "subtitles.border_zero.entity.micro_vespar_star.active": "Micro Floating Star Spirit: Oscillates",
     "subtitles.border_zero.entity.micro_vespar_star.hurt": "Micro Floating Star Spirit: Hurts",
     "subtitles.border_zero.item.prototype_shield_projector.hurt": "Shield: Damaged",
@@ -97,4 +98,5 @@
     "enchantment.border_zero.high_capacity.desc": "Increases a Dustlight Thruster's maximum fuel capacity by 3600 per level.",
     "enchantment.border_zero.self_charging": "Self Charging",
     "enchantment.border_zero.self_charging.desc": "Slowly restores fuel to an equipped Dustlight Thruster: 1 fuel every 2 seconds in Eternal Shining Star Plains, or every 5 seconds elsewhere."
+    ,"item.border_zero.dust_light_blade": "§bDustlight Blade"
 }

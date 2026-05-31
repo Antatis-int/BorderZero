@@ -16,7 +16,7 @@ public final class PrototypeShieldProjectorHudOverlay {
     private static final int BAR_WIDTH = 82;
     private static final int BAR_HEIGHT = 8;
     private static final int TEXT_GAP = 4;
-    private static final int RIGHT_MARGIN = 4;
+    private static final int LEFT_MARGIN = 4;
     private static final int BOTTOM_MARGIN = 24;
     private static final int BORDER_COLOR = 0xCCBDF7FF;
     private static final int BACKGROUND_COLOR = 0x88000000;
@@ -57,8 +57,7 @@ public final class PrototypeShieldProjectorHudOverlay {
         String text = getShieldText(stack, minecraft.level.getGameTime(), shield, maxShield);
 
         Font font = minecraft.font;
-        int totalWidth = BAR_WIDTH + TEXT_GAP + font.width(text);
-        int x = screenWidth - totalWidth - RIGHT_MARGIN;
+        int x = LEFT_MARGIN;
         int y = screenHeight - BOTTOM_MARGIN;
         drawShieldBar(guiGraphics, font, text, shieldValue, x, y);
     };

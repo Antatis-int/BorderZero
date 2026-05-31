@@ -23,7 +23,7 @@ public class LongMuscleAmplifierSyringeItem extends Item implements SyringeItem 
     @Override public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) { return useSyringe(level, player, hand); }
     private InteractionResultHolder<ItemStack> useSyringe(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!level.isClientSide) { player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, STRENGTH_DURATION, STRENGTH_AMPLIFIER)); addGroupCooldown(player); playUseSoundFromPlayer(level, player); stack = consumeAndReturnEmptySyringe(player, hand, stack); }
+        if (!level.isClientSide) { applySyringeEffect(player, new MobEffectInstance(MobEffects.DAMAGE_BOOST, STRENGTH_DURATION, STRENGTH_AMPLIFIER)); addGroupCooldown(player); playUseSoundFromPlayer(level, player); stack = consumeAndReturnEmptySyringe(player, hand, stack); }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
     @Override public @NotNull Component getName(@NotNull ItemStack stack) { return super.getName(stack).copy().withStyle(ChatFormatting.AQUA); }

@@ -31,7 +31,7 @@ public interface RecoverySyringeItem extends SyringeItem {
 
             MobEffectInstance recoveryEffect = getRecoveryEffect();
             if (recoveryEffect != null) {
-                player.addEffect(recoveryEffect);
+                applySyringeEffect(player, recoveryEffect);
             }
 
             addGroupCooldown(player);
