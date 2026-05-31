@@ -33,16 +33,16 @@ public class DustLightBladeItem extends SwordItem {
     private static final double ATTACK_DAMAGE = 9.0;
     private static final float DISPLAYED_ATTACK_DAMAGE = 10.0F;
     private static final double ATTACK_SPEED = -2.4;
-    private static final double REACH_BOOST = 1.5;
+    private static final double REACH_BOOST = 1.0;
     private static final int SLASH_COOLDOWN_TICKS = 7 * 20;
-    private static final double SLASH_RANGE = 4.5;
-    private static final double SLASH_HALF_WIDTH = 2.5;
-    private static final double SLASH_VERTICAL_RANGE = 1.5;
-    private static final double SLASH_MIN_DOT = 0.34;
+    private static final double SLASH_RANGE = 6.0;
+    private static final double SLASH_HALF_WIDTH = 3.5;
+    private static final double SLASH_VERTICAL_RANGE = 2.0;
+    private static final double SLASH_MIN_DOT = 0.0;
     private static final float SLASH_DAMAGE_MULTIPLIER = 1.5F;
-    private static final int SWEEP_PARTICLE_COUNT = 9;
-    private static final int STAR_PARTICLE_ROWS = 4;
-    private static final int STAR_PARTICLES_PER_ROW = 5;
+    private static final int SWEEP_PARTICLE_COUNT = 13;
+    private static final int STAR_PARTICLE_ROWS = 5;
+    private static final int STAR_PARTICLES_PER_ROW = 7;
     private static final UUID ENTITY_REACH_MODIFIER_ID = UUID.fromString("a1c7f18c-62bb-4b48-9f64-9f1ad5e8ad62");
     private static final UUID BLOCK_REACH_MODIFIER_ID = UUID.fromString("f2fb59f5-bd47-461d-95bc-aed79b094848");
 
@@ -147,7 +147,7 @@ public class DustLightBladeItem extends SwordItem {
         for (int i = 0; i < SWEEP_PARTICLE_COUNT; i++) {
             double progress = SWEEP_PARTICLE_COUNT == 1 ? 0.5D : i / (double) (SWEEP_PARTICLE_COUNT - 1);
             double sideOffset = (progress - 0.5D) * SLASH_HALF_WIDTH * 2.0D;
-            double forwardOffset = 1.0D + Math.sin(progress * Math.PI) * 1.5D;
+            double forwardOffset = 1.0D + Math.sin(progress * Math.PI) * 2.0D;
             Vec3 point = start.add(look.scale(forwardOffset)).add(right.scale(sideOffset));
 
             level.sendParticles(
@@ -165,8 +165,9 @@ public class DustLightBladeItem extends SwordItem {
 
         Vec3 starVelocity = look.scale(0.08D).add(right.scale(0.04D)).add(0.0D, 0.015D, 0.0D);
         for (int row = 0; row < STAR_PARTICLE_ROWS; row++) {
-            double forwardOffset = 1.25D + row * (SLASH_RANGE - 1.25D) / STAR_PARTICLE_ROWS;
-            double rowWidth = Math.min(SLASH_HALF_WIDTH, 0.8D + row * 0.45D);
+            double rowProgress = STAR_PARTICLE_ROWS == 1 ? 0.5D : row / (double) (STAR_PARTICLE_ROWS - 1);
+            double forwardOffset = 1.25D + rowProgress * (SLASH_RANGE - 1.25D);
+            double rowWidth = Math.min(SLASH_HALF_WIDTH, 1.0D + rowProgress * (SLASH_HALF_WIDTH - 1.0D));
             for (int column = 0; column < STAR_PARTICLES_PER_ROW; column++) {
                 double progress = STAR_PARTICLES_PER_ROW == 1 ? 0.5D : column / (double) (STAR_PARTICLES_PER_ROW - 1);
                 double sideOffset = (progress - 0.5D) * rowWidth * 2.0D;

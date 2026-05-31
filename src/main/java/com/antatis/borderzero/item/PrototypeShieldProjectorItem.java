@@ -46,6 +46,7 @@ public class PrototypeShieldProjectorItem extends CuriosItem {
         }
 
         tickShieldRecovery(stack, entity);
+        extinguishIfShielded(stack, entity);
     }
 
     public static float getShieldValue(ItemStack stack) {
@@ -54,6 +55,16 @@ public class PrototypeShieldProjectorItem extends CuriosItem {
         }
 
         return Mth.clamp(stack.getTag().getFloat(SHIELD_VALUE_TAG), 0.0F, MAX_SHIELD);
+    }
+
+    public static boolean hasActiveShield(ItemStack stack) {
+        return getShieldValue(stack) > 0.0F;
+    }
+
+    public static void extinguishIfShielded(ItemStack stack, LivingEntity entity) {
+        if (hasActiveShield(stack) && entity.isOnFire()) {
+            entity.clearFire();
+        }
     }
 
     public static boolean absorbDamage(ItemStack stack, float damage, long gameTime) {

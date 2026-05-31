@@ -1,6 +1,7 @@
 package com.antatis.borderzero.registry;
 
 import com.antatis.borderzero.BorderZero;
+import com.antatis.borderzero.enchantment.AttackCooldownReductionEnchantment;
 import com.antatis.borderzero.enchantment.HighCapacityEnchantment;
 import com.antatis.borderzero.enchantment.OriginLockingEnchantment;
 import com.antatis.borderzero.enchantment.SelfChargingEnchantment;
@@ -20,6 +21,8 @@ public class ModEnchantments {
             ENCHANTMENTS.register("high_capacity", HighCapacityEnchantment::new);
     public static final RegistryObject<Enchantment> SELF_CHARGING =
             ENCHANTMENTS.register("self_charging", SelfChargingEnchantment::new);
+    public static final RegistryObject<Enchantment> ATTACK_COOLDOWN_REDUCTION =
+            ENCHANTMENTS.register("attack_cooldown_reduction", AttackCooldownReductionEnchantment::new);
 
     public static void register(IEventBus eventBus) {
         ENCHANTMENTS.register(eventBus);

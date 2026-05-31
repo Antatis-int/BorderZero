@@ -33,6 +33,7 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new DustLightThrusterElytraProtectionHandler());
         forgeEventBus.register(new DustLightThrusterKineticDamageHandler());
         forgeEventBus.register(new DustLightThrusterSelfChargingHandler());
+        forgeEventBus.register(new AttackCooldownReductionEnchantmentHandler());
     }
 
     private static void registerOriginsEvents(IEventBus forgeEventBus) {
