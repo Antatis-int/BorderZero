@@ -1,0 +1,85 @@
+package com.antatis.borderzero.shield;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+
+public class ItemStackPrototypeShieldState implements PrototypeShieldState {
+    private final ItemStack stack;
+    private final String shieldValueTag;
+    private final String lastDamageTickTag;
+    private final String lastRegenTickTag;
+    private final String depletedUntilTag;
+
+    public ItemStackPrototypeShieldState(
+            ItemStack stack,
+            String shieldValueTag,
+            String lastDamageTickTag,
+            String lastRegenTickTag,
+            String depletedUntilTag
+    ) {
+        this.stack = stack;
+        this.shieldValueTag = shieldValueTag;
+        this.lastDamageTickTag = lastDamageTickTag;
+        this.lastRegenTickTag = lastRegenTickTag;
+        this.depletedUntilTag = depletedUntilTag;
+    }
+
+    @Override
+    public boolean hasShieldValue() {
+        return stack.hasTag() && stack.getTag().contains(shieldValueTag);
+    }
+
+    @Override
+    public float getShieldValue() {
+        if (!hasShieldValue()) {
+            return PrototypeShieldLogic.MAX_SHIELD;
+        }
+
+        return Mth.clamp(stack.getTag().getFloat(shieldValueTag), 0.0F, PrototypeShieldLogic.MAX_SHIELD);
+    }
+
+    @Override
+    public void setShieldValue(float value) {
+        tag().putFloat(shieldValueTag, Mth.clamp(value, 0.0F, PrototypeShieldLogic.MAX_SHIELD));
+    }
+
+    @Override
+    public long getLastDamageTick() {
+        return tag().getLong(lastDamageTickTag);
+    }
+
+    @Override
+    public void setLastDamageTick(long gameTime) {
+        tag().putLong(lastDamageTickTag, gameTime);
+    }
+
+    @Override
+    public long getLastRegenTick() {
+        return tag().getLong(lastRegenTickTag);
+    }
+
+    @Override
+    public void setLastRegenTick(long gameTime) {
+        tag().putLong(lastRegenTickTag, gameTime);
+    }
+
+    @Override
+    public long getDepletedUntil() {
+        return tag().getLong(depletedUntilTag);
+    }
+
+    @Override
+    public void setDepletedUntil(long gameTime) {
+        tag().putLong(depletedUntilTag, gameTime);
+    }
+
+    @Override
+    public void removeDepletedUntil() {
+        tag().remove(depletedUntilTag);
+    }
+
+    private CompoundTag tag() {
+        return stack.getOrCreateTag();
+    }
+}
