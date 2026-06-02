@@ -8,5 +8,10 @@
     "sounds": [
       "border_zero_origins:lyra_minus_one/emp"
     ]
+  },
+  "lyra_minus_one.energy_shield_electric_leak": {
+    "sounds": [
+      "border_zero_origins:lyra_minus_one/energy_shield_electric_leak"
+    ]
   }
 }

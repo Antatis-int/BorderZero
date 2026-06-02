@@ -11,6 +11,8 @@ public class ForgeRuntimeEvents {
     private static final String ORIGINS_MOD_ID = "origins";
     private static final String NORTHERN_STAR_FLIGHT_BRIDGE_HANDLER_CLASS =
             "com.antatis.borderzero.event.NorthernStarFlightBridgeHandler";
+    private static final String LYRA_PROTOTYPE_SHIELD_HANDLER_CLASS =
+            "com.antatis.borderzero.event.LyraPrototypeShieldHandler";
 
     public static void register(IEventBus forgeEventBus) {
         forgeEventBus.register(new BasicForceEliminatorHurtHandler());
@@ -18,6 +20,7 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new PrototypeShieldProjectorDamageHandler());
         forgeEventBus.register(new VoidFallTeleportHandler());
         forgeEventBus.register(new SugarSolutionSyringeHandler());
+        forgeEventBus.register(new SelfConsumedEffectAllowlistHandler());
         forgeEventBus.register(new ShiningCrystalOreSoundHandler());
         forgeEventBus.register(new OriginLockingDeathHandler());
         forgeEventBus.register(new OriginLockingSlotGuardHandler());
@@ -28,6 +31,7 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new EternalShiningStarPlainsGrassSpreadHandler());
         forgeEventBus.register(new EternalShiningStarPlainsCropGrowthHandler());
         forgeEventBus.register(new NorthernStarBeamCommandHandler());
+        forgeEventBus.register(new VibrationIsolationDeviceSlowFallHandler());
         forgeEventBus.register(new DustlightArmorSetRetaliationHandler());
         registerOriginsEvents(forgeEventBus);
         forgeEventBus.register(new DustLightThrusterElytraProtectionHandler());
@@ -44,6 +48,9 @@ public class ForgeRuntimeEvents {
 
         try {
             forgeEventBus.register(Class.forName(NORTHERN_STAR_FLIGHT_BRIDGE_HANDLER_CLASS)
+                    .getConstructor()
+                    .newInstance());
+            forgeEventBus.register(Class.forName(LYRA_PROTOTYPE_SHIELD_HANDLER_CLASS)
                     .getConstructor()
                     .newInstance());
         } catch (ReflectiveOperationException exception) {

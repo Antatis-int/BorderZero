@@ -1,8 +1,8 @@
 package com.antatis.borderzero.enchantment;
 
+import com.antatis.borderzero.Config;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -16,17 +16,17 @@ public class OriginLockingEnchantment extends Enchantment {
 
     @Override
     public boolean isTreasureOnly() {
-        return true;
+        return Config.originLockingTreasureOnly;
     }
 
     @Override
     public boolean canApplyAtEnchantingTable(@NotNull ItemStack stack) {
-        return false;
+        return Config.originLockingEnchantingTable && canEnchant(stack);
     }
 
     @Override
     public boolean canEnchant(ItemStack stack) {
-        return stack.is(Items.BOOK) || EnchantmentCategory.VANISHABLE.canEnchant(stack.getItem());
+        return !stack.isEmpty();
     }
 
     @Override

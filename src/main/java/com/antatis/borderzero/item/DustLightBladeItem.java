@@ -1,12 +1,14 @@
 package com.antatis.borderzero.item;
 
 import com.antatis.borderzero.registry.ModSoundEvents;
+import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModTiers;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -34,19 +36,32 @@ public class DustLightBladeItem extends SwordItem {
     private static final float DISPLAYED_ATTACK_DAMAGE = 10.0F;
     private static final double ATTACK_SPEED = -2.4;
     private static final double REACH_BOOST = 1.0;
+    private static final double ARMOR_BOOST = 2.0;
+    private static final double ARMOR_TOUGHNESS_BOOST = 2.0;
     private static final int SLASH_COOLDOWN_TICKS = 7 * 20;
     private static final double SLASH_RANGE = 6.0;
     private static final double SLASH_HALF_WIDTH = 3.5;
     private static final double SLASH_VERTICAL_RANGE = 2.0;
     private static final double SLASH_MIN_DOT = 0.0;
     private static final float SLASH_DAMAGE_MULTIPLIER = 1.5F;
+    private static final double DUAL_SLASH_RANGE = 8.0;
+    private static final double DUAL_SLASH_HALF_WIDTH = 5.0;
+    private static final double DUAL_SLASH_VERTICAL_RANGE = 4.0;
     private static final int SWEEP_PARTICLE_COUNT = 13;
     private static final int STAR_PARTICLE_ROWS = 5;
     private static final int STAR_PARTICLES_PER_ROW = 7;
+    private static final int DUAL_SWEEP_PARTICLE_COUNT = 40;
+    private static final int DUAL_STAR_PARTICLE_RINGS = 4;
+    private static final int DUAL_STAR_PARTICLES_PER_RING = 28;
     private static final UUID ENTITY_REACH_MODIFIER_ID = UUID.fromString("a1c7f18c-62bb-4b48-9f64-9f1ad5e8ad62");
     private static final UUID BLOCK_REACH_MODIFIER_ID = UUID.fromString("f2fb59f5-bd47-461d-95bc-aed79b094848");
+    private static final UUID MAIN_HAND_ARMOR_MODIFIER_ID = UUID.fromString("f51354a1-4264-46a3-8bdb-381f4037c529");
+    private static final UUID MAIN_HAND_ARMOR_TOUGHNESS_MODIFIER_ID = UUID.fromString("5e562251-1933-4065-8ad6-a7e54050d6e2");
+    private static final UUID OFF_HAND_ARMOR_MODIFIER_ID = UUID.fromString("d58fd08c-160a-45ac-a7a1-c68540acc1c0");
+    private static final UUID OFF_HAND_ARMOR_TOUGHNESS_MODIFIER_ID = UUID.fromString("1f29b9f5-281c-4af2-82bf-cfe5d2976ab3");
 
-    private final Multimap<Attribute, AttributeModifier> defaultModifiers;
+    private final Multimap<Attribute, AttributeModifier> mainHandModifiers;
+    private final Multimap<Attribute, AttributeModifier> offHandModifiers;
 
     public DustLightBladeItem(Item.Properties properties) {
         super(ModTiers.DUSTLIGHT_BLADE, 5, -2.4F, properties.fireResistant());
@@ -60,29 +75,60 @@ public class DustLightBladeItem extends SwordItem {
                 new AttributeModifier(ENTITY_REACH_MODIFIER_ID, "Dust Light Blade Entity Reach", REACH_BOOST, AttributeModifier.Operation.ADDITION));
         builder.put(ForgeMod.BLOCK_REACH.get(),
                 new AttributeModifier(BLOCK_REACH_MODIFIER_ID, "Dust Light Blade Block Reach", REACH_BOOST, AttributeModifier.Operation.ADDITION));
-        this.defaultModifiers = builder.build();
+        addHeldArmorModifiers(builder, MAIN_HAND_ARMOR_MODIFIER_ID, MAIN_HAND_ARMOR_TOUGHNESS_MODIFIER_ID);
+        this.mainHandModifiers = builder.build();
+
+        ImmutableMultimap.Builder<Attribute, AttributeModifier> offHandBuilder = ImmutableMultimap.builder();
+        addHeldArmorModifiers(offHandBuilder, OFF_HAND_ARMOR_MODIFIER_ID, OFF_HAND_ARMOR_TOUGHNESS_MODIFIER_ID);
+        this.offHandModifiers = offHandBuilder.build();
     }
 
     @Override
     public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
-        return equipmentSlot == EquipmentSlot.MAINHAND ? this.defaultModifiers : super.getDefaultAttributeModifiers(equipmentSlot);
+        if (equipmentSlot == EquipmentSlot.MAINHAND) {
+            return this.mainHandModifiers;
+        }
+        if (equipmentSlot == EquipmentSlot.OFFHAND) {
+            return this.offHandModifiers;
+        }
+        return super.getDefaultAttributeModifiers(equipmentSlot);
+    }
+
+    private static void addHeldArmorModifiers(ImmutableMultimap.Builder<Attribute, AttributeModifier> builder, UUID armorId, UUID toughnessId) {
+        builder.put(Attributes.ARMOR,
+                new AttributeModifier(armorId, "Dust Light Blade Armor", ARMOR_BOOST, AttributeModifier.Operation.ADDITION));
+        builder.put(Attributes.ARMOR_TOUGHNESS,
+                new AttributeModifier(toughnessId, "Dust Light Blade Armor Toughness", ARMOR_TOUGHNESS_BOOST, AttributeModifier.Operation.ADDITION));
     }
 
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        ItemStack mainHandStack = player.getMainHandItem();
+        ItemStack offHandStack = player.getOffhandItem();
+        boolean dualBlade = mainHandStack.is(ModItems.DUST_LIGHT_BLADE.get()) && offHandStack.is(ModItems.DUST_LIGHT_BLADE.get());
 
         if (player.getCooldowns().isOnCooldown(this)) {
             return InteractionResultHolder.fail(stack);
         }
 
-        if (!level.isClientSide && hand == InteractionHand.MAIN_HAND) {
-            performSlash((ServerLevel) level, player, stack);
-            level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    ModSoundEvents.DUST_LIGHT_BLADE_SLASH.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-            spawnSlashParticles((ServerLevel) level, player);
+        if (!level.isClientSide) {
+            ServerLevel serverLevel = (ServerLevel) level;
+            if (dualBlade) {
+                performDualSlash(serverLevel, player, mainHandStack, offHandStack);
+                level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 1.0F, 1.0F);
+                spawnDualSlashParticles(serverLevel, player);
+                mainHandStack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+                offHandStack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(InteractionHand.OFF_HAND));
+            } else {
+                performSlash(serverLevel, player, stack);
+                level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        ModSoundEvents.DUST_LIGHT_BLADE_SLASH.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                spawnSlashParticles(serverLevel, player);
+                stack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(hand));
+            }
             player.getCooldowns().addCooldown(this, SLASH_COOLDOWN_TICKS);
-            stack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(hand));
         }
 
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
@@ -103,6 +149,20 @@ public class DustLightBladeItem extends SwordItem {
 
         for (LivingEntity target : targets) {
             float damage = calculateSlashDamage(stack, target);
+            if (target.hurt(player.damageSources().playerAttack(player), damage)) {
+                EnchantmentHelper.doPostHurtEffects(target, player);
+                EnchantmentHelper.doPostDamageEffects(player, target);
+            }
+        }
+    }
+
+    private void performDualSlash(ServerLevel level, Player player, ItemStack mainHandStack, ItemStack offHandStack) {
+        AABB area = player.getBoundingBox().inflate(DUAL_SLASH_RANGE, DUAL_SLASH_VERTICAL_RANGE, DUAL_SLASH_RANGE);
+        List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, area,
+                target -> isValidDualSlashTarget(player, target));
+
+        for (LivingEntity target : targets) {
+            float damage = calculateDualSlashDamage(mainHandStack, offHandStack, target);
             if (target.hurt(player.damageSources().playerAttack(player), damage)) {
                 EnchantmentHelper.doPostHurtEffects(target, player);
                 EnchantmentHelper.doPostDamageEffects(player, target);
@@ -132,8 +192,26 @@ public class DustLightBladeItem extends SwordItem {
         return forwardDistance >= SLASH_MIN_DOT && sideDistance <= SLASH_HALF_WIDTH;
     }
 
+    private boolean isValidDualSlashTarget(Player player, LivingEntity target) {
+        if (target == player || !target.isAlive() || target.isSpectator() || !player.canAttack(target)) {
+            return false;
+        }
+
+        Vec3 offset = target.position().subtract(player.position());
+        double horizontalDistanceSqr = offset.x * offset.x + offset.z * offset.z;
+        return horizontalDistanceSqr <= DUAL_SLASH_RANGE * DUAL_SLASH_RANGE
+                && Math.abs(offset.y) <= DUAL_SLASH_VERTICAL_RANGE + target.getBbHeight();
+    }
+
     private float calculateSlashDamage(ItemStack stack, LivingEntity target) {
         return (DISPLAYED_ATTACK_DAMAGE + EnchantmentHelper.getDamageBonus(stack, target.getMobType())) * SLASH_DAMAGE_MULTIPLIER;
+    }
+
+    private float calculateDualSlashDamage(ItemStack mainHandStack, ItemStack offHandStack, LivingEntity target) {
+        return DISPLAYED_ATTACK_DAMAGE
+                + DISPLAYED_ATTACK_DAMAGE
+                + EnchantmentHelper.getDamageBonus(mainHandStack, target.getMobType())
+                + EnchantmentHelper.getDamageBonus(offHandStack, target.getMobType());
     }
 
     private void spawnSlashParticles(ServerLevel level, Player player) {
@@ -186,6 +264,56 @@ public class DustLightBladeItem extends SwordItem {
                         starVelocity.x,
                         starVelocity.y,
                         starVelocity.z,
+                        0.0D
+                );
+            }
+        }
+    }
+
+    private void spawnDualSlashParticles(ServerLevel level, Player player) {
+        Vec3 center = player.position();
+        for (int i = 0; i < DUAL_SWEEP_PARTICLE_COUNT; i++) {
+            double progress = i / (double) DUAL_SWEEP_PARTICLE_COUNT;
+            double angle = progress * Math.PI * 2.0D;
+            Vec3 direction = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
+            double radius = 1.5D + Math.sin(progress * Math.PI * 4.0D) * 0.5D + DUAL_SLASH_HALF_WIDTH * 0.65D;
+            Vec3 point = center.add(direction.scale(radius)).add(0.0D, 0.35D, 0.0D);
+
+            level.sendParticles(
+                    ParticleTypes.SWEEP_ATTACK,
+                    point.x,
+                    point.y,
+                    point.z,
+                    1,
+                    0.0D,
+                    0.0D,
+                    0.0D,
+                    0.0D
+            );
+        }
+
+        for (int ring = 0; ring < DUAL_STAR_PARTICLE_RINGS; ring++) {
+            double ringProgress = DUAL_STAR_PARTICLE_RINGS == 1 ? 0.5D : ring / (double) (DUAL_STAR_PARTICLE_RINGS - 1);
+            double radius = 1.5D + ringProgress * (DUAL_SLASH_RANGE - 1.5D);
+            double yOffset = 0.9D + ring * 0.28D;
+            for (int i = 0; i < DUAL_STAR_PARTICLES_PER_RING; i++) {
+                double progress = i / (double) DUAL_STAR_PARTICLES_PER_RING;
+                double angle = progress * Math.PI * 2.0D + ring * 0.35D;
+                Vec3 direction = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
+                Vec3 point = center
+                        .add(direction.scale(radius + (level.random.nextDouble() - 0.5D) * 0.45D))
+                        .add(0.0D, yOffset + level.random.nextDouble() * 0.45D, 0.0D);
+                Vec3 velocity = direction.scale(0.08D + ringProgress * 0.03D).add(0.0D, 0.02D, 0.0D);
+
+                level.sendParticles(
+                        ModParticles.SHINING_STAR_PARTICLE.get(),
+                        point.x,
+                        point.y,
+                        point.z,
+                        1,
+                        velocity.x,
+                        velocity.y,
+                        velocity.z,
                         0.0D
                 );
             }

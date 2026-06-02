@@ -1,5 +1,6 @@
 package com.antatis.borderzero.item.syringe;
 
+import com.antatis.borderzero.shield.SelfConsumedEffectAllowlist;
 import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModSoundEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,6 +24,7 @@ public interface SyringeItem {
     default boolean applySyringeEffect(Player player, MobEffectInstance effect) {
         APPLYING_SYRINGE_EFFECT.set(true);
         try {
+            SelfConsumedEffectAllowlist.allow(player, effect);
             return player.addEffect(effect);
         } finally {
             APPLYING_SYRINGE_EFFECT.set(false);

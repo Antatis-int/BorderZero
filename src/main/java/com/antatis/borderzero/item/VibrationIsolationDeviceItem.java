@@ -1,7 +1,9 @@
 package com.antatis.borderzero.item;
 
+import com.antatis.borderzero.debug.VibrationIsolationDeviceDebug;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -31,6 +33,10 @@ public class VibrationIsolationDeviceItem extends Item {
     );
 
     private static final int COOLDOWN_TICKS = 6000;
+    private static final int SEARCH_RADIUS = 96;
+    private static final int SEARCH_STEP = 4;
+    private static final int SEARCH_Y_RANGE = 24;
+    private static final int HIGH_AIR_FALLBACK_HEIGHT = 100;
 
     public VibrationIsolationDeviceItem(Properties properties) {
         super(properties.stacksTo(1));
@@ -89,15 +95,28 @@ public class VibrationIsolationDeviceItem extends Item {
         int targetX = Mth.floor(serverPlayer.getX() * coordinateScale);
         int targetZ = Mth.floor(serverPlayer.getZ() * coordinateScale);
 
-        BlockPos targetPos = findSafeTeleportPosNear(destinationLevel, targetX, targetZ);
+        VibrationIsolationDeviceDebug.SearchTrace trace = VibrationIsolationDeviceDebug.beginSearch(
+                serverPlayer,
+                destinationDimension,
+                coordinateScale,
+                targetX,
+                targetZ
+        );
 
-        if (targetPos == null) {
+        TeleportTarget target = findTeleportTarget(destinationLevel, targetX, targetZ, trace);
+
+        if (target == null) {
+            VibrationIsolationDeviceDebug.recordFailure(trace);
             serverPlayer.sendSystemMessage(
                     Component.translatable("message.border_zero.vibration_isolation_device.dimension_cannot_find_pos")
                             .withStyle(ChatFormatting.RED)
             );
             return InteractionResultHolder.fail(stack);
         }
+
+        BlockPos targetPos = target.pos;
+
+        VibrationIsolationDeviceDebug.recordFound(trace, targetPos);
 
         serverPlayer.stopRiding();
 
@@ -128,6 +147,10 @@ public class VibrationIsolationDeviceItem extends Item {
                 1.0F
         );
 
+        if (target.slowFallingFallback) {
+            com.antatis.borderzero.event.VibrationIsolationDeviceSlowFallHandler.begin(serverPlayer);
+        }
+
         serverPlayer.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
 
         if (isInTargetDimension) {
@@ -145,44 +168,142 @@ public class VibrationIsolationDeviceItem extends Item {
         return InteractionResultHolder.success(stack);
     }
 
-    private static BlockPos findSafeTeleportPosNear(ServerLevel level, int centerX, int centerZ) {
-        for (int radius = 0; radius <= 16; radius += 4) {
-            for (int dx = -radius; dx <= radius; dx += 4) {
-                for (int dz = -radius; dz <= radius; dz += 4) {
-                    int x = centerX + dx;
-                    int z = centerZ + dz;
+    private static TeleportTarget findTeleportTarget(
+            ServerLevel level,
+            int centerX,
+            int centerZ,
+            VibrationIsolationDeviceDebug.SearchTrace trace
+    ) {
+        loadChunkForColumn(level, centerX, centerZ);
 
-                    int y = level.getHeight(
-                            Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                            x,
-                            z
-                    );
-
-                    BlockPos candidate = new BlockPos(x, y, z);
-
-                    if (isSafeTeleportPos(level, candidate)) {
-                        return candidate;
-                    }
-                }
-            }
-        }
-
-        int fallbackY = level.getHeight(
+        int centerY = level.getHeight(
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 centerX,
                 centerZ
         );
 
-        BlockPos fallback = new BlockPos(centerX, fallbackY, centerZ);
+        for (int radius = 0; radius <= SEARCH_RADIUS; radius += SEARCH_STEP) {
+            BlockPos found = findDryTeleportPosOnSpiralRing(level, centerX, centerY, centerZ, radius, trace);
 
-        if (isSafeTeleportPos(level, fallback)) {
-            return fallback;
+            if (found != null) {
+                return new TeleportTarget(found, false);
+            }
+        }
+
+        return new TeleportTarget(makeHighAirFallbackPos(level, centerX, centerY, centerZ), true);
+    }
+
+    private static BlockPos findDryTeleportPosOnSpiralRing(
+            ServerLevel level,
+            int centerX,
+            int centerY,
+            int centerZ,
+            int radius,
+            VibrationIsolationDeviceDebug.SearchTrace trace
+    ) {
+        if (radius == 0) {
+            return findDryTeleportPosInColumn(level, centerX, centerY, centerZ, trace);
+        }
+
+        for (int dx = -radius; dx <= radius; dx += SEARCH_STEP) {
+            BlockPos found = findDryTeleportPosInColumn(level, centerX + dx, centerY, centerZ - radius, trace);
+
+            if (found != null) {
+                return found;
+            }
+
+            found = findDryTeleportPosInColumn(level, centerX + dx, centerY, centerZ + radius, trace);
+
+            if (found != null) {
+                return found;
+            }
+        }
+
+        for (int dz = -radius + SEARCH_STEP; dz <= radius - SEARCH_STEP; dz += SEARCH_STEP) {
+            BlockPos found = findDryTeleportPosInColumn(level, centerX - radius, centerY, centerZ + dz, trace);
+
+            if (found != null) {
+                return found;
+            }
+
+            found = findDryTeleportPosInColumn(level, centerX + radius, centerY, centerZ + dz, trace);
+
+            if (found != null) {
+                return found;
+            }
         }
 
         return null;
     }
 
-    private static boolean isSafeTeleportPos(ServerLevel level, BlockPos pos) {
+    private static BlockPos findDryTeleportPosInColumn(
+            ServerLevel level,
+            int x,
+            int centerY,
+            int z,
+            VibrationIsolationDeviceDebug.SearchTrace trace
+    ) {
+        loadChunkForColumn(level, x, z);
+
+        for (int yOffset = 0; yOffset <= SEARCH_Y_RANGE; yOffset++) {
+            BlockPos found = checkDryTeleportCandidate(level, x, centerY + yOffset, z, trace);
+
+            if (found != null) {
+                return found;
+            }
+
+            if (yOffset == 0) {
+                continue;
+            }
+
+            found = checkDryTeleportCandidate(level, x, centerY - yOffset, z, trace);
+
+            if (found != null) {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
+    private static BlockPos checkDryTeleportCandidate(
+            ServerLevel level,
+            int x,
+            int y,
+            int z,
+            VibrationIsolationDeviceDebug.SearchTrace trace
+    ) {
+        int clampedY = Mth.clamp(y, level.getMinBuildHeight() + 1, level.getMaxBuildHeight() - 2);
+        BlockPos candidate = new BlockPos(x, clampedY, z);
+
+        VibrationIsolationDeviceDebug.recordColumn(trace, x, z, clampedY);
+        VibrationIsolationDeviceDebug.recordCandidate(trace);
+
+        if (isDrySolidTeleportPos(level, candidate)) {
+            return candidate;
+        }
+
+        VibrationIsolationDeviceDebug.recordRejected(trace, level, candidate);
+
+        return null;
+    }
+
+    private static BlockPos makeHighAirFallbackPos(ServerLevel level, int x, int surfaceY, int z) {
+        int minY = level.getMinBuildHeight() + 2;
+        int maxY = level.getMaxBuildHeight() - 2;
+        int fallbackY = Mth.clamp(surfaceY + HIGH_AIR_FALLBACK_HEIGHT, minY, maxY);
+
+        return new BlockPos(x, fallbackY, z);
+    }
+
+    private static void loadChunkForColumn(ServerLevel level, int x, int z) {
+        level.getChunk(
+                SectionPos.blockToSectionCoord(x),
+                SectionPos.blockToSectionCoord(z)
+        );
+    }
+
+    private static boolean isDrySolidTeleportPos(ServerLevel level, BlockPos pos) {
         BlockPos belowPos = pos.below();
         BlockPos feetPos = pos;
         BlockPos headPos = pos.above();
@@ -194,12 +315,20 @@ public class VibrationIsolationDeviceItem extends Item {
         boolean hasSolidGround = !belowState.getCollisionShape(level, belowPos).isEmpty();
         boolean feetClear = feetState.getCollisionShape(level, feetPos).isEmpty();
         boolean headClear = headState.getCollisionShape(level, headPos).isEmpty();
+        boolean liquidClear = level.getFluidState(belowPos).isEmpty()
+                && level.getFluidState(feetPos).isEmpty()
+                && level.getFluidState(headPos).isEmpty();
 
-        boolean noLiquid =
-                level.getFluidState(belowPos).isEmpty()
-                        && level.getFluidState(feetPos).isEmpty()
-                        && level.getFluidState(headPos).isEmpty();
+        return hasSolidGround && feetClear && headClear && liquidClear;
+    }
 
-        return hasSolidGround && feetClear && headClear && noLiquid;
+    private static final class TeleportTarget {
+        private final BlockPos pos;
+        private final boolean slowFallingFallback;
+
+        private TeleportTarget(BlockPos pos, boolean slowFallingFallback) {
+            this.pos = pos;
+            this.slowFallingFallback = slowFallingFallback;
+        }
     }
 }

@@ -1,23 +1,7 @@
 {
     "type": "origins:action_over_time",
     "entity_action": {
-        "type": "origins:if_else",
-        "condition":{
-            "type":"origins:fluid_height",
-            "fluid":"minecraft:water",
-            "comparison":">",
-            "compare_to":0
-        },
-        "if_action": {
-            "type": "origins:change_resource",
-            "resource": "border_zero_origins:lyra_minus_one/barrier",
-            "change": -5
-        },
-        "else_action": {
-            "type": "origins:change_resource",
-            "resource": "border_zero_origins:lyra_minus_one/barrier",
-            "change": 1
-        }
+        "type": "origins:nothing"
     },
     "interval": 5
 }

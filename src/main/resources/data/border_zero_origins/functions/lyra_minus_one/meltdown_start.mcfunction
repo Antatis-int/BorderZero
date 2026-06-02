@@ -1,3 +1,4 @@
+borderzero_lyra_shield_deplete
 resource change @s border_zero_origins:lyra_minus_one/barrier -50
 resource change @s border_zero_origins:lyra_minus_one/emp_timer -40
 resource change @s border_zero_origins:lyra_minus_one/meltdown_timer 114

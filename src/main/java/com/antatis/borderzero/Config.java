@@ -23,6 +23,18 @@ public class Config
             .comment("Whether to log the dirt block on common setup")
             .define("logDirtBlock", true);
 
+    private static final ForgeConfigSpec.BooleanValue VIBRATION_ISOLATION_DEVICE_DEBUG_LOG = BUILDER
+            .comment("Whether to log debug traces for the Vibration Isolation Device teleport search.")
+            .define("vibrationIsolationDeviceDebugLog", false);
+
+    private static final ForgeConfigSpec.BooleanValue ORIGIN_LOCKING_TREASURE_ONLY = BUILDER
+            .comment("Whether Origin Locking is treated as a treasure-only enchantment.")
+            .define("originLockingTreasureOnly", true);
+
+    private static final ForgeConfigSpec.BooleanValue ORIGIN_LOCKING_ENCHANTING_TABLE = BUILDER
+            .comment("Whether Origin Locking can be applied from an enchanting table.")
+            .define("originLockingEnchantingTable", false);
+
     private static final ForgeConfigSpec.IntValue MAGIC_NUMBER = BUILDER
             .comment("A magic number")
             .defineInRange("magicNumber", 42, 0, Integer.MAX_VALUE);
@@ -39,6 +51,9 @@ public class Config
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
+    public static boolean vibrationIsolationDeviceDebugLog;
+    public static boolean originLockingTreasureOnly;
+    public static boolean originLockingEnchantingTable;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -52,6 +67,9 @@ public class Config
     static void onLoad(final ModConfigEvent event)
     {
         logDirtBlock = LOG_DIRT_BLOCK.get();
+        vibrationIsolationDeviceDebugLog = VIBRATION_ISOLATION_DEVICE_DEBUG_LOG.get();
+        originLockingTreasureOnly = ORIGIN_LOCKING_TREASURE_ONLY.get();
+        originLockingEnchantingTable = ORIGIN_LOCKING_ENCHANTING_TABLE.get();
         magicNumber = MAGIC_NUMBER.get();
         magicNumberIntroduction = MAGIC_NUMBER_INTRODUCTION.get();
 

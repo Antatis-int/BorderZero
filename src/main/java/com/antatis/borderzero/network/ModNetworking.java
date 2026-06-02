@@ -2,8 +2,10 @@ package com.antatis.borderzero.network;
 
 import com.antatis.borderzero.BorderZero;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetworking {
@@ -26,10 +28,19 @@ public final class ModNetworking {
                 .decoder(DustLightThrusterInputPacket::decode)
                 .consumerMainThread(DustLightThrusterInputPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(LyraShieldSyncPacket.class, nextPacketId(), NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(LyraShieldSyncPacket::encode)
+                .decoder(LyraShieldSyncPacket::decode)
+                .consumerMainThread(LyraShieldSyncPacket::handle)
+                .add();
     }
 
     public static void sendDustLightThrusterInput(boolean jumpDown) {
         CHANNEL.sendToServer(new DustLightThrusterInputPacket(jumpDown));
+    }
+
+    public static void sendLyraShieldSync(ServerPlayer player, boolean enabled, float shieldValue, long depletedUntil) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new LyraShieldSyncPacket(enabled, shieldValue, depletedUntil));
     }
 
     private static int nextPacketId() {
