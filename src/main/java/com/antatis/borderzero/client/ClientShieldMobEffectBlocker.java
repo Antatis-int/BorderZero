@@ -24,6 +24,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import top.theillusivec4.curios.api.CuriosApi;
 
+import org.jetbrains.annotations.NotNull;
 @Mod.EventBusSubscriber(
         modid = BorderZero.MOD_ID,
         bus = Mod.EventBusSubscriber.Bus.FORGE,
@@ -36,7 +37,7 @@ public final class ClientShieldMobEffectBlocker {
     }
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
+    public static void onClientTick(@NotNull TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
@@ -58,7 +59,7 @@ public final class ClientShieldMobEffectBlocker {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onMobEffectApplicable(MobEffectEvent.Applicable event) {
+    public static void onMobEffectApplicable(@NotNull MobEffectEvent.Applicable event) {
         if (event.getEffectInstance().getEffect().getCategory() != MobEffectCategory.HARMFUL) {
             return;
         }
@@ -80,7 +81,7 @@ public final class ClientShieldMobEffectBlocker {
         }
     }
 
-    private static boolean hasClientShield(Player player) {
+    private static boolean hasClientShield(@NotNull Player player) {
         if (LyraPrototypeShieldStatus.isClientEnabled()
                 && LyraPrototypeShieldStatus.getClientShieldValue() > 0.0F) {
             return true;
@@ -95,7 +96,7 @@ public final class ClientShieldMobEffectBlocker {
                 .orElse(false);
     }
 
-    private static void allowSelfConsumedEffects(Player player, ItemStack stack) {
+    private static void allowSelfConsumedEffects(@NotNull Player player, @NotNull ItemStack stack) {
         if (stack.isEmpty()) {
             return;
         }
@@ -104,7 +105,7 @@ public final class ClientShieldMobEffectBlocker {
         allowPotionEffects(player, stack);
     }
 
-    private static void allowFoodEffects(Player player, ItemStack stack) {
+    private static void allowFoodEffects(@NotNull Player player, @NotNull ItemStack stack) {
         if (!stack.isEdible()) {
             return;
         }
@@ -122,7 +123,7 @@ public final class ClientShieldMobEffectBlocker {
         }
     }
 
-    private static void allowPotionEffects(Player player, ItemStack stack) {
+    private static void allowPotionEffects(@NotNull Player player, @NotNull ItemStack stack) {
         if (!(stack.getItem() instanceof PotionItem)) {
             return;
         }

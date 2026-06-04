@@ -12,9 +12,10 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import org.jetbrains.annotations.NotNull;
 public class SelfConsumedEffectAllowlistHandler {
     @SubscribeEvent
-    public void onItemUseStart(LivingEntityUseItemEvent.Start event) {
+    public void onItemUseStart(@NotNull LivingEntityUseItemEvent.Start event) {
         LivingEntity entity = event.getEntity();
         if (!(entity.level() instanceof ServerLevel)) {
             return;
@@ -30,14 +31,14 @@ public class SelfConsumedEffectAllowlistHandler {
     }
 
     @SubscribeEvent
-    public void onItemUseFinish(LivingEntityUseItemEvent.Finish event) {
+    public void onItemUseFinish(@NotNull LivingEntityUseItemEvent.Finish event) {
         LivingEntity entity = event.getEntity();
         if (entity.level() instanceof ServerLevel) {
             SelfConsumedEffectAllowlist.clear(entity);
         }
     }
 
-    private static void allowFoodEffects(LivingEntity entity, ItemStack stack) {
+    private static void allowFoodEffects(@NotNull LivingEntity entity, @NotNull ItemStack stack) {
         if (!stack.isEdible()) {
             return;
         }
@@ -55,7 +56,7 @@ public class SelfConsumedEffectAllowlistHandler {
         }
     }
 
-    private static void allowPotionEffects(LivingEntity entity, ItemStack stack) {
+    private static void allowPotionEffects(@NotNull LivingEntity entity, @NotNull ItemStack stack) {
         if (!(stack.getItem() instanceof PotionItem)) {
             return;
         }

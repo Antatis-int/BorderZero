@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 public class DustlightArmorSetRetaliationHandler {
     private static final float RETALIATION_DAMAGE = 6.0F;
     private static final int[] TARGET_COOLDOWN_TICKS_BY_ARMOR_PIECES = {0, 200, 100, 40, 10};
@@ -38,7 +40,7 @@ public class DustlightArmorSetRetaliationHandler {
     private final List<PendingRetaliation> pendingRetaliations = new ArrayList<>();
 
     @SubscribeEvent
-    public void onLivingHurt(LivingHurtEvent event) {
+    public void onLivingHurt(@NotNull LivingHurtEvent event) {
         if (event.isCanceled() || event.getAmount() <= 0.0F) {
             return;
         }
@@ -89,7 +91,7 @@ public class DustlightArmorSetRetaliationHandler {
     }
 
     @SubscribeEvent
-    public void onServerTick(TickEvent.ServerTickEvent event) {
+    public void onServerTick(@NotNull TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || pendingRetaliations.isEmpty()) {
             return;
         }
@@ -104,7 +106,7 @@ public class DustlightArmorSetRetaliationHandler {
         }
     }
 
-    private static void executePendingRetaliation(MinecraftServer server, PendingRetaliation pending) {
+    private static void executePendingRetaliation(@NotNull MinecraftServer server, @NotNull PendingRetaliation pending) {
         ServerLevel serverLevel = findLevel(server, pending.dimensionId);
         if (serverLevel == null) {
             return;
@@ -139,7 +141,7 @@ public class DustlightArmorSetRetaliationHandler {
         );
     }
 
-    private static ServerLevel findLevel(MinecraftServer server, String dimensionId) {
+    private static @Nullable ServerLevel findLevel(@NotNull MinecraftServer server, @NotNull String dimensionId) {
         for (ServerLevel serverLevel : server.getAllLevels()) {
             if (serverLevel.dimension().location().toString().equals(dimensionId)) {
                 return serverLevel;
@@ -149,7 +151,7 @@ public class DustlightArmorSetRetaliationHandler {
         return null;
     }
 
-    private static int countDustlightArmorPieces(LivingEntity entity) {
+    private static int countDustlightArmorPieces(@NotNull LivingEntity entity) {
         int pieces = 0;
         if (entity.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.DUSTLIGHT_HELMET.get())) {
             pieces++;
@@ -170,7 +172,7 @@ public class DustlightArmorSetRetaliationHandler {
         return TARGET_COOLDOWN_TICKS_BY_ARMOR_PIECES[Math.min(armorPieces, TARGET_COOLDOWN_TICKS_BY_ARMOR_PIECES.length - 1)];
     }
 
-    private boolean isOnCooldown(UUID wearerId, UUID targetId, int currentTick) {
+    private boolean isOnCooldown(@NotNull UUID wearerId, @NotNull UUID targetId, int currentTick) {
         Map<UUID, Integer> targetCooldowns = cooldownsByWearer.get(wearerId);
         if (targetCooldowns == null) {
             return false;
@@ -179,13 +181,13 @@ public class DustlightArmorSetRetaliationHandler {
         return targetCooldowns.getOrDefault(targetId, Integer.MIN_VALUE) > currentTick;
     }
 
-    private void setCooldown(UUID wearerId, UUID targetId, int currentTick, int cooldownTicks) {
+    private void setCooldown(@NotNull UUID wearerId, @NotNull UUID targetId, int currentTick, int cooldownTicks) {
         cooldownsByWearer
                 .computeIfAbsent(wearerId, unused -> new HashMap<>())
                 .put(targetId, currentTick + cooldownTicks);
     }
 
-    private static Vec3 findReachableRayStart(ServerLevel level, LivingEntity target) {
+    private static @Nullable Vec3 findReachableRayStart(@NotNull ServerLevel level, @NotNull LivingEntity target) {
         Vec3 targetEye = target.getEyePosition();
         Vec3 targetFeet = target.position();
 
@@ -202,7 +204,7 @@ public class DustlightArmorSetRetaliationHandler {
         return null;
     }
 
-    private static Vec3 findReachableRayStartAround(ServerLevel level, Vec3 center, Vec3 targetEye, double[] yOffsets) {
+    private static @Nullable Vec3 findReachableRayStartAround(@NotNull ServerLevel level, @NotNull Vec3 center, @NotNull Vec3 targetEye, double[] yOffsets) {
         for (double yOffset : yOffsets) {
             for (double radius : RAY_ORIGIN_RADII) {
                 for (int step = 0; step < RAY_ORIGIN_RING_STEPS; step++) {
@@ -225,7 +227,7 @@ public class DustlightArmorSetRetaliationHandler {
         return null;
     }
 
-    private static boolean isFarEnoughFromVerticalLine(Vec3 start, Vec3 targetEye) {
+    private static boolean isFarEnoughFromVerticalLine(@NotNull Vec3 start, @NotNull Vec3 targetEye) {
         Vec3 ray = targetEye.subtract(start);
         double length = ray.length();
         if (length <= 0.0001D) {
@@ -237,11 +239,11 @@ public class DustlightArmorSetRetaliationHandler {
         return angleFromVertical >= MIN_VERTICAL_LINE_ANGLE_DEGREES;
     }
 
-    private static boolean isOpen(ServerLevel level, Vec3 position) {
+    private static boolean isOpen(@NotNull ServerLevel level, @NotNull Vec3 position) {
         return level.noCollision(AABB.ofSize(position, 0.6D, 0.6D, 0.6D));
     }
 
-    private static boolean hasClearPath(ServerLevel level, Vec3 start, Vec3 end) {
+    private static boolean hasClearPath(@NotNull ServerLevel level, @NotNull Vec3 start, @NotNull Vec3 end) {
         BlockHitResult result = level.clip(new ClipContext(
                 start,
                 end,
@@ -259,7 +261,7 @@ public class DustlightArmorSetRetaliationHandler {
         private final UUID targetId;
         private final Vec3 rayStart;
 
-        private PendingRetaliation(String dimensionId, UUID wearerId, UUID targetId, Vec3 rayStart) {
+        private PendingRetaliation(@NotNull String dimensionId, @NotNull UUID wearerId, @NotNull UUID targetId, @NotNull Vec3 rayStart) {
             this.dimensionId = dimensionId;
             this.wearerId = wearerId;
             this.targetId = targetId;

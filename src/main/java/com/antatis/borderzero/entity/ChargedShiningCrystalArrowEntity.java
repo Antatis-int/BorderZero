@@ -14,11 +14,11 @@ import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
 
 public class ChargedShiningCrystalArrowEntity extends ShiningCrystalArrowEntity {
-    public ChargedShiningCrystalArrowEntity(EntityType<? extends ChargedShiningCrystalArrowEntity> entityType, Level level) {
+    public ChargedShiningCrystalArrowEntity(@NotNull EntityType<? extends ChargedShiningCrystalArrowEntity> entityType, @NotNull Level level) {
         super(entityType, level);
     }
 
-    public ChargedShiningCrystalArrowEntity(Level level, LivingEntity owner) {
+    public ChargedShiningCrystalArrowEntity(@NotNull Level level, @NotNull LivingEntity owner) {
         super(ModEntities.CHARGED_SHINING_CRYSTAL_ARROW.get(), level, owner);
     }
 
@@ -48,12 +48,12 @@ public class ChargedShiningCrystalArrowEntity extends ShiningCrystalArrowEntity 
     }
 
     @Override
-    protected RegistryObject<SoundEvent> getBurstSound() {
+    protected @NotNull RegistryObject<SoundEvent> getBurstSound() {
         return ModSoundEvents.CHARGED_SHINING_CRYSTAL_ARROW_HIT;
     }
 
     @Override
-    protected ParticleOptions getTrailParticleType() {
+    protected @NotNull ParticleOptions getTrailParticleType() {
         return ModParticles.SHINING_STAR_PARTICLE.get();
     }
 

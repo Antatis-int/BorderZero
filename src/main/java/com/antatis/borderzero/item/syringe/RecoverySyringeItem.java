@@ -9,6 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import org.jetbrains.annotations.NotNull;
 public interface RecoverySyringeItem extends SyringeItem {
     enum CooldownGroup {
         RECOVERY,
@@ -23,7 +24,7 @@ public interface RecoverySyringeItem extends SyringeItem {
 
     CooldownGroup getCooldownGroup();
 
-    default InteractionResultHolder<ItemStack> useRecoverySyringe(Level level, Player player, InteractionHand hand, Item item) {
+    default @NotNull InteractionResultHolder<ItemStack> useRecoverySyringe(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand, @NotNull Item item) {
         ItemStack stack = player.getItemInHand(hand);
 
         if (!level.isClientSide) {
@@ -43,7 +44,7 @@ public interface RecoverySyringeItem extends SyringeItem {
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
-    default void addGroupCooldown(Player player) {
+    default void addGroupCooldown(@NotNull Player player) {
         int cooldownDuration = getCooldownDuration();
 
         switch (getCooldownGroup()) {

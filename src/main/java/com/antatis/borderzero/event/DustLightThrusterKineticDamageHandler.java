@@ -7,11 +7,12 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 
+import org.jetbrains.annotations.NotNull;
 public class DustLightThrusterKineticDamageHandler {
     private static final float KINETIC_DAMAGE_MULTIPLIER = 0.0F;
 
     @SubscribeEvent
-    public void onLivingHurt(LivingHurtEvent event) {
+    public void onLivingHurt(@NotNull LivingHurtEvent event) {
         if (!event.getSource().is(DamageTypes.FLY_INTO_WALL)) {
             return;
         }

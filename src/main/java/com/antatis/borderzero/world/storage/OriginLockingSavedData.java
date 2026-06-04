@@ -29,6 +29,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 public class OriginLockingSavedData extends SavedData {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String DATA_ID = BorderZero.MOD_ID + "_origin_locking";
@@ -36,7 +38,7 @@ public class OriginLockingSavedData extends SavedData {
 
     private final Map<UUID, List<Entry>> pendingEntries = new HashMap<>();
 
-    public static OriginLockingSavedData get(ServerLevel level) {
+    public static @NotNull OriginLockingSavedData get(@NotNull ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(
                 OriginLockingSavedData::load,
                 OriginLockingSavedData::new,
@@ -44,7 +46,7 @@ public class OriginLockingSavedData extends SavedData {
         );
     }
 
-    public static OriginLockingSavedData load(CompoundTag tag) {
+    public static @NotNull OriginLockingSavedData load(@NotNull CompoundTag tag) {
         OriginLockingSavedData data = new OriginLockingSavedData();
         ListTag players = tag.getList("Players", Tag.TAG_COMPOUND);
 
@@ -71,7 +73,7 @@ public class OriginLockingSavedData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
+    public @NotNull CompoundTag save(@NotNull CompoundTag tag) {
         ListTag players = new ListTag();
 
         pendingEntries.entrySet().stream()
@@ -94,11 +96,11 @@ public class OriginLockingSavedData extends SavedData {
         return tag;
     }
 
-    public List<Entry> getPending(UUID playerId) {
+    public @NotNull List<Entry> getPending(@NotNull UUID playerId) {
         return copyEntries(pendingEntries.getOrDefault(playerId, List.of()));
     }
 
-    public void mergePending(UUID playerId, Collection<Entry> entries) {
+    public void mergePending(@NotNull UUID playerId, @NotNull Collection<Entry> entries) {
         if (entries.isEmpty()) {
             return;
         }
@@ -122,13 +124,13 @@ public class OriginLockingSavedData extends SavedData {
         }
     }
 
-    public void clearPending(UUID playerId) {
+    public void clearPending(@NotNull UUID playerId) {
         if (pendingEntries.remove(playerId) != null) {
             setDirty();
         }
     }
 
-    public static List<Entry> readSidecar(MinecraftServer server, UUID playerId) {
+    public static @NotNull List<Entry> readSidecar(@NotNull MinecraftServer server, @NotNull UUID playerId) {
         Path file = sidecarFile(server, playerId);
         if (!Files.exists(file)) {
             return List.of();
@@ -153,7 +155,7 @@ public class OriginLockingSavedData extends SavedData {
         }
     }
 
-    public static boolean writeSidecar(MinecraftServer server, UUID playerId, Collection<Entry> entries) {
+    public static boolean writeSidecar(@NotNull MinecraftServer server, @NotNull UUID playerId, @NotNull Collection<Entry> entries) {
         Path file = sidecarFile(server, playerId);
 
         try {
@@ -184,7 +186,7 @@ public class OriginLockingSavedData extends SavedData {
         }
     }
 
-    public static void deleteSidecar(MinecraftServer server, UUID playerId) {
+    public static void deleteSidecar(@NotNull MinecraftServer server, @NotNull UUID playerId) {
         Path file = sidecarFile(server, playerId);
 
         try {
@@ -195,7 +197,7 @@ public class OriginLockingSavedData extends SavedData {
         }
     }
 
-    public static List<Entry> mergeEntries(Collection<Entry> first, Collection<Entry> second) {
+    public static @NotNull List<Entry> mergeEntries(@NotNull Collection<Entry> first, @NotNull Collection<Entry> second) {
         Map<String, Entry> merged = new HashMap<>();
 
         for (Entry entry : first) {
@@ -209,7 +211,7 @@ public class OriginLockingSavedData extends SavedData {
         return new ArrayList<>(merged.values());
     }
 
-    private static List<Entry> copyEntries(Collection<Entry> entries) {
+    private static @NotNull List<Entry> copyEntries(@NotNull Collection<Entry> entries) {
         List<Entry> copies = new ArrayList<>();
         for (Entry entry : entries) {
             copies.add(entry.copy());
@@ -217,17 +219,17 @@ public class OriginLockingSavedData extends SavedData {
         return copies;
     }
 
-    private static Path sidecarFile(MinecraftServer server, UUID playerId) {
+    private static @NotNull Path sidecarFile(@NotNull MinecraftServer server, @NotNull UUID playerId) {
         return server.getWorldPath(LevelResource.ROOT)
                 .resolve(SIDECAR_DIRECTORY)
                 .resolve(playerId + ".dat");
     }
 
-    private static Path tempSidecarFile(Path file) {
+    private static @NotNull Path tempSidecarFile(@NotNull Path file) {
         return file.resolveSibling(file.getFileName() + ".tmp");
     }
 
-    private static void moveIntoPlace(Path tempFile, Path targetFile) throws IOException {
+    private static void moveIntoPlace(@NotNull Path tempFile, @NotNull Path targetFile) throws IOException {
         try {
             Files.move(tempFile, targetFile, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
         } catch (AtomicMoveNotSupportedException exception) {
@@ -242,11 +244,11 @@ public class OriginLockingSavedData extends SavedData {
         private final long createdGameTime;
         private final long createdRealTime;
 
-        public Entry(UUID transactionId, int slot, ItemStack stack, long createdGameTime, long createdRealTime) {
+        public Entry(@NotNull UUID transactionId, int slot, @NotNull ItemStack stack, long createdGameTime, long createdRealTime) {
             this(transactionId, slot, stack.save(new CompoundTag()), createdGameTime, createdRealTime);
         }
 
-        private Entry(UUID transactionId, int slot, CompoundTag stackTag, long createdGameTime, long createdRealTime) {
+        private Entry(@NotNull UUID transactionId, int slot, @NotNull CompoundTag stackTag, long createdGameTime, long createdRealTime) {
             this.transactionId = transactionId;
             this.slot = slot;
             this.stackTag = stackTag.copy();
@@ -254,7 +256,7 @@ public class OriginLockingSavedData extends SavedData {
             this.createdRealTime = createdRealTime;
         }
 
-        public static Entry load(CompoundTag tag) {
+        public static @Nullable Entry load(@NotNull CompoundTag tag) {
             if (!tag.hasUUID("Transaction") || !tag.contains("Stack", Tag.TAG_COMPOUND)) {
                 return null;
             }
@@ -268,7 +270,7 @@ public class OriginLockingSavedData extends SavedData {
             );
         }
 
-        public CompoundTag save() {
+        public @NotNull CompoundTag save() {
             CompoundTag tag = new CompoundTag();
             tag.putUUID("Transaction", transactionId);
             tag.putInt("Slot", slot);
@@ -278,11 +280,11 @@ public class OriginLockingSavedData extends SavedData {
             return tag;
         }
 
-        public Entry copy() {
+        public @NotNull Entry copy() {
             return new Entry(transactionId, slot, stackTag, createdGameTime, createdRealTime);
         }
 
-        public String key() {
+        public @NotNull String key() {
             return transactionId + ":" + slot;
         }
 
@@ -290,7 +292,7 @@ public class OriginLockingSavedData extends SavedData {
             return slot;
         }
 
-        public ItemStack stack() {
+        public @NotNull ItemStack stack() {
             return ItemStack.of(stackTag.copy());
         }
     }

@@ -12,6 +12,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import org.jetbrains.annotations.NotNull;
 public class ModEntities {
 
     public static final DeferredRegister<EntityType<?>> ENTITIES =
@@ -53,7 +54,7 @@ public class ModEntities {
                             .build("northern_star_beam_arrow")
             );
 
-    public static void register(IEventBus eventBus) {
+    public static void register(@NotNull IEventBus eventBus) {
         ENTITIES.register(eventBus);
     }
 }

@@ -19,11 +19,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.jetbrains.annotations.NotNull;
 public class OriginLockingDeathHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onLivingDeath(LivingDeathEvent event) {
+    public void onLivingDeath(@NotNull LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
@@ -61,14 +62,14 @@ public class OriginLockingDeathHandler {
     }
 
     @SubscribeEvent
-    public void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+    public void onPlayerRespawn(@NotNull PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             restorePendingItems(player);
         }
     }
 
     @SubscribeEvent
-    public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+    public void onPlayerLoggedIn(@NotNull PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             restorePendingItems(player);
         }
@@ -91,7 +92,7 @@ public class OriginLockingDeathHandler {
         return entries;
     }
 
-    private static void removeCapturedItems(ServerPlayer player, List<OriginLockingSavedData.Entry> entries) {
+    private static void removeCapturedItems(@NotNull ServerPlayer player, @NotNull List<OriginLockingSavedData.Entry> entries) {
         Inventory inventory = player.getInventory();
 
         for (OriginLockingSavedData.Entry entry : entries) {
@@ -104,7 +105,7 @@ public class OriginLockingDeathHandler {
         inventory.setChanged();
     }
 
-    private static void restorePendingItems(ServerPlayer player) {
+    private static void restorePendingItems(@NotNull ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         UUID playerId = player.getUUID();
         MinecraftServer server = level.getServer();
@@ -134,7 +135,7 @@ public class OriginLockingDeathHandler {
         OriginLockingSavedData.deleteSidecar(server, playerId);
     }
 
-    private static void restoreStack(ServerPlayer player, int preferredSlot, ItemStack stack) {
+    private static void restoreStack(@NotNull ServerPlayer player, int preferredSlot, @NotNull ItemStack stack) {
         Inventory inventory = player.getInventory();
 
         if (preferredSlot >= 0

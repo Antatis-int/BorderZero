@@ -12,11 +12,12 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jetbrains.annotations.NotNull;
 public class BlackWhiteningHandler {
     private static final ThreadLocal<LivingEntity> ALLOWED_REMOVAL_ENTITY = new ThreadLocal<>();
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onMobEffectRemove(MobEffectEvent.Remove event) {
+    public void onMobEffectRemove(@NotNull MobEffectEvent.Remove event) {
         if (!ModEffects.isBlackWhiteningRegistered()) {
             return;
         }
@@ -29,7 +30,7 @@ public class BlackWhiteningHandler {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onLivingChangeTarget(LivingChangeTargetEvent event) {
+    public void onLivingChangeTarget(@NotNull LivingChangeTargetEvent event) {
         LivingEntity entity = event.getEntity();
         if (!(entity instanceof Mob mob)) {
             return;
@@ -62,7 +63,7 @@ public class BlackWhiteningHandler {
         event.setNewTarget(candidates.get(mob.getRandom().nextInt(candidates.size())));
     }
 
-    public static void allowBlackWhiteningRemoval(LivingEntity entity, Runnable action) {
+    public static void allowBlackWhiteningRemoval(@NotNull LivingEntity entity, @NotNull Runnable action) {
         ALLOWED_REMOVAL_ENTITY.set(entity);
         try {
             action.run();
@@ -71,7 +72,7 @@ public class BlackWhiteningHandler {
         }
     }
 
-    public static boolean hasBlackWhitening(LivingEntity entity) {
+    public static boolean hasBlackWhitening(@NotNull LivingEntity entity) {
         return ModEffects.hasBlackWhitening(entity);
     }
 }

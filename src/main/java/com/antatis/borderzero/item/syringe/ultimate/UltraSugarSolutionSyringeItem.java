@@ -31,7 +31,7 @@ public class UltraSugarSolutionSyringeItem extends Item implements SyringeItem {
     private static final int RESISTANCE_DURATION = 30 * 20;
     private static final int RESISTANCE_AMPLIFIER = 3;
 
-    public UltraSugarSolutionSyringeItem(Properties properties) {
+    public UltraSugarSolutionSyringeItem(@NotNull Properties properties) {
         super(properties.stacksTo(64));
     }
 
@@ -66,7 +66,7 @@ public class UltraSugarSolutionSyringeItem extends Item implements SyringeItem {
     }
 
     @Override
-    public SoundEvent getUseSound() {
+    public @NotNull SoundEvent getUseSound() {
         return ModSoundEvents.ULTRA_SUGAR_SOLUTION_SYRINGE_USE.get();
     }
 
@@ -85,7 +85,7 @@ public class UltraSugarSolutionSyringeItem extends Item implements SyringeItem {
         return super.getName(stack).copy().withStyle(ChatFormatting.LIGHT_PURPLE);
     }
 
-    private void awardSugarFinishedAdvancement(Player player) {
+    private void awardSugarFinishedAdvancement(@NotNull Player player) {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }

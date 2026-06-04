@@ -8,19 +8,20 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
+import org.jetbrains.annotations.NotNull;
 public record LyraShieldSyncPacket(boolean enabled, float shieldValue, long depletedUntil) {
 
-    public static void encode(LyraShieldSyncPacket packet, FriendlyByteBuf buffer) {
+    public static void encode(@NotNull LyraShieldSyncPacket packet, @NotNull FriendlyByteBuf buffer) {
         buffer.writeBoolean(packet.enabled());
         buffer.writeFloat(packet.shieldValue());
         buffer.writeLong(packet.depletedUntil());
     }
 
-    public static LyraShieldSyncPacket decode(FriendlyByteBuf buffer) {
+    public static @NotNull LyraShieldSyncPacket decode(@NotNull FriendlyByteBuf buffer) {
         return new LyraShieldSyncPacket(buffer.readBoolean(), buffer.readFloat(), buffer.readLong());
     }
 
-    public static void handle(LyraShieldSyncPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
+    public static void handle(@NotNull LyraShieldSyncPacket packet, @NotNull Supplier<NetworkEvent.Context> contextSupplier) {
         NetworkEvent.Context context = contextSupplier.get();
         context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
                 LyraPrototypeShieldStatus.setClientState(

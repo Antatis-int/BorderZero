@@ -14,6 +14,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 
+import org.jetbrains.annotations.NotNull;
 public class DustLightThrusterSelfChargingHandler {
     private static final ResourceKey<Level> ETERNAL_SHINING_STAR_PLAINS = ResourceKey.create(
             Registries.DIMENSION,
@@ -26,7 +27,7 @@ public class DustLightThrusterSelfChargingHandler {
     private static final int FUEL_PER_CHARGE = 1;
 
     @SubscribeEvent
-    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
         Player player = event.player;
         if (event.phase != TickEvent.Phase.END || player.level().isClientSide) {
             return;
@@ -37,7 +38,7 @@ public class DustLightThrusterSelfChargingHandler {
                 .ifPresent(stack -> tickSelfCharging(player, stack)));
     }
 
-    private static void tickSelfCharging(Player player, ItemStack stack) {
+    private static void tickSelfCharging(@NotNull Player player, @NotNull ItemStack stack) {
         if (stack.getEnchantmentLevel(ModEnchantments.SELF_CHARGING.get()) <= 0) {
             resetSelfChargingTicks(stack);
             return;
@@ -66,7 +67,7 @@ public class DustLightThrusterSelfChargingHandler {
         resetSelfChargingTicks(stack);
     }
 
-    private static void resetSelfChargingTicks(ItemStack stack) {
+    private static void resetSelfChargingTicks(@NotNull ItemStack stack) {
         if (stack.hasTag()) {
             stack.getOrCreateTag().putInt(SELF_CHARGING_TICKS_TAG, 0);
         }

@@ -19,7 +19,7 @@ public class LastHealingSyringeItem extends Item implements RecoverySyringeItem 
     private static final int REGENERATION_DURATION = 2 * 60 * 20;
     private static final int COOLDOWN_DURATION = 5 * 20;
 
-    public LastHealingSyringeItem(Properties properties) {
+    public LastHealingSyringeItem(@NotNull Properties properties) {
         super(properties.stacksTo(64));
     }
 
@@ -34,7 +34,7 @@ public class LastHealingSyringeItem extends Item implements RecoverySyringeItem 
     }
 
     @Override
-    public MobEffectInstance getRecoveryEffect() {
+    public @NotNull MobEffectInstance getRecoveryEffect() {
         return new MobEffectInstance(MobEffects.REGENERATION, REGENERATION_DURATION, 0);
     }
 
@@ -44,12 +44,12 @@ public class LastHealingSyringeItem extends Item implements RecoverySyringeItem 
     }
 
     @Override
-    public CooldownGroup getCooldownGroup() {
+    public @NotNull CooldownGroup getCooldownGroup() {
         return CooldownGroup.HEALING;
     }
 
     @Override
-    public SoundEvent getUseSound() {
+    public @NotNull SoundEvent getUseSound() {
         return ModSoundEvents.SYRINGE_USE.get();
     }
 }

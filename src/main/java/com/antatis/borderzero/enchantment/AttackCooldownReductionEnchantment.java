@@ -6,6 +6,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 
+import org.jetbrains.annotations.NotNull;
 public class AttackCooldownReductionEnchantment extends Enchantment {
     public static final double ATTACK_SPEED_BONUS_PER_LEVEL = 0.1D;
 
@@ -29,7 +30,7 @@ public class AttackCooldownReductionEnchantment extends Enchantment {
     }
 
     @Override
-    public boolean canEnchant(ItemStack stack) {
+    public boolean canEnchant(@NotNull ItemStack stack) {
         return stack.getItem() instanceof AxeItem || super.canEnchant(stack);
     }
 }

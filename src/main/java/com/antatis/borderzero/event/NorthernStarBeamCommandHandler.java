@@ -20,7 +20,7 @@ public class NorthernStarBeamCommandHandler {
     private static final double SPAWN_DOWN_OFFSET = 0.1D;
 
     @SubscribeEvent
-    public void registerCommands(RegisterCommandsEvent event) {
+    public void registerCommands(@NotNull RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
 
         dispatcher.register(

@@ -10,6 +10,7 @@ import org.joml.Vector3f;
 
 import java.util.List;
 
+import org.jetbrains.annotations.NotNull;
 public class BlackWhiteningEffect extends MobEffect {
     private static final int PARTICLE_INTERVAL_TICKS = 12;
     private static final DustParticleOptions BLACK_PARTICLE =
@@ -22,7 +23,7 @@ public class BlackWhiteningEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
+    public void applyEffectTick(@NotNull LivingEntity entity, int amplifier) {
         if (entity.level().isClientSide) {
             spawnParticles(entity);
         }
@@ -34,11 +35,11 @@ public class BlackWhiteningEffect extends MobEffect {
     }
 
     @Override
-    public List<ItemStack> getCurativeItems() {
+    public @NotNull List<ItemStack> getCurativeItems() {
         return List.of();
     }
 
-    private static void spawnParticles(LivingEntity entity) {
+    private static void spawnParticles(@NotNull LivingEntity entity) {
         double x = entity.getRandomX(0.6D);
         double y = entity.getRandomY();
         double z = entity.getRandomZ(0.6D);

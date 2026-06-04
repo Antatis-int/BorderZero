@@ -8,6 +8,7 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.particles.SimpleParticleType;
 
+import org.jetbrains.annotations.NotNull;
 public class ShiningStarParticle extends TextureSheetParticle {
     private static final int SPRITE_FRAME_COUNT = 8;
     private static final int SPRITE_FRAME_TIME = 2;
@@ -15,14 +16,14 @@ public class ShiningStarParticle extends TextureSheetParticle {
     private final SpriteSet spriteSet;
 
     protected ShiningStarParticle(
-            ClientLevel level,
+            @NotNull ClientLevel level,
             double x,
             double y,
             double z,
             double xd,
             double yd,
             double zd,
-            SpriteSet spriteSet
+            @NotNull SpriteSet spriteSet
     ) {
         super(level, x, y, z, xd, yd, zd);
         this.spriteSet = spriteSet;
@@ -40,7 +41,7 @@ public class ShiningStarParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
+    public @NotNull ParticleRenderType getRenderType() {
         return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 
@@ -48,14 +49,14 @@ public class ShiningStarParticle extends TextureSheetParticle {
 
         private final SpriteSet spriteSet;
 
-        public Provider(SpriteSet spriteSet) {
+        public Provider(@NotNull SpriteSet spriteSet) {
             this.spriteSet = spriteSet;
         }
 
         @Override
-        public Particle createParticle(
-                SimpleParticleType type,
-                ClientLevel level,
+        public @NotNull Particle createParticle(
+                @NotNull SimpleParticleType type,
+                @NotNull ClientLevel level,
                 double x,
                 double y,
                 double z,

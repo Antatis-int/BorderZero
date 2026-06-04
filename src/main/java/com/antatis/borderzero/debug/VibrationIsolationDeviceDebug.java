@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import java.util.EnumMap;
 import java.util.Map;
 
+import org.jetbrains.annotations.NotNull;
 public final class VibrationIsolationDeviceDebug {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String PREFIX = "[DEBUG-VIBRATION-ISOLATION]";
@@ -21,9 +22,9 @@ public final class VibrationIsolationDeviceDebug {
     private VibrationIsolationDeviceDebug() {
     }
 
-    public static SearchTrace beginSearch(
-            ServerPlayer player,
-            ResourceKey<Level> destinationDimension,
+    public static @NotNull SearchTrace beginSearch(
+            @NotNull ServerPlayer player,
+            @NotNull ResourceKey<Level> destinationDimension,
             double coordinateScale,
             int centerX,
             int centerZ
@@ -64,7 +65,7 @@ public final class VibrationIsolationDeviceDebug {
         return Config.vibrationIsolationDeviceDebugLog;
     }
 
-    public static void recordColumn(SearchTrace trace, int x, int z, int startY) {
+    public static void recordColumn(@NotNull SearchTrace trace, int x, int z, int startY) {
         if (!trace.enabled) {
             return;
         }
@@ -74,7 +75,7 @@ public final class VibrationIsolationDeviceDebug {
         trace.maxStartY = Math.max(trace.maxStartY, startY);
     }
 
-    public static void recordCandidate(SearchTrace trace) {
+    public static void recordCandidate(@NotNull SearchTrace trace) {
         if (!trace.enabled) {
             return;
         }
@@ -82,7 +83,7 @@ public final class VibrationIsolationDeviceDebug {
         trace.positionsChecked++;
     }
 
-    public static void recordRejected(SearchTrace trace, ServerLevel level, BlockPos pos) {
+    public static void recordRejected(@NotNull SearchTrace trace, @NotNull ServerLevel level, @NotNull BlockPos pos) {
         if (!trace.enabled) {
             return;
         }
@@ -99,7 +100,7 @@ public final class VibrationIsolationDeviceDebug {
         trace.sampleCount++;
     }
 
-    public static void recordFound(SearchTrace trace, BlockPos pos) {
+    public static void recordFound(@NotNull SearchTrace trace, @NotNull BlockPos pos) {
         if (!trace.enabled) {
             return;
         }
@@ -120,7 +121,7 @@ public final class VibrationIsolationDeviceDebug {
         );
     }
 
-    public static void recordFailure(SearchTrace trace) {
+    public static void recordFailure(@NotNull SearchTrace trace) {
         if (!trace.enabled) {
             return;
         }
@@ -145,7 +146,7 @@ public final class VibrationIsolationDeviceDebug {
         );
     }
 
-    public static void recordPlatformCreated(SearchTrace trace, BlockPos pos, int platformY) {
+    public static void recordPlatformCreated(@NotNull SearchTrace trace, @NotNull BlockPos pos, int platformY) {
         if (!trace.enabled) {
             return;
         }
@@ -161,7 +162,7 @@ public final class VibrationIsolationDeviceDebug {
         );
     }
 
-    public static void recordPlatformSkipped(SearchTrace trace, BlockPos pos, String reason) {
+    public static void recordPlatformSkipped(@NotNull SearchTrace trace, @NotNull BlockPos pos, @NotNull String reason) {
         if (!trace.enabled || trace.platformSkipSamples >= SAMPLE_LIMIT) {
             return;
         }
@@ -179,7 +180,7 @@ public final class VibrationIsolationDeviceDebug {
         );
     }
 
-    public static RejectReason getRejectReason(ServerLevel level, BlockPos pos) {
+    public static @NotNull RejectReason getRejectReason(@NotNull ServerLevel level, @NotNull BlockPos pos) {
         BlockPos belowPos = pos.below();
         BlockPos feetPos = pos;
         BlockPos headPos = pos.above();
@@ -215,7 +216,7 @@ public final class VibrationIsolationDeviceDebug {
         return RejectReason.SAFE;
     }
 
-    private static String formatRejectCounts(Map<RejectReason, Integer> counts) {
+    private static @NotNull String formatRejectCounts(@NotNull Map<RejectReason, Integer> counts) {
         if (counts.isEmpty()) {
             return "{}";
         }
@@ -235,7 +236,7 @@ public final class VibrationIsolationDeviceDebug {
         return builder.append("}").toString();
     }
 
-    private static String formatPos(BlockPos pos) {
+    private static @NotNull String formatPos(@NotNull BlockPos pos) {
         return "(" + pos.getX() + ", " + pos.getY() + ", " + pos.getZ() + ")";
     }
 
@@ -287,8 +288,8 @@ public final class VibrationIsolationDeviceDebug {
         }
 
         private SearchTrace(
-                String sourceDimension,
-                String destinationDimension,
+                @NotNull String sourceDimension,
+                @NotNull String destinationDimension,
                 double playerX,
                 double playerY,
                 double playerZ,
@@ -311,7 +312,7 @@ public final class VibrationIsolationDeviceDebug {
             this.maxStartY = Integer.MIN_VALUE;
         }
 
-        private static SearchTrace disabled() {
+        private static @NotNull SearchTrace disabled() {
             return DISABLED;
         }
     }

@@ -14,6 +14,7 @@ import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.Optional;
 
+import org.jetbrains.annotations.NotNull;
 public final class PrototypeShieldProjectorHudOverlay {
     private static final int BAR_WIDTH = 82;
     private static final int BAR_HEIGHT = 8;
@@ -93,7 +94,7 @@ public final class PrototypeShieldProjectorHudOverlay {
     private PrototypeShieldProjectorHudOverlay() {
     }
 
-    private static Optional<ItemStack> findProjector(Player player) {
+    private static @NotNull Optional<ItemStack> findProjector(@NotNull Player player) {
         return CuriosApi.getCuriosInventory(player)
                 .resolve()
                 .flatMap(handler -> handler.findFirstCurio(
@@ -114,7 +115,7 @@ public final class PrototypeShieldProjectorHudOverlay {
         return flashTicks;
     }
 
-    private static String getProjectorShieldText(ItemStack stack, long gameTime, int shield, int maxShield) {
+    private static @NotNull String getProjectorShieldText(@NotNull ItemStack stack, long gameTime, int shield, int maxShield) {
         if (shield > 0 || !stack.hasTag()) {
             return shield + " / " + maxShield;
         }
@@ -129,7 +130,7 @@ public final class PrototypeShieldProjectorHudOverlay {
         return shield + " / " + maxShield + "  " + remainingSeconds + "s";
     }
 
-    private static String getLyraShieldText(long gameTime, int shield, int maxShield) {
+    private static @NotNull String getLyraShieldText(long gameTime, int shield, int maxShield) {
         if (shield > 0) {
             return shield + " / " + maxShield;
         }
@@ -144,9 +145,9 @@ public final class PrototypeShieldProjectorHudOverlay {
     }
 
     private static void drawShieldBar(
-            GuiGraphics guiGraphics,
-            Font font,
-            String text,
+            @NotNull GuiGraphics guiGraphics,
+            @NotNull Font font,
+            @NotNull String text,
             float shieldValue,
             int x,
             int y,

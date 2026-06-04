@@ -19,7 +19,7 @@ public class PersistentHealingSyringeItem extends Item implements RecoverySyring
     private static final int REGENERATION_DURATION = 10 * 60 * 20;
     private static final int COOLDOWN_DURATION = 5 * 20;
 
-    public PersistentHealingSyringeItem(Properties properties) {
+    public PersistentHealingSyringeItem(@NotNull Properties properties) {
         super(properties.stacksTo(64));
     }
 
@@ -34,7 +34,7 @@ public class PersistentHealingSyringeItem extends Item implements RecoverySyring
     }
 
     @Override
-    public MobEffectInstance getRecoveryEffect() {
+    public @NotNull MobEffectInstance getRecoveryEffect() {
         return new MobEffectInstance(MobEffects.REGENERATION, REGENERATION_DURATION, 0);
     }
 
@@ -44,7 +44,7 @@ public class PersistentHealingSyringeItem extends Item implements RecoverySyring
     }
 
     @Override
-    public CooldownGroup getCooldownGroup() {
+    public @NotNull CooldownGroup getCooldownGroup() {
         return CooldownGroup.HEALING;
     }
 

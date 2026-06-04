@@ -4,6 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
+import org.jetbrains.annotations.NotNull;
 public class EntityPrototypeShieldState implements PrototypeShieldState {
     private final LivingEntity entity;
     private final String shieldValueTag;
@@ -11,7 +12,7 @@ public class EntityPrototypeShieldState implements PrototypeShieldState {
     private final String lastRegenTickTag;
     private final String depletedUntilTag;
 
-    public EntityPrototypeShieldState(LivingEntity entity, String tagPrefix) {
+    public EntityPrototypeShieldState(@NotNull LivingEntity entity, @NotNull String tagPrefix) {
         this.entity = entity;
         this.shieldValueTag = tagPrefix + "Value";
         this.lastDamageTickTag = tagPrefix + "LastDamageTick";
@@ -73,7 +74,7 @@ public class EntityPrototypeShieldState implements PrototypeShieldState {
         tag().remove(depletedUntilTag);
     }
 
-    private CompoundTag tag() {
+    private @NotNull CompoundTag tag() {
         return entity.getPersistentData();
     }
 }

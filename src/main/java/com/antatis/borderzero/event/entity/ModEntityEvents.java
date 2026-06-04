@@ -19,21 +19,22 @@ import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 
+import org.jetbrains.annotations.NotNull;
 public class ModEntityEvents {
 
-    public static void register(IEventBus modEventBus) {
+    public static void register(@NotNull IEventBus modEventBus) {
         modEventBus.addListener(ModEntityEvents::registerAttributes);
         modEventBus.addListener(ModEntityEvents::registerSpawnPlacements);
     }
 
-    private static void registerAttributes(EntityAttributeCreationEvent event) {
+    private static void registerAttributes(@NotNull EntityAttributeCreationEvent event) {
         event.put(
                 ModEntities.MICRO_VESPAR_STAR.get(),
                 MicroVesparStarEntity.createAttributes().build()
         );
     }
 
-    private static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
+    private static void registerSpawnPlacements(@NotNull SpawnPlacementRegisterEvent event) {
         event.register(
                 ModEntities.MICRO_VESPAR_STAR.get(),
                 SpawnPlacements.Type.ON_GROUND,
@@ -44,11 +45,11 @@ public class ModEntityEvents {
     }
 
     private static boolean checkMicroVesparStarSpawnRules(
-            EntityType<MicroVesparStarEntity> type,
-            ServerLevelAccessor level,
-            MobSpawnType spawnType,
-            BlockPos pos,
-            RandomSource random
+            @NotNull EntityType<MicroVesparStarEntity> type,
+            @NotNull ServerLevelAccessor level,
+            @NotNull MobSpawnType spawnType,
+            @NotNull BlockPos pos,
+            @NotNull RandomSource random
     ) {
         ResourceKey<Level> targetDimension = ResourceKey.create(
                 Registries.DIMENSION,

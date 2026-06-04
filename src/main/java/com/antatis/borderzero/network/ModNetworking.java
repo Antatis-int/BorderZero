@@ -8,6 +8,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
+import org.jetbrains.annotations.NotNull;
 public final class ModNetworking {
     private static final String PROTOCOL_VERSION = "1";
     private static int packetId = 0;
@@ -39,7 +40,7 @@ public final class ModNetworking {
         CHANNEL.sendToServer(new DustLightThrusterInputPacket(jumpDown));
     }
 
-    public static void sendLyraShieldSync(ServerPlayer player, boolean enabled, float shieldValue, long depletedUntil) {
+    public static void sendLyraShieldSync(@NotNull ServerPlayer player, boolean enabled, float shieldValue, long depletedUntil) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new LyraShieldSyncPacket(enabled, shieldValue, depletedUntil));
     }
 

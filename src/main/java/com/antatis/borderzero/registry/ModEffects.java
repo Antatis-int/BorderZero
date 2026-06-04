@@ -11,6 +11,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import org.jetbrains.annotations.NotNull;
 public class ModEffects {
     public static final DeferredRegister<MobEffect> MOB_EFFECTS =
             DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, BorderZero.MOD_ID);
@@ -24,7 +25,7 @@ public class ModEffects {
     public static final RegistryObject<MobEffect> BLACK_WHITENING =
             MOB_EFFECTS.register("black_whitening", BlackWhiteningEffect::new);
 
-    public static void register(IEventBus eventBus) {
+    public static void register(@NotNull IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);
     }
 
@@ -32,7 +33,7 @@ public class ModEffects {
         return BLACK_WHITENING.isPresent();
     }
 
-    public static boolean hasBlackWhitening(LivingEntity entity) {
+    public static boolean hasBlackWhitening(@NotNull LivingEntity entity) {
         return isBlackWhiteningRegistered() && entity.hasEffect(BLACK_WHITENING.get());
     }
 }

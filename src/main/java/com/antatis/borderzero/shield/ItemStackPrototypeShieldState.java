@@ -4,6 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
+import org.jetbrains.annotations.NotNull;
 public class ItemStackPrototypeShieldState implements PrototypeShieldState {
     private final ItemStack stack;
     private final String shieldValueTag;
@@ -12,11 +13,11 @@ public class ItemStackPrototypeShieldState implements PrototypeShieldState {
     private final String depletedUntilTag;
 
     public ItemStackPrototypeShieldState(
-            ItemStack stack,
-            String shieldValueTag,
-            String lastDamageTickTag,
-            String lastRegenTickTag,
-            String depletedUntilTag
+            @NotNull ItemStack stack,
+            @NotNull String shieldValueTag,
+            @NotNull String lastDamageTickTag,
+            @NotNull String lastRegenTickTag,
+            @NotNull String depletedUntilTag
     ) {
         this.stack = stack;
         this.shieldValueTag = shieldValueTag;
@@ -79,7 +80,7 @@ public class ItemStackPrototypeShieldState implements PrototypeShieldState {
         tag().remove(depletedUntilTag);
     }
 
-    private CompoundTag tag() {
+    private @NotNull CompoundTag tag() {
         return stack.getOrCreateTag();
     }
 }

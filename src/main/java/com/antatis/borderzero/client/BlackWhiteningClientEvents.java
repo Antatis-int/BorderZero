@@ -11,6 +11,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import org.jetbrains.annotations.NotNull;
 @Mod.EventBusSubscriber(
         modid = BorderZero.MOD_ID,
         bus = Mod.EventBusSubscriber.Bus.FORGE,
@@ -22,7 +23,7 @@ public class BlackWhiteningClientEvents {
     private static boolean blackWhiteningLoaded;
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
+    public static void onClientTick(@NotNull TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
@@ -49,7 +50,7 @@ public class BlackWhiteningClientEvents {
     }
 
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent event) {
+    public static void onRenderLevelStage(@NotNull RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             return;
         }

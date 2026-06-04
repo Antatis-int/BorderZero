@@ -22,11 +22,11 @@ public class NorthernStarBeamArrowEntity extends ShiningCrystalArrowEntity {
     private static final int MAX_FLIGHT_TICKS = 120;
     private static final int SUPPRESSION_DURATION_TICKS = 100;
 
-    public NorthernStarBeamArrowEntity(EntityType<? extends NorthernStarBeamArrowEntity> entityType, Level level) {
+    public NorthernStarBeamArrowEntity(@NotNull EntityType<? extends NorthernStarBeamArrowEntity> entityType, @NotNull Level level) {
         super(entityType, level);
     }
 
-    public NorthernStarBeamArrowEntity(Level level, LivingEntity owner) {
+    public NorthernStarBeamArrowEntity(@NotNull Level level, @NotNull LivingEntity owner) {
         super(ModEntities.NORTHERN_STAR_BEAM_ARROW.get(), level, owner);
     }
 
@@ -65,12 +65,12 @@ public class NorthernStarBeamArrowEntity extends ShiningCrystalArrowEntity {
     }
 
     @Override
-    protected RegistryObject<SoundEvent> getBurstSound() {
+    protected @NotNull RegistryObject<SoundEvent> getBurstSound() {
         return ModSoundEvents.CHARGED_SHINING_CRYSTAL_ARROW_HIT;
     }
 
     @Override
-    protected ParticleOptions getTrailParticleType() {
+    protected @NotNull ParticleOptions getTrailParticleType() {
         return ModParticles.SHINING_STAR_PARTICLE.get();
     }
 
@@ -95,7 +95,7 @@ public class NorthernStarBeamArrowEntity extends ShiningCrystalArrowEntity {
     }
 
     @Override
-    protected void onBurstAffectTarget(ServerLevel serverLevel, LivingEntity target, Vec3 center) {
+    protected void onBurstAffectTarget(@NotNull ServerLevel serverLevel, @NotNull LivingEntity target, @NotNull Vec3 center) {
         target.addEffect(new MobEffectInstance(ModEffects.REGENERATE_MELTDOWN.get(), SUPPRESSION_DURATION_TICKS, 0, false, true));
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, SUPPRESSION_DURATION_TICKS, 5, false, true));
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SUPPRESSION_DURATION_TICKS, 5, false, true));

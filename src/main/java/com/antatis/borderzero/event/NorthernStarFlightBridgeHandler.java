@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.jetbrains.annotations.NotNull;
 public class NorthernStarFlightBridgeHandler {
     private static final String FLIGHT_PULSE_TAG = "bzo_northern_star_flight";
     private static final int PULSE_VALID_TICKS = 30;
@@ -38,7 +39,7 @@ public class NorthernStarFlightBridgeHandler {
     private final Set<UUID> pendingAbilitySync = new HashSet<>();
 
     @SubscribeEvent
-    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) {
             return;
         }
@@ -89,22 +90,22 @@ public class NorthernStarFlightBridgeHandler {
     }
 
     @SubscribeEvent
-    public void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+    public void onPlayerChangedDimension(@NotNull PlayerEvent.PlayerChangedDimensionEvent event) {
         scheduleResync(event.getEntity().getUUID());
     }
 
     @SubscribeEvent
-    public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+    public void onPlayerLoggedIn(@NotNull PlayerEvent.PlayerLoggedInEvent event) {
         scheduleResync(event.getEntity().getUUID());
     }
 
     @SubscribeEvent
-    public void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+    public void onPlayerRespawn(@NotNull PlayerEvent.PlayerRespawnEvent event) {
         scheduleResync(event.getEntity().getUUID());
     }
 
     @SubscribeEvent
-    public void onPlayerClone(PlayerEvent.Clone event) {
+    public void onPlayerClone(@NotNull PlayerEvent.Clone event) {
         UUID originalId = event.getOriginal().getUUID();
         lastPulseTicks.remove(originalId);
         resyncTicks.remove(originalId);
@@ -113,18 +114,18 @@ public class NorthernStarFlightBridgeHandler {
         scheduleResync(event.getEntity().getUUID());
     }
 
-    private void scheduleResync(UUID playerId) {
+    private void scheduleResync(@NotNull UUID playerId) {
         resyncTicks.put(playerId, RESYNC_TICKS);
         pendingAbilitySync.add(playerId);
     }
 
-    private static boolean isNorthernStar(ServerPlayer player) {
+    private static boolean isNorthernStar(@NotNull ServerPlayer player) {
         return IOriginContainer.get(player)
                 .map(container -> NORTHERN_STAR_ORIGIN.equals(container.getOrigin(ORIGIN_LAYER)))
                 .orElse(false);
     }
 
-    private void grantFlight(ServerPlayer player, boolean forceSync) {
+    private void grantFlight(@NotNull ServerPlayer player, boolean forceSync) {
         Abilities abilities = player.getAbilities();
         boolean changed = false;
 
@@ -140,7 +141,7 @@ public class NorthernStarFlightBridgeHandler {
         bridgeGrantedFlight.add(player.getUUID());
     }
 
-    private void revokeBridgeFlight(ServerPlayer player) {
+    private void revokeBridgeFlight(@NotNull ServerPlayer player) {
         UUID playerId = player.getUUID();
 
         if (!bridgeGrantedFlight.remove(playerId)) {

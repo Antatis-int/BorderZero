@@ -42,12 +42,12 @@ public class DustLightThrusterItem extends CuriosItem {
     private static final double VANILLA_CORRECTION_FACTOR = 0.5D;
     private static final int BAR_COLOR = Mth.color(0.2F, 0.75F, 1.0F);
 
-    public DustLightThrusterItem(Properties properties) {
+    public DustLightThrusterItem(@NotNull Properties properties) {
         super(properties.stacksTo(1));
     }
 
     @Override
-    protected void equipmentTick(LivingEntity livingEntity) {
+    protected void equipmentTick(@NotNull LivingEntity livingEntity) {
     }
 
     @Override
@@ -120,20 +120,20 @@ public class DustLightThrusterItem extends CuriosItem {
                 .withStyle(ChatFormatting.GRAY));
     }
 
-    public static void setJumpDown(ServerPlayer player, boolean jumpDown) {
+    public static void setJumpDown(@NotNull ServerPlayer player, boolean jumpDown) {
         player.getPersistentData().putBoolean(JUMP_DOWN_TAG, jumpDown);
     }
 
-    public static int getFuel(ItemStack stack) {
+    public static int getFuel(@NotNull ItemStack stack) {
         return Mth.clamp(stack.getOrCreateTag().getInt(FUEL_TAG), 0, getMaxFuel(stack));
     }
 
-    public static int getMaxFuel(ItemStack stack) {
+    public static int getMaxFuel(@NotNull ItemStack stack) {
         int highCapacityLevel = stack.getEnchantmentLevel(ModEnchantments.HIGH_CAPACITY.get());
         return BASE_MAX_FUEL + highCapacityLevel * FUEL_PER_HIGH_CAPACITY_LEVEL;
     }
 
-    public static boolean addFuel(ItemStack stack, int amount) {
+    public static boolean addFuel(@NotNull ItemStack stack, int amount) {
         if (amount <= 0) {
             return false;
         }
@@ -148,11 +148,11 @@ public class DustLightThrusterItem extends CuriosItem {
         return true;
     }
 
-    public static boolean hasFuelForBoost(Player player, ItemStack stack) {
+    public static boolean hasFuelForBoost(@NotNull Player player, @NotNull ItemStack stack) {
         return player.getAbilities().instabuild || getFuel(stack) > 0;
     }
 
-    public static void applyBoost(LivingEntity livingEntity) {
+    public static void applyBoost(@NotNull LivingEntity livingEntity) {
         Vec3 look = livingEntity.getLookAngle();
         Vec3 movement = livingEntity.getDeltaMovement();
         livingEntity.setDeltaMovement(movement.add(
@@ -163,7 +163,7 @@ public class DustLightThrusterItem extends CuriosItem {
         livingEntity.hasImpulse = true;
     }
 
-    private static void setFuel(ItemStack stack, int fuel) {
+    private static void setFuel(@NotNull ItemStack stack, int fuel) {
         int clampedFuel = Mth.clamp(fuel, 0, getMaxFuel(stack));
         stack.getOrCreateTag().putInt(FUEL_TAG, clampedFuel);
         if (clampedFuel <= 0) {
@@ -171,7 +171,7 @@ public class DustLightThrusterItem extends CuriosItem {
         }
     }
 
-    private static void boostIfActive(ServerPlayer player, ItemStack stack) {
+    private static void boostIfActive(@NotNull ServerPlayer player, @NotNull ItemStack stack) {
         if (player.isSpectator() || !player.isFallFlying() || !player.getPersistentData().getBoolean(JUMP_DOWN_TAG)) {
             resetFuelUseTicks(stack);
             return;
@@ -196,7 +196,7 @@ public class DustLightThrusterItem extends CuriosItem {
         }
     }
 
-    private static void consumeFuelTick(ItemStack stack) {
+    private static void consumeFuelTick(@NotNull ItemStack stack) {
         int useTicks = stack.getOrCreateTag().getInt(FUEL_USE_TICKS_TAG) + 1;
         if (useTicks < TICKS_PER_FUEL) {
             stack.getOrCreateTag().putInt(FUEL_USE_TICKS_TAG, useTicks);
@@ -207,13 +207,13 @@ public class DustLightThrusterItem extends CuriosItem {
         setFuel(stack, getFuel(stack) - 1);
     }
 
-    private static void resetFuelUseTicks(ItemStack stack) {
+    private static void resetFuelUseTicks(@NotNull ItemStack stack) {
         if (stack.hasTag()) {
             stack.getOrCreateTag().putInt(FUEL_USE_TICKS_TAG, 0);
         }
     }
 
-    private static void spawnThrusterParticles(ServerPlayer player, Vec3 look) {
+    private static void spawnThrusterParticles(@NotNull ServerPlayer player, @NotNull Vec3 look) {
         if (!(player.level() instanceof ServerLevel serverLevel)) {
             return;
         }

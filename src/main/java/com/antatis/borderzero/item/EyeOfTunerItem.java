@@ -20,7 +20,7 @@ public class EyeOfTunerItem extends CuriosItem {
 
     private final ImmutableMultimap<Attribute, AttributeModifier> defaultModifiers;
 
-    public EyeOfTunerItem(Properties properties) {
+    public EyeOfTunerItem(@NotNull Properties properties) {
         super(properties.stacksTo(1));
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
 
@@ -35,7 +35,7 @@ public class EyeOfTunerItem extends CuriosItem {
 
 
     @Override
-    protected void equipmentTick(LivingEntity livingEntity) {
+    protected void equipmentTick(@NotNull LivingEntity livingEntity) {
 
     }
 

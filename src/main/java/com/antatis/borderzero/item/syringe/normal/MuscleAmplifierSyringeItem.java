@@ -18,7 +18,7 @@ public class MuscleAmplifierSyringeItem extends Item implements SyringeItem {
     private static final int STRENGTH_AMPLIFIER = 0;
     private static final int COOLDOWN_DURATION = 10 * 20;
 
-    public MuscleAmplifierSyringeItem(Properties properties) {
+    public MuscleAmplifierSyringeItem(@NotNull Properties properties) {
         super(properties.stacksTo(64));
     }
 
@@ -34,7 +34,7 @@ public class MuscleAmplifierSyringeItem extends Item implements SyringeItem {
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
-    private static void addGroupCooldown(Player player) {
+    private static void addGroupCooldown(@NotNull Player player) {
         player.getCooldowns().addCooldown(ModItems.MUSCLE_AMPLIFIER_SYRINGE.get(), COOLDOWN_DURATION);
         player.getCooldowns().addCooldown(ModItems.LONG_MUSCLE_AMPLIFIER_SYRINGE.get(), COOLDOWN_DURATION);
         player.getCooldowns().addCooldown(ModItems.PERSISTENT_MUSCLE_AMPLIFIER_SYRINGE.get(), COOLDOWN_DURATION);

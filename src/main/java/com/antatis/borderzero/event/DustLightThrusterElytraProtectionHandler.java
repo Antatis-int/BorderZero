@@ -17,11 +17,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
+import org.jetbrains.annotations.NotNull;
 public class DustLightThrusterElytraProtectionHandler {
     private final Map<UUID, List<ProtectedStackSnapshot>> damageBeforeTick = new HashMap<>();
 
     @SubscribeEvent
-    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
         Player player = event.player;
         if (player.level().isClientSide) {
             return;
@@ -36,7 +37,7 @@ public class DustLightThrusterElytraProtectionHandler {
         restoreProtectedStackDamage(playerId, player);
     }
 
-    private void recordProtectedStackDamage(UUID playerId, Player player) {
+    private void recordProtectedStackDamage(@NotNull UUID playerId, @NotNull Player player) {
         if (!canProtect(player)) {
             damageBeforeTick.remove(playerId);
             return;
@@ -51,7 +52,7 @@ public class DustLightThrusterElytraProtectionHandler {
         damageBeforeTick.put(playerId, snapshots);
     }
 
-    private void restoreProtectedStackDamage(UUID playerId, Player player) {
+    private void restoreProtectedStackDamage(@NotNull UUID playerId, @NotNull Player player) {
         List<ProtectedStackSnapshot> snapshots = damageBeforeTick.remove(playerId);
         if (snapshots == null || snapshots.isEmpty() || !canProtect(player)) {
             return;
@@ -69,7 +70,7 @@ public class DustLightThrusterElytraProtectionHandler {
         }
     }
 
-    private static List<ProtectedStackSnapshot> collectProtectedSnapshots(Player player) {
+    private static @NotNull List<ProtectedStackSnapshot> collectProtectedSnapshots(@NotNull Player player) {
         List<ProtectedStackSnapshot> snapshots = new ArrayList<>();
 
         ItemStack chestStack = player.getItemBySlot(EquipmentSlot.CHEST);
@@ -93,52 +94,52 @@ public class DustLightThrusterElytraProtectionHandler {
     }
 
     private static void addSnapshotIfElytraLike(
-            Player player,
-            List<ProtectedStackSnapshot> snapshots,
-            StackLocation location,
-            ItemStack stack
+            @NotNull Player player,
+            @NotNull List<ProtectedStackSnapshot> snapshots,
+            @NotNull StackLocation location,
+            @NotNull ItemStack stack
     ) {
         if (isProtectableElytraLikeStack(player, stack)) {
             snapshots.add(new ProtectedStackSnapshot(location, stack.getItem().builtInRegistryHolder().key().location().toString(), stack.getDamageValue()));
         }
     }
 
-    private static boolean canProtect(Player player) {
+    private static boolean canProtect(@NotNull Player player) {
         return player.isFallFlying()
                 && hasDustLightThrusterEquipped(player);
     }
 
-    private static boolean isSameProtectedStack(Player player, ItemStack stack, ProtectedStackSnapshot snapshot) {
+    private static boolean isSameProtectedStack(@NotNull Player player, @NotNull ItemStack stack, @NotNull ProtectedStackSnapshot snapshot) {
         return isProtectableElytraLikeStack(player, stack)
                 && Objects.equals(stack.getItem().builtInRegistryHolder().key().location().toString(), snapshot.itemId());
     }
 
-    private static boolean isProtectableElytraLikeStack(Player player, ItemStack stack) {
+    private static boolean isProtectableElytraLikeStack(@NotNull Player player, @NotNull ItemStack stack) {
         return !stack.isEmpty()
                 && !stack.is(ModItems.DUST_LIGHT_THRUSTER.get())
                 && stack.isDamageableItem()
                 && stack.canElytraFly(player);
     }
 
-    private static boolean hasDustLightThrusterEquipped(Player player) {
+    private static boolean hasDustLightThrusterEquipped(@NotNull Player player) {
         return CuriosApi.getCuriosInventory(player)
                 .map(curiosInventory -> curiosInventory.isEquipped(ModItems.DUST_LIGHT_THRUSTER.get()))
                 .orElse(false);
     }
 
-    private record ProtectedStackSnapshot(StackLocation location, String itemId, int damageBefore) {
+    private record ProtectedStackSnapshot(@NotNull StackLocation location, @NotNull String itemId, int damageBefore) {
     }
 
-    private record StackLocation(String curioIdentifier, int curioSlot, boolean chest) {
-        private static StackLocation chestSlot() {
+    private record StackLocation(@NotNull String curioIdentifier, int curioSlot, boolean chest) {
+        private static @NotNull StackLocation chestSlot() {
             return new StackLocation("", -1, true);
         }
 
-        private static StackLocation curio(String identifier, int slot) {
+        private static @NotNull StackLocation curio(@NotNull String identifier, int slot) {
             return new StackLocation(identifier, slot, false);
         }
 
-        private ItemStack resolve(Player player) {
+        private @NotNull ItemStack resolve(@NotNull Player player) {
             if (chest) {
                 return player.getItemBySlot(EquipmentSlot.CHEST);
             }

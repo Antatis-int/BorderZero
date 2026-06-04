@@ -9,11 +9,12 @@ import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import org.jetbrains.annotations.NotNull;
 public class EnderMeltdownHandler {
     private static final ThreadLocal<LivingEntity> ALLOWED_REMOVAL_ENTITY = new ThreadLocal<>();
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onEntityTeleport(EntityTeleportEvent event) {
+    public void onEntityTeleport(@NotNull EntityTeleportEvent event) {
         Entity entity = event.getEntity();
         if (!(entity instanceof LivingEntity livingEntity)) {
             return;
@@ -37,7 +38,7 @@ public class EnderMeltdownHandler {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onMobEffectRemove(MobEffectEvent.Remove event) {
+    public void onMobEffectRemove(@NotNull MobEffectEvent.Remove event) {
         if (event.getEffect() == ModEffects.ENDER_MELTDOWN.get()
                 && event.getEntity() != ALLOWED_REMOVAL_ENTITY.get()
                 && !EffectClearCommandRemoval.isEffectClearCommandRemoval()) {
@@ -45,7 +46,7 @@ public class EnderMeltdownHandler {
         }
     }
 
-    public static void allowEnderMeltdownRemoval(LivingEntity entity, Runnable action) {
+    public static void allowEnderMeltdownRemoval(@NotNull LivingEntity entity, @NotNull Runnable action) {
         ALLOWED_REMOVAL_ENTITY.set(entity);
         try {
             action.run();
@@ -54,7 +55,7 @@ public class EnderMeltdownHandler {
         }
     }
 
-    public static boolean hasEnderMeltdown(LivingEntity entity) {
+    public static boolean hasEnderMeltdown(@NotNull LivingEntity entity) {
         return entity.hasEffect(ModEffects.ENDER_MELTDOWN.get());
     }
 }

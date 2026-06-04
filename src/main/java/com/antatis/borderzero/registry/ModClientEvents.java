@@ -12,6 +12,7 @@ import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import org.jetbrains.annotations.NotNull;
 @Mod.EventBusSubscriber(
         modid = BorderZero.MOD_ID,
         bus = Mod.EventBusSubscriber.Bus.MOD,
@@ -23,7 +24,7 @@ public final class ModClientEvents {
     }
 
     @SubscribeEvent
-    public static void registerDimensionSpecialEffects(RegisterDimensionSpecialEffectsEvent event) {
+    public static void registerDimensionSpecialEffects(@NotNull RegisterDimensionSpecialEffectsEvent event) {
         event.register(
                 ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, "eternal_shining_star_plains"),
                 new EternalStarrySkyEffects()
@@ -31,12 +32,12 @@ public final class ModClientEvents {
     }
 
     @SubscribeEvent
-    public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
+    public static void registerParticleProviders(@NotNull RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.SHINING_STAR_PARTICLE.get(), ShiningStarParticle.Provider::new);
     }
 
     @SubscribeEvent
-    public static void registerGuiOverlays(RegisterGuiOverlaysEvent event) {
+    public static void registerGuiOverlays(@NotNull RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("prototype_shield_projector", PrototypeShieldProjectorHudOverlay.OVERLAY);
     }
 }

@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class VibrationIsolationDeviceItem extends Item {
 
@@ -38,7 +39,7 @@ public class VibrationIsolationDeviceItem extends Item {
     private static final int SEARCH_Y_RANGE = 24;
     private static final int HIGH_AIR_FALLBACK_HEIGHT = 100;
 
-    public VibrationIsolationDeviceItem(Properties properties) {
+    public VibrationIsolationDeviceItem(@NotNull Properties properties) {
         super(properties.stacksTo(1));
     }
 
@@ -168,11 +169,11 @@ public class VibrationIsolationDeviceItem extends Item {
         return InteractionResultHolder.success(stack);
     }
 
-    private static TeleportTarget findTeleportTarget(
-            ServerLevel level,
+    private static @NotNull TeleportTarget findTeleportTarget(
+            @NotNull ServerLevel level,
             int centerX,
             int centerZ,
-            VibrationIsolationDeviceDebug.SearchTrace trace
+            @NotNull VibrationIsolationDeviceDebug.SearchTrace trace
     ) {
         loadChunkForColumn(level, centerX, centerZ);
 
@@ -193,13 +194,13 @@ public class VibrationIsolationDeviceItem extends Item {
         return new TeleportTarget(makeHighAirFallbackPos(level, centerX, centerY, centerZ), true);
     }
 
-    private static BlockPos findDryTeleportPosOnSpiralRing(
-            ServerLevel level,
+    private static @Nullable BlockPos findDryTeleportPosOnSpiralRing(
+            @NotNull ServerLevel level,
             int centerX,
             int centerY,
             int centerZ,
             int radius,
-            VibrationIsolationDeviceDebug.SearchTrace trace
+            @NotNull VibrationIsolationDeviceDebug.SearchTrace trace
     ) {
         if (radius == 0) {
             return findDryTeleportPosInColumn(level, centerX, centerY, centerZ, trace);
@@ -236,12 +237,12 @@ public class VibrationIsolationDeviceItem extends Item {
         return null;
     }
 
-    private static BlockPos findDryTeleportPosInColumn(
-            ServerLevel level,
+    private static @Nullable BlockPos findDryTeleportPosInColumn(
+            @NotNull ServerLevel level,
             int x,
             int centerY,
             int z,
-            VibrationIsolationDeviceDebug.SearchTrace trace
+            @NotNull VibrationIsolationDeviceDebug.SearchTrace trace
     ) {
         loadChunkForColumn(level, x, z);
 
@@ -266,12 +267,12 @@ public class VibrationIsolationDeviceItem extends Item {
         return null;
     }
 
-    private static BlockPos checkDryTeleportCandidate(
-            ServerLevel level,
+    private static @Nullable BlockPos checkDryTeleportCandidate(
+            @NotNull ServerLevel level,
             int x,
             int y,
             int z,
-            VibrationIsolationDeviceDebug.SearchTrace trace
+            @NotNull VibrationIsolationDeviceDebug.SearchTrace trace
     ) {
         int clampedY = Mth.clamp(y, level.getMinBuildHeight() + 1, level.getMaxBuildHeight() - 2);
         BlockPos candidate = new BlockPos(x, clampedY, z);
@@ -288,7 +289,7 @@ public class VibrationIsolationDeviceItem extends Item {
         return null;
     }
 
-    private static BlockPos makeHighAirFallbackPos(ServerLevel level, int x, int surfaceY, int z) {
+    private static @NotNull BlockPos makeHighAirFallbackPos(@NotNull ServerLevel level, int x, int surfaceY, int z) {
         int minY = level.getMinBuildHeight() + 2;
         int maxY = level.getMaxBuildHeight() - 2;
         int fallbackY = Mth.clamp(surfaceY + HIGH_AIR_FALLBACK_HEIGHT, minY, maxY);
@@ -296,14 +297,14 @@ public class VibrationIsolationDeviceItem extends Item {
         return new BlockPos(x, fallbackY, z);
     }
 
-    private static void loadChunkForColumn(ServerLevel level, int x, int z) {
+    private static void loadChunkForColumn(@NotNull ServerLevel level, int x, int z) {
         level.getChunk(
                 SectionPos.blockToSectionCoord(x),
                 SectionPos.blockToSectionCoord(z)
         );
     }
 
-    private static boolean isDrySolidTeleportPos(ServerLevel level, BlockPos pos) {
+    private static boolean isDrySolidTeleportPos(@NotNull ServerLevel level, @NotNull BlockPos pos) {
         BlockPos belowPos = pos.below();
         BlockPos feetPos = pos;
         BlockPos headPos = pos.above();
@@ -326,7 +327,7 @@ public class VibrationIsolationDeviceItem extends Item {
         private final BlockPos pos;
         private final boolean slowFallingFallback;
 
-        private TeleportTarget(BlockPos pos, boolean slowFallingFallback) {
+        private TeleportTarget(@NotNull BlockPos pos, boolean slowFallingFallback) {
             this.pos = pos;
             this.slowFallingFallback = slowFallingFallback;
         }

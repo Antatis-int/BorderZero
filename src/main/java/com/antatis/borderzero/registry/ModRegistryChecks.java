@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jetbrains.annotations.NotNull;
 public class ModRegistryChecks {
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -36,7 +37,7 @@ public class ModRegistryChecks {
         LOGGER.info("Verified required Border Zero registry entries for {}", BorderZero.MOD_ID);
     }
 
-    public static <T> T requirePresent(RegistryObject<T> registryObject) {
+    public static <T> @NotNull T requirePresent(@NotNull RegistryObject<T> registryObject) {
         if (!registryObject.isPresent()) {
             throw new IllegalStateException("Missing required Border Zero registry entry: "
                     + registryObject.getId()
@@ -46,18 +47,18 @@ public class ModRegistryChecks {
         return registryObject.get();
     }
 
-    private static void requireItem(RegistryObject<Item> item, List<String> missingEntries) {
+    private static void requireItem(@NotNull RegistryObject<Item> item, @NotNull List<String> missingEntries) {
         requireRegistryObject(item, ForgeRegistries.ITEMS.getKey(item.orElse(null)), missingEntries);
     }
 
-    private static void requireEffect(RegistryObject<MobEffect> effect, List<String> missingEntries) {
+    private static void requireEffect(@NotNull RegistryObject<MobEffect> effect, @NotNull List<String> missingEntries) {
         requireRegistryObject(effect, ForgeRegistries.MOB_EFFECTS.getKey(effect.orElse(null)), missingEntries);
     }
 
     private static <T> void requireRegistryObject(
-            RegistryObject<T> registryObject,
-            ResourceLocation registeredName,
-            List<String> missingEntries
+            @NotNull RegistryObject<T> registryObject,
+            @NotNull ResourceLocation registeredName,
+            @NotNull List<String> missingEntries
     ) {
         if (!registryObject.isPresent() || registeredName == null || !registeredName.equals(registryObject.getId())) {
             missingEntries.add(registryObject.getId().toString());

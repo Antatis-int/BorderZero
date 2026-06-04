@@ -25,9 +25,10 @@ import top.theillusivec4.curios.api.SlotResult;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jetbrains.annotations.NotNull;
 public class VeteranTalismanDeathProtectionHandler {
     @SubscribeEvent
-    public void onLivingDamage(LivingDamageEvent event) {
+    public void onLivingDamage(@NotNull LivingDamageEvent event) {
         LivingEntity entity = event.getEntity();
 
         if (!(entity.level() instanceof ServerLevel serverLevel)) {
@@ -57,7 +58,7 @@ public class VeteranTalismanDeathProtectionHandler {
     }
 
     @SubscribeEvent
-    public void onPlayerClone(PlayerEvent.Clone event) {
+    public void onPlayerClone(@NotNull PlayerEvent.Clone event) {
         if (!event.isWasDeath()) {
             return;
         }
@@ -67,7 +68,7 @@ public class VeteranTalismanDeathProtectionHandler {
     }
 
     @SubscribeEvent
-    public void onLivingDrops(LivingDropsEvent event) {
+    public void onLivingDrops(@NotNull LivingDropsEvent event) {
         if (!(event.getEntity() instanceof Player)) {
             return;
         }
@@ -80,7 +81,7 @@ public class VeteranTalismanDeathProtectionHandler {
         }
     }
 
-    private static void preventDeath(LivingDamageEvent event, LivingEntity entity, SlotResult talisman, long gameTime) {
+    private static void preventDeath(@NotNull LivingDamageEvent event, @NotNull LivingEntity entity, @NotNull SlotResult talisman, long gameTime) {
         event.setCanceled(true);
         event.setAmount(0.0F);
 
@@ -121,12 +122,12 @@ public class VeteranTalismanDeathProtectionHandler {
         }
     }
 
-    private static void clearPlayerCooldown(Player player) {
+    private static void clearPlayerCooldown(@NotNull Player player) {
         player.getPersistentData().remove(VeteranTalismanItem.COOLDOWN_UNTIL_TAG);
         player.getCooldowns().removeCooldown(ModItems.VETERAN_TALISMAN.get());
     }
 
-    private static void clearHeldTalismanCooldownTags(Player player) {
+    private static void clearHeldTalismanCooldownTags(@NotNull Player player) {
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
@@ -140,7 +141,7 @@ public class VeteranTalismanDeathProtectionHandler {
         ).forEach(slotResult -> VeteranTalismanItem.clearCooldownTag(slotResult.stack())));
     }
 
-    private static void removeHarmfulEffects(LivingEntity entity) {
+    private static void removeHarmfulEffects(@NotNull LivingEntity entity) {
         List<MobEffect> harmfulEffects = new ArrayList<>();
         for (MobEffectInstance effectInstance : entity.getActiveEffects()) {
             MobEffect effect = effectInstance.getEffect();

@@ -8,6 +8,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 
 import java.util.UUID;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 public final class OriginLockingHelper {
     private static final String GUARD_TAG = BorderZero.MOD_ID + "_origin_locking_guard";
     private static final String ID_TAG = "Id";
@@ -17,13 +19,13 @@ public final class OriginLockingHelper {
     private OriginLockingHelper() {
     }
 
-    public static boolean shouldBind(ItemStack stack) {
+    public static boolean shouldBind(@NotNull ItemStack stack) {
         return !stack.isEmpty()
                 && stack.getEnchantmentLevel(ModEnchantments.ORIGIN_LOCKING.get()) > 0
                 && stack.getEnchantmentLevel(Enchantments.VANISHING_CURSE) <= 0;
     }
 
-    public static boolean stampGuard(ItemStack stack, UUID owner, int slot) {
+    public static boolean stampGuard(@NotNull ItemStack stack, @NotNull UUID owner, int slot) {
         if (!shouldBind(stack)) {
             return clearGuard(stack);
         }
@@ -49,7 +51,7 @@ public final class OriginLockingHelper {
         return changed;
     }
 
-    public static boolean clearGuard(ItemStack stack) {
+    public static boolean clearGuard(@NotNull ItemStack stack) {
         if (stack.isEmpty() || !stack.hasTag()) {
             return false;
         }
@@ -66,7 +68,7 @@ public final class OriginLockingHelper {
         return true;
     }
 
-    public static GuardInfo readGuard(ItemStack stack) {
+    public static @Nullable GuardInfo readGuard(@NotNull ItemStack stack) {
         if (!shouldBind(stack) || !stack.hasTag()) {
             return null;
         }
@@ -89,17 +91,17 @@ public final class OriginLockingHelper {
         private final UUID owner;
         private final int slot;
 
-        private GuardInfo(UUID id, UUID owner, int slot) {
+        private GuardInfo(@NotNull UUID id, @NotNull UUID owner, int slot) {
             this.id = id;
             this.owner = owner;
             this.slot = slot;
         }
 
-        public UUID id() {
+        public @NotNull UUID id() {
             return id;
         }
 
-        public UUID owner() {
+        public @NotNull UUID owner() {
             return owner;
         }
 

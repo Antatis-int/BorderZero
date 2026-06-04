@@ -108,7 +108,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     private int rayAttackCooldown = ATTACK_COOLDOWN_TICKS;
     private int targetScanCooldown = 0;
 
-    public MicroVesparStarEntity(EntityType<? extends FlyingMob> type, Level level) {
+    public MicroVesparStarEntity(@NotNull EntityType<? extends FlyingMob> type, @NotNull Level level) {
         super(type, level);
 
         this.moveControl = new FlyingMoveControl(this, 20, true);
@@ -142,7 +142,7 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
         this.entityData.set(DATA_LOCKED_LOOK_PITCH, pitch);
     }
 
-    public Vec3 getCenterLookPosition() {
+    public @NotNull Vec3 getCenterLookPosition() {
         return this.position().add(
                 0.0D,
                 this.getBbHeight() * CENTER_HEIGHT_RATIO,
@@ -409,12 +409,12 @@ public class MicroVesparStarEntity extends FlyingMob implements NeutralMob, GeoE
     }
 
     @Override
-    protected SoundEvent getHurtSound(@NotNull DamageSource damageSource) {
+    protected @NotNull SoundEvent getHurtSound(@NotNull DamageSource damageSource) {
         return ModSoundEvents.MICRO_VESPAR_STAR_HURT.get();
     }
 
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @NotNull SoundEvent getDeathSound() {
         return ModSoundEvents.MICRO_VESPAR_STAR_DEATH.get();
     }
 

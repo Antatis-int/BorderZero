@@ -8,18 +8,19 @@ import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import org.jetbrains.annotations.NotNull;
 public class ShiningCrystalArrowItem extends ArrowItem {
-    public ShiningCrystalArrowItem(Properties properties) {
+    public ShiningCrystalArrowItem(@NotNull Properties properties) {
         super(properties);
     }
 
     @Override
-    public AbstractArrow createArrow(Level level, ItemStack ammoStack, LivingEntity owner) {
+    public @NotNull AbstractArrow createArrow(@NotNull Level level, @NotNull ItemStack ammoStack, @NotNull LivingEntity owner) {
         return new ShiningCrystalArrowEntity(level, owner);
     }
 
     @Override
-    public boolean isInfinite(ItemStack ammoStack, ItemStack bowStack, Player player) {
+    public boolean isInfinite(@NotNull ItemStack ammoStack, @NotNull ItemStack bowStack, @NotNull Player player) {
         return false;
     }
 }

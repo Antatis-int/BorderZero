@@ -42,6 +42,7 @@ import org.slf4j.Logger;
 
 import java.util.Map;
 
+import org.jetbrains.annotations.NotNull;
 // The value here should match an entry in the META-INF/mods.toml file
 @Mod(BorderZero.MOD_ID)
 public class BorderZero
@@ -52,7 +53,7 @@ public class BorderZero
     private static final Logger LOGGER = LogUtils.getLogger();
 
 
-    public BorderZero(FMLJavaModLoadingContext context)
+    public BorderZero(@NotNull FMLJavaModLoadingContext context)
     {
         IEventBus modEventBus = context.getModEventBus();
 
@@ -96,7 +97,7 @@ public class BorderZero
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 
-    private void commonSetup(final FMLCommonSetupEvent event)
+    private void commonSetup(@NotNull final FMLCommonSetupEvent event)
     {
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
@@ -115,7 +116,7 @@ public class BorderZero
     }
 
     // Add the example block item to the building blocks tab
-    private void addCreative(BuildCreativeModeTabContentsEvent event)
+    private void addCreative(@NotNull BuildCreativeModeTabContentsEvent event)
     {
         if (event.getTabKey() == CreativeModeTabs.COMBAT)
         {
@@ -140,7 +141,7 @@ public class BorderZero
         }
     }
 
-    private static boolean hasOriginLockingBook(BuildCreativeModeTabContentsEvent event)
+    private static boolean hasOriginLockingBook(@NotNull BuildCreativeModeTabContentsEvent event)
     {
         for (Map.Entry<ItemStack, CreativeModeTab.TabVisibility> entry : event.getEntries())
         {
@@ -157,7 +158,7 @@ public class BorderZero
 
     // You can use SubscribeEvent and let the Event Bus discover methods to call
     @SubscribeEvent
-    public void onServerStarting(ServerStartingEvent event)
+    public void onServerStarting(@NotNull ServerStartingEvent event)
     {
         // Do something when the server starts
         LOGGER.info("HELLO from server starting");
@@ -168,7 +169,7 @@ public class BorderZero
     public static class ClientModEvents
     {
         @SubscribeEvent
-        public static void onClientSetup(FMLClientSetupEvent event)
+        public static void onClientSetup(@NotNull FMLClientSetupEvent event)
         {
             // Some client setup code
             LOGGER.info("HELLO FROM CLIENT SETUP");

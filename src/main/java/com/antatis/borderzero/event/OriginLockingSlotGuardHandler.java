@@ -17,12 +17,13 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jetbrains.annotations.NotNull;
 public class OriginLockingSlotGuardHandler {
     private static final long MAX_RECENT_GUARD_AGE = 40L;
     private final Map<UUID, RecentGuard> recentGuards = new HashMap<>();
 
     @SubscribeEvent
-    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) {
             return;
         }
@@ -49,7 +50,7 @@ public class OriginLockingSlotGuardHandler {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onItemToss(ItemTossEvent event) {
+    public void onItemToss(@NotNull ItemTossEvent event) {
         if (!(event.getPlayer() instanceof ServerPlayer player)) {
             return;
         }
@@ -61,7 +62,7 @@ public class OriginLockingSlotGuardHandler {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onEntityJoinLevel(EntityJoinLevelEvent event) {
+    public void onEntityJoinLevel(@NotNull EntityJoinLevelEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || event.loadedFromDisk()) {
             return;
         }
@@ -82,7 +83,7 @@ public class OriginLockingSlotGuardHandler {
         }
     }
 
-    private boolean restoreRecentGuardedStack(ServerPlayer player, ItemStack stack) {
+    private boolean restoreRecentGuardedStack(@NotNull ServerPlayer player, @NotNull ItemStack stack) {
         OriginLockingHelper.GuardInfo guardInfo = OriginLockingHelper.readGuard(stack);
         if (guardInfo == null || !isRecent(player.serverLevel(), guardInfo)) {
             return false;
@@ -91,7 +92,7 @@ public class OriginLockingSlotGuardHandler {
         return restoreGuardedStack(player, stack, guardInfo);
     }
 
-    private static boolean restoreGuardedStack(ServerPlayer player, ItemStack stack, OriginLockingHelper.GuardInfo guardInfo) {
+    private static boolean restoreGuardedStack(@NotNull ServerPlayer player, @NotNull ItemStack stack, @NotNull OriginLockingHelper.GuardInfo guardInfo) {
         if (!player.getUUID().equals(guardInfo.owner()) || stack.isEmpty()) {
             return false;
         }
@@ -127,14 +128,14 @@ public class OriginLockingSlotGuardHandler {
         return false;
     }
 
-    private static void putInSlot(ServerPlayer player, Inventory inventory, int slot, ItemStack stack) {
+    private static void putInSlot(@NotNull ServerPlayer player, @NotNull Inventory inventory, int slot, @NotNull ItemStack stack) {
         OriginLockingHelper.stampGuard(stack, player.getUUID(), slot);
         inventory.setItem(slot, stack);
         inventory.setChanged();
         player.containerMenu.broadcastChanges();
     }
 
-    private static void mergeBackIntoCurrentSlot(ItemStack current, ItemStack restored) {
+    private static void mergeBackIntoCurrentSlot(@NotNull ItemStack current, @NotNull ItemStack restored) {
         if (!current.isStackable()) {
             return;
         }
@@ -147,7 +148,7 @@ public class OriginLockingSlotGuardHandler {
         }
     }
 
-    private boolean isRecent(ServerLevel level, OriginLockingHelper.GuardInfo guardInfo) {
+    private boolean isRecent(@NotNull ServerLevel level, @NotNull OriginLockingHelper.GuardInfo guardInfo) {
         RecentGuard recentGuard = recentGuards.get(guardInfo.id());
         if (recentGuard == null
                 || !recentGuard.owner().equals(guardInfo.owner())
@@ -159,7 +160,7 @@ public class OriginLockingSlotGuardHandler {
         return age >= 0L && age <= MAX_RECENT_GUARD_AGE;
     }
 
-    private void rememberGuard(ItemStack stack, long gameTime) {
+    private void rememberGuard(@NotNull ItemStack stack, long gameTime) {
         OriginLockingHelper.GuardInfo guardInfo = OriginLockingHelper.readGuard(stack);
         if (guardInfo != null) {
             recentGuards.put(guardInfo.id(), new RecentGuard(guardInfo.owner(), guardInfo.slot(), gameTime));
@@ -176,6 +177,6 @@ public class OriginLockingSlotGuardHandler {
         }
     }
 
-    private record RecentGuard(UUID owner, int slot, long gameTime) {
+    private record RecentGuard(@NotNull UUID owner, int slot, long gameTime) {
     }
 }

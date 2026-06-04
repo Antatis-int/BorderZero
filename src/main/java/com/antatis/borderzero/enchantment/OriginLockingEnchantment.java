@@ -25,7 +25,7 @@ public class OriginLockingEnchantment extends Enchantment {
     }
 
     @Override
-    public boolean canEnchant(ItemStack stack) {
+    public boolean canEnchant(@NotNull ItemStack stack) {
         return !stack.isEmpty();
     }
 

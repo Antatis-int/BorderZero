@@ -17,7 +17,7 @@ public class StandardRecoverySyringeItem extends Item implements RecoverySyringe
     private static final float HEALING_RATIO = 0.5F;
     private static final int COOLDOWN_DURATION = 5 * 20;
 
-    public StandardRecoverySyringeItem(Properties properties) {
+    public StandardRecoverySyringeItem(@NotNull Properties properties) {
         super(properties.stacksTo(64));
     }
 
@@ -42,7 +42,7 @@ public class StandardRecoverySyringeItem extends Item implements RecoverySyringe
     }
 
     @Override
-    public CooldownGroup getCooldownGroup() {
+    public @NotNull CooldownGroup getCooldownGroup() {
         return CooldownGroup.RECOVERY;
     }
 

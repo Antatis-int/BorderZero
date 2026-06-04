@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import org.jetbrains.annotations.NotNull;
 public interface SyringeItem {
     ThreadLocal<Boolean> APPLYING_SYRINGE_EFFECT = ThreadLocal.withInitial(() -> false);
 
@@ -21,7 +22,7 @@ public interface SyringeItem {
         return APPLYING_SYRINGE_EFFECT.get();
     }
 
-    default boolean applySyringeEffect(Player player, MobEffectInstance effect) {
+    default boolean applySyringeEffect(@NotNull Player player, @NotNull MobEffectInstance effect) {
         APPLYING_SYRINGE_EFFECT.set(true);
         try {
             SelfConsumedEffectAllowlist.allow(player, effect);
@@ -31,7 +32,7 @@ public interface SyringeItem {
         }
     }
 
-    default SoundEvent getUseSound() {
+    default @NotNull SoundEvent getUseSound() {
         return ModSoundEvents.SYRINGE_USE.get();
     }
 
@@ -43,14 +44,14 @@ public interface SyringeItem {
         return 1.0F;
     }
 
-    default void consumeAndReturnEmptySyringe(Player player, ItemStack stack) {
+    default void consumeAndReturnEmptySyringe(@NotNull Player player, @NotNull ItemStack stack) {
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
             returnEmptySyringe(player);
         }
     }
 
-    default ItemStack consumeAndReturnEmptySyringe(Player player, InteractionHand hand, ItemStack stack) {
+    default @NotNull ItemStack consumeAndReturnEmptySyringe(@NotNull Player player, @NotNull InteractionHand hand, @NotNull ItemStack stack) {
         if (player.getAbilities().instabuild) {
             return stack;
         }
@@ -70,14 +71,14 @@ public interface SyringeItem {
         return stack;
     }
 
-    default void returnEmptySyringe(Player player) {
+    default void returnEmptySyringe(@NotNull Player player) {
         ItemStack emptySyringe = new ItemStack(ModItems.EMPTY_SYRINGE.get());
         if (!player.getInventory().add(emptySyringe)) {
             player.drop(emptySyringe, false);
         }
     }
 
-    default void playUseSoundFromPlayer(Level level, Player player) {
+    default void playUseSoundFromPlayer(@NotNull Level level, @NotNull Player player) {
         if (level instanceof ServerLevel serverLevel) {
             ClientboundSoundEntityPacket packet = new ClientboundSoundEntityPacket(
                     BuiltInRegistries.SOUND_EVENT.wrapAsHolder(getUseSound()),

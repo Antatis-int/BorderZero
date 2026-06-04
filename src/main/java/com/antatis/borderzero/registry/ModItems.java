@@ -44,6 +44,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import org.jetbrains.annotations.NotNull;
 public class ModItems {
     public static final DeferredRegister<Item> ITEMS=
             DeferredRegister.create(ForgeRegistries.ITEMS, BorderZero.MOD_ID);
@@ -188,7 +189,7 @@ public class ModItems {
                     )
             );
 
-    public static void register(IEventBus eventBus) {
+    public static void register(@NotNull IEventBus eventBus) {
             ITEMS.register(eventBus);
     }
 }

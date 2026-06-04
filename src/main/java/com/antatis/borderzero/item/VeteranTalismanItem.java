@@ -21,12 +21,12 @@ public class VeteranTalismanItem extends CuriosItem {
     public static final int RESISTANCE_AMPLIFIER = 4;
     public static final float RECOVERY_HEALTH_RATIO = 0.10F;
 
-    public VeteranTalismanItem(Properties properties) {
+    public VeteranTalismanItem(@NotNull Properties properties) {
         super(properties.stacksTo(1));
     }
 
     @Override
-    protected void equipmentTick(LivingEntity livingEntity) {
+    protected void equipmentTick(@NotNull LivingEntity livingEntity) {
 
     }
 
@@ -73,13 +73,13 @@ public class VeteranTalismanItem extends CuriosItem {
         ).withStyle(ChatFormatting.GRAY));
     }
 
-    public static void clearCooldownTag(ItemStack stack) {
+    public static void clearCooldownTag(@NotNull ItemStack stack) {
         if (stack.hasTag()) {
             stack.getTag().remove(COOLDOWN_UNTIL_TAG);
         }
     }
 
-    private static void syncCooldownTag(LivingEntity livingEntity, ItemStack stack) {
+    private static void syncCooldownTag(@NotNull LivingEntity livingEntity, @NotNull ItemStack stack) {
         if (livingEntity.level().isClientSide) {
             return;
         }

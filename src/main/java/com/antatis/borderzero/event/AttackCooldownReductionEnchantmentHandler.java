@@ -10,11 +10,12 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.util.UUID;
 
+import org.jetbrains.annotations.NotNull;
 public class AttackCooldownReductionEnchantmentHandler {
     private static final UUID ATTACK_SPEED_MODIFIER_ID = UUID.fromString("b0fe6546-8d7f-4a7a-b5bf-e099d9b58924");
 
     @SubscribeEvent
-    public void onItemAttributeModifier(ItemAttributeModifierEvent event) {
+    public void onItemAttributeModifier(@NotNull ItemAttributeModifierEvent event) {
         if (event.getSlotType() != EquipmentSlot.MAINHAND) {
             return;
         }

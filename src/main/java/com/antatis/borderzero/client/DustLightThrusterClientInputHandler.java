@@ -13,6 +13,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import top.theillusivec4.curios.api.CuriosApi;
 
+import org.jetbrains.annotations.NotNull;
 @Mod.EventBusSubscriber(modid = BorderZero.MOD_ID, value = Dist.CLIENT)
 public final class DustLightThrusterClientInputHandler {
     private static boolean lastJumpDown;
@@ -22,7 +23,7 @@ public final class DustLightThrusterClientInputHandler {
     }
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
+    public static void onClientTick(@NotNull TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
@@ -46,7 +47,7 @@ public final class DustLightThrusterClientInputHandler {
         }
     }
 
-    private static void boostLocalPlayerIfActive(LocalPlayer player) {
+    private static void boostLocalPlayerIfActive(@NotNull LocalPlayer player) {
         if (player.isSpectator() || !player.isFallFlying()) {
             return;
         }
@@ -57,7 +58,7 @@ public final class DustLightThrusterClientInputHandler {
                 .ifPresent(stack -> DustLightThrusterItem.applyBoost(player)));
     }
 
-    private static boolean canClientBoost(LocalPlayer player, ItemStack stack) {
+    private static boolean canClientBoost(@NotNull LocalPlayer player, @NotNull ItemStack stack) {
         return !stack.isEmpty() && DustLightThrusterItem.hasFuelForBoost(player, stack);
     }
 }

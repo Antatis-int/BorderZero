@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
+import org.jetbrains.annotations.NotNull;
 public final class LyraPrototypeShieldStatus {
     private static final Set<UUID> LYRA_PLAYERS = new HashSet<>();
 
@@ -16,11 +17,11 @@ public final class LyraPrototypeShieldStatus {
     private LyraPrototypeShieldStatus() {
     }
 
-    public static boolean isLyra(LivingEntity entity) {
+    public static boolean isLyra(@NotNull LivingEntity entity) {
         return LYRA_PLAYERS.contains(entity.getUUID());
     }
 
-    public static void setLyra(UUID playerId, boolean lyra) {
+    public static void setLyra(@NotNull UUID playerId, boolean lyra) {
         if (lyra) {
             LYRA_PLAYERS.add(playerId);
         } else {
@@ -28,7 +29,7 @@ public final class LyraPrototypeShieldStatus {
         }
     }
 
-    public static void remove(UUID playerId) {
+    public static void remove(@NotNull UUID playerId) {
         LYRA_PLAYERS.remove(playerId);
     }
 

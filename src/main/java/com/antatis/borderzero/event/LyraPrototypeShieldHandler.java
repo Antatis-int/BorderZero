@@ -41,6 +41,7 @@ import top.theillusivec4.curios.api.SlotResult;
 import java.util.List;
 import java.util.Optional;
 
+import org.jetbrains.annotations.NotNull;
 public class LyraPrototypeShieldHandler {
     private static final String LYRA_SHIELD_TAG_PREFIX = "BorderZeroLyraPrototypeShield";
     private static final String LAST_SYNCED_BARRIER_TAG = "BorderZeroLyraPrototypeShieldLastSyncedBarrier";
@@ -66,7 +67,7 @@ public class LyraPrototypeShieldHandler {
     );
 
     @SubscribeEvent
-    public void registerCommands(RegisterCommandsEvent event) {
+    public void registerCommands(@NotNull RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
 
         dispatcher.register(
@@ -77,7 +78,7 @@ public class LyraPrototypeShieldHandler {
     }
 
     @SubscribeEvent
-    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) {
             return;
         }
@@ -118,7 +119,7 @@ public class LyraPrototypeShieldHandler {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onLivingAttack(LivingAttackEvent event) {
+    public void onLivingAttack(@NotNull LivingAttackEvent event) {
         if (event.isCanceled() || event.getAmount() <= 0.0F) {
             return;
         }
@@ -178,7 +179,7 @@ public class LyraPrototypeShieldHandler {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onLivingBreathe(LivingBreatheEvent event) {
+    public void onLivingBreathe(@NotNull LivingBreatheEvent event) {
         if (event.canBreathe() || event.getConsumeAirAmount() <= 0) {
             return;
         }
@@ -204,7 +205,7 @@ public class LyraPrototypeShieldHandler {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onMobEffectApplicable(MobEffectEvent.Applicable event) {
+    public void onMobEffectApplicable(@NotNull MobEffectEvent.Applicable event) {
         if (event.getEffectInstance().getEffect().getCategory() != MobEffectCategory.HARMFUL) {
             return;
         }
@@ -227,19 +228,19 @@ public class LyraPrototypeShieldHandler {
     }
 
     @SubscribeEvent
-    public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+    public void onPlayerLoggedIn(@NotNull PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             LyraPrototypeShieldStatus.setLyra(player.getUUID(), isLyra(player));
         }
     }
 
     @SubscribeEvent
-    public void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+    public void onPlayerLoggedOut(@NotNull PlayerEvent.PlayerLoggedOutEvent event) {
         LyraPrototypeShieldStatus.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent
-    public void onPlayerClone(PlayerEvent.Clone event) {
+    public void onPlayerClone(@NotNull PlayerEvent.Clone event) {
         if (!(event.getOriginal() instanceof ServerPlayer original) || !(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
@@ -252,7 +253,7 @@ public class LyraPrototypeShieldHandler {
         newState.setDepletedUntil(originalState.getDepletedUntil());
     }
 
-    public static int depleteLyraShield(ServerPlayer player) {
+    public static int depleteLyraShield(@NotNull ServerPlayer player) {
         if (!isLyra(player)) {
             return 0;
         }
@@ -264,7 +265,7 @@ public class LyraPrototypeShieldHandler {
         return 1;
     }
 
-    private static int depleteLyraShield(CommandSourceStack source) {
+    private static int depleteLyraShield(@NotNull CommandSourceStack source) {
         ServerPlayer player;
         try {
             player = source.getPlayerOrException();
@@ -275,11 +276,11 @@ public class LyraPrototypeShieldHandler {
         return depleteLyraShield(player);
     }
 
-    private static PrototypeShieldState lyraState(LivingEntity entity) {
+    private static @NotNull PrototypeShieldState lyraState(@NotNull LivingEntity entity) {
         return new EntityPrototypeShieldState(entity, LYRA_SHIELD_TAG_PREFIX);
     }
 
-    private static Optional<SlotResult> findProjector(LivingEntity entity) {
+    private static @NotNull Optional<SlotResult> findProjector(@NotNull LivingEntity entity) {
         return CuriosApi.getCuriosInventory(entity)
                 .resolve()
                 .flatMap(handler -> handler.findFirstCurio(
@@ -288,9 +289,9 @@ public class LyraPrototypeShieldHandler {
     }
 
     private static boolean hasAnyActiveShield(
-            LivingEntity entity,
-            Optional<SlotResult> projector,
-            PrototypeShieldState lyraState
+            @NotNull LivingEntity entity,
+            @NotNull Optional<SlotResult> projector,
+            @NotNull PrototypeShieldState lyraState
     ) {
         return projector
                 .map(slot -> PrototypeShieldProjectorItem.getShieldValue(slot.stack()) > 0.0F)
@@ -298,7 +299,7 @@ public class LyraPrototypeShieldHandler {
                 || PrototypeShieldLogic.hasActiveShield(lyraState);
     }
 
-    private static void meltInWater(PrototypeShieldState lyraState, ServerPlayer player) {
+    private static void meltInWater(@NotNull PrototypeShieldState lyraState, @NotNull ServerPlayer player) {
         if (!player.isInWater() || player.tickCount % MELT_INTERVAL_TICKS != 0) {
             return;
         }
@@ -316,7 +317,7 @@ public class LyraPrototypeShieldHandler {
         }
     }
 
-    private static void tickLyraShieldRecovery(PrototypeShieldState lyraState, ServerPlayer player) {
+    private static void tickLyraShieldRecovery(@NotNull PrototypeShieldState lyraState, @NotNull ServerPlayer player) {
         PrototypeShieldLogic.tickShieldRecovery(
                 lyraState,
                 player,
@@ -326,7 +327,7 @@ public class LyraPrototypeShieldHandler {
         );
     }
 
-    private static void syncLyraBarrierResource(ServerPlayer player, PrototypeShieldState lyraState) {
+    private static void syncLyraBarrierResource(@NotNull ServerPlayer player, @NotNull PrototypeShieldState lyraState) {
         int target = Math.round(PrototypeShieldLogic.getShieldValue(lyraState) * 5.0F);
         target = Math.max(0, Math.min(LYRA_BARRIER_MAX, target));
         if (player.getPersistentData().contains(LAST_SYNCED_BARRIER_TAG)
@@ -348,7 +349,7 @@ public class LyraPrototypeShieldHandler {
         player.getPersistentData().putInt(LAST_SYNCED_BARRIER_TAG, target);
     }
 
-    private static void playLayerSound(LivingEntity entity, PrototypeShieldLogic.AbsorbResult result) {
+    private static void playLayerSound(@NotNull LivingEntity entity, @NotNull PrototypeShieldLogic.AbsorbResult result) {
         if (!result.consumed()) {
             return;
         }
@@ -361,7 +362,7 @@ public class LyraPrototypeShieldHandler {
         );
     }
 
-    private static void playElectricLeakSound(ServerPlayer player) {
+    private static void playElectricLeakSound(@NotNull ServerPlayer player) {
         if (!(player.level() instanceof ServerLevel serverLevel)) {
             return;
         }
@@ -384,7 +385,7 @@ public class LyraPrototypeShieldHandler {
         );
     }
 
-    private static boolean isLyra(ServerPlayer player) {
+    private static boolean isLyra(@NotNull ServerPlayer player) {
         return IOriginContainer.get(player)
                 .map(container -> LYRA_MINUS_ONE_ORIGIN.equals(container.getOrigin(ORIGIN_LAYER)))
                 .orElse(false);

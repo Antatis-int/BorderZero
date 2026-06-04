@@ -22,6 +22,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 public class VoidFallTeleportHandler {
 
     private static final ResourceKey<Level> SOURCE_DIMENSION = ResourceKey.create(
@@ -41,7 +43,7 @@ public class VoidFallTeleportHandler {
     private static final String VOID_ESCAPE_COOLDOWN_TAG = "BorderZeroVoidEscapeCooldown";
 
     @SubscribeEvent
-    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
@@ -161,7 +163,7 @@ public class VoidFallTeleportHandler {
 //        );
     }
 
-    private static BlockPos findSafeTeleportPosNear(ServerLevel level, int centerX, int centerZ) {
+    private static @Nullable BlockPos findSafeTeleportPosNear(@NotNull ServerLevel level, int centerX, int centerZ) {
         for (int radius = 0; radius <= SEARCH_RADIUS; radius += SEARCH_STEP) {
             for (int dx = -radius; dx <= radius; dx += SEARCH_STEP) {
                 for (int dz = -radius; dz <= radius; dz += SEARCH_STEP) {
@@ -186,7 +188,7 @@ public class VoidFallTeleportHandler {
         return null;
     }
 
-    private static boolean isSafeTeleportPos(ServerLevel level, BlockPos pos) {
+    private static boolean isSafeTeleportPos(@NotNull ServerLevel level, @NotNull BlockPos pos) {
         BlockPos belowPos = pos.below();
         BlockPos feetPos = pos;
         BlockPos headPos = pos.above();

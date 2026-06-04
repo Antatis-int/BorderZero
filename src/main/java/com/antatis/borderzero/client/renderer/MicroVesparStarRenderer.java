@@ -12,7 +12,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class MicroVesparStarRenderer extends GeoEntityRenderer<MicroVesparStarEntity> {
 
-    public MicroVesparStarRenderer(EntityRendererProvider.Context renderManager) {
+    public MicroVesparStarRenderer(@NotNull EntityRendererProvider.Context renderManager) {
         super(renderManager, new MicroVesparStarModel());
 
         this.shadowRadius = 0.25F;

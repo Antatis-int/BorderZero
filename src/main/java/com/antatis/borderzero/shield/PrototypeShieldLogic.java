@@ -20,6 +20,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import top.theillusivec4.curios.api.CuriosApi;
 
+import org.jetbrains.annotations.NotNull;
 public final class PrototypeShieldLogic {
     public static final float MAX_SHIELD = 10.0F;
     public static final int REGEN_DELAY_TICKS = 5 * 20;
@@ -29,21 +30,21 @@ public final class PrototypeShieldLogic {
     private PrototypeShieldLogic() {
     }
 
-    public static float getShieldValue(PrototypeShieldState state) {
+    public static float getShieldValue(@NotNull PrototypeShieldState state) {
         return state.getShieldValue();
     }
 
-    public static boolean hasActiveShield(PrototypeShieldState state) {
+    public static boolean hasActiveShield(@NotNull PrototypeShieldState state) {
         return getShieldValue(state) > 0.0F;
     }
 
-    public static void tickShieldRecovery(PrototypeShieldState state, LivingEntity entity) {
+    public static void tickShieldRecovery(@NotNull PrototypeShieldState state, @NotNull LivingEntity entity) {
         tickShieldRecovery(state, entity, REGEN_DELAY_TICKS, REGEN_INTERVAL_TICKS, DEPLETED_RECOVERY_TICKS);
     }
 
     public static void tickShieldRecovery(
-            PrototypeShieldState state,
-            LivingEntity entity,
+            @NotNull PrototypeShieldState state,
+            @NotNull LivingEntity entity,
             int regenDelayTicks,
             int regenIntervalTicks,
             int depletedRecoveryTicks
@@ -73,18 +74,18 @@ public final class PrototypeShieldLogic {
         state.setLastRegenTick(gameTime);
     }
 
-    public static void extinguishIfShielded(PrototypeShieldState state, LivingEntity entity) {
+    public static void extinguishIfShielded(@NotNull PrototypeShieldState state, @NotNull LivingEntity entity) {
         if (hasActiveShield(state) && entity.isOnFire()) {
             entity.clearFire();
         }
     }
 
-    public static AbsorbResult absorbDamage(PrototypeShieldState state, float damage, long gameTime) {
+    public static @NotNull AbsorbResult absorbDamage(@NotNull PrototypeShieldState state, float damage, long gameTime) {
         return absorbDamage(state, damage, gameTime, DEPLETED_RECOVERY_TICKS);
     }
 
-    public static AbsorbResult absorbDamage(
-            PrototypeShieldState state,
+    public static @NotNull AbsorbResult absorbDamage(
+            @NotNull PrototypeShieldState state,
             float damage,
             long gameTime,
             int depletedRecoveryTicks
@@ -111,13 +112,13 @@ public final class PrototypeShieldLogic {
         return new AbsorbResult(remainingDamage, depleted, true);
     }
 
-    public static boolean meltShield(PrototypeShieldState state, LivingEntity entity, float amount, long gameTime) {
+    public static boolean meltShield(@NotNull PrototypeShieldState state, @NotNull LivingEntity entity, float amount, long gameTime) {
         return meltShield(state, entity, amount, gameTime, DEPLETED_RECOVERY_TICKS);
     }
 
     public static boolean meltShield(
-            PrototypeShieldState state,
-            LivingEntity entity,
+            @NotNull PrototypeShieldState state,
+            @NotNull LivingEntity entity,
             float amount,
             long gameTime,
             int depletedRecoveryTicks
@@ -142,17 +143,17 @@ public final class PrototypeShieldLogic {
         return false;
     }
 
-    public static void forceDeplete(PrototypeShieldState state, long gameTime) {
+    public static void forceDeplete(@NotNull PrototypeShieldState state, long gameTime) {
         forceDeplete(state, gameTime, DEPLETED_RECOVERY_TICKS);
     }
 
-    public static void forceDeplete(PrototypeShieldState state, long gameTime, int depletedRecoveryTicks) {
+    public static void forceDeplete(@NotNull PrototypeShieldState state, long gameTime, int depletedRecoveryTicks) {
         state.setShieldValue(0.0F);
         state.setLastDamageTick(gameTime);
         state.setDepletedUntil(gameTime + depletedRecoveryTicks);
     }
 
-    public static float estimateFinalShieldDamage(LivingEntity entity, DamageSource source, float amount) {
+    public static float estimateFinalShieldDamage(@NotNull LivingEntity entity, @NotNull DamageSource source, float amount) {
         float damage = amount;
         if (damage <= 0.0F || entity.isInvulnerableTo(source)) {
             return 0.0F;
@@ -168,12 +169,12 @@ public final class PrototypeShieldLogic {
         return Math.max(0.0F, damage);
     }
 
-    public static boolean shouldDrowningBypassShield(LivingEntity entity, DamageSource source) {
+    public static boolean shouldDrowningBypassShield(@NotNull LivingEntity entity, @NotNull DamageSource source) {
         return source.is(DamageTypes.DROWN)
                 && (entity.isEyeInFluid(FluidTags.WATER) || entity.isInFluidType());
     }
 
-    public static void playShieldSound(LivingEntity entity, SoundEvent soundEvent) {
+    public static void playShieldSound(@NotNull LivingEntity entity, @NotNull SoundEvent soundEvent) {
         if (!(entity.level() instanceof ServerLevel serverLevel)) {
             return;
         }
@@ -190,7 +191,7 @@ public final class PrototypeShieldLogic {
         );
     }
 
-    public static void knockbackBlockedAttacker(LivingEntity defender, DamageSource source) {
+    public static void knockbackBlockedAttacker(@NotNull LivingEntity defender, @NotNull DamageSource source) {
         if (source.is(DamageTypeTags.IS_PROJECTILE)) {
             return;
         }
@@ -211,7 +212,7 @@ public final class PrototypeShieldLogic {
         }
     }
 
-    private static void ensureInitialized(PrototypeShieldState state, long gameTime) {
+    private static void ensureInitialized(@NotNull PrototypeShieldState state, long gameTime) {
         if (state.hasShieldValue()) {
             return;
         }
@@ -221,8 +222,8 @@ public final class PrototypeShieldLogic {
     }
 
     private static void recoverDepletedShield(
-            PrototypeShieldState state,
-            LivingEntity entity,
+            @NotNull PrototypeShieldState state,
+            @NotNull LivingEntity entity,
             long gameTime,
             int depletedRecoveryTicks
     ) {
@@ -242,7 +243,7 @@ public final class PrototypeShieldLogic {
         playShieldSound(entity, ModSoundEvents.PROTOTYPE_SHIELD_PROJECTOR_RECHARGE.get());
     }
 
-    private static float applyBasicForceEliminator(LivingEntity entity, float damage) {
+    private static float applyBasicForceEliminator(@NotNull LivingEntity entity, float damage) {
         if (isEquippedWithBasicForceEliminator(entity)) {
             return BasicForceEliminatorHurtHandler.applyReduction(damage);
         }
@@ -250,7 +251,7 @@ public final class PrototypeShieldLogic {
         return damage;
     }
 
-    private static boolean isEquippedWithBasicForceEliminator(LivingEntity entity) {
+    private static boolean isEquippedWithBasicForceEliminator(@NotNull LivingEntity entity) {
         final boolean[] equipped = {false};
         CuriosApi.getCuriosInventory(entity).ifPresent(handler ->
                 equipped[0] = !handler.findCurios(stack -> stack.getItem() instanceof BasicForceEliminatorItem).isEmpty()
@@ -258,7 +259,7 @@ public final class PrototypeShieldLogic {
         return equipped[0];
     }
 
-    private static float applyArmor(LivingEntity entity, DamageSource source, float damage) {
+    private static float applyArmor(@NotNull LivingEntity entity, @NotNull DamageSource source, float damage) {
         if (source.is(DamageTypeTags.BYPASSES_ARMOR)) {
             return damage;
         }
@@ -270,7 +271,7 @@ public final class PrototypeShieldLogic {
         );
     }
 
-    private static float applyResistanceAndEnchantments(LivingEntity entity, DamageSource source, float damage) {
+    private static float applyResistanceAndEnchantments(@NotNull LivingEntity entity, @NotNull DamageSource source, float damage) {
         if (source.is(DamageTypeTags.BYPASSES_EFFECTS)) {
             return damage;
         }

@@ -16,6 +16,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Set;
 
+import org.jetbrains.annotations.NotNull;
 public class EternalShiningStarPlainsSpawnFilterHandler {
     private static final ResourceKey<Level> TARGET_DIMENSION = ResourceKey.create(
             Registries.DIMENSION,
@@ -32,39 +33,39 @@ public class EternalShiningStarPlainsSpawnFilterHandler {
     );
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onSpawnPlacementCheck(MobSpawnEvent.SpawnPlacementCheck event) {
+    public void onSpawnPlacementCheck(@NotNull MobSpawnEvent.SpawnPlacementCheck event) {
         if (shouldBlockSpawn(event.getLevel(), event.getSpawnType(), event.getEntityType())) {
             event.setResult(Event.Result.DENY);
         }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onPositionCheck(MobSpawnEvent.PositionCheck event) {
+    public void onPositionCheck(@NotNull MobSpawnEvent.PositionCheck event) {
         if (shouldBlockSpawn(event.getLevel(), event.getSpawnType(), event.getEntity().getType())) {
             event.setResult(Event.Result.DENY);
         }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
+    public void onFinalizeSpawn(@NotNull MobSpawnEvent.FinalizeSpawn event) {
         if (shouldBlockSpawn(event.getLevel(), event.getSpawnType(), event.getEntity().getType())) {
             event.setSpawnCancelled(true);
         }
     }
 
-    private static boolean isInTargetDimension(ServerLevelAccessor level) {
+    private static boolean isInTargetDimension(@NotNull ServerLevelAccessor level) {
         return level.getLevel().dimension().equals(TARGET_DIMENSION);
     }
 
-    private static boolean shouldBlockSpawn(ServerLevelAccessor level, MobSpawnType spawnType, EntityType<?> entityType) {
+    private static boolean shouldBlockSpawn(@NotNull ServerLevelAccessor level, @NotNull MobSpawnType spawnType, @NotNull EntityType<?> entityType) {
         return isInTargetDimension(level) && isNaturalSpawn(spawnType) && !isAllowedMob(entityType);
     }
 
-    private static boolean isNaturalSpawn(MobSpawnType spawnType) {
+    private static boolean isNaturalSpawn(@NotNull MobSpawnType spawnType) {
         return spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION;
     }
 
-    private static boolean isAllowedMob(EntityType<?> entityType) {
+    private static boolean isAllowedMob(@NotNull EntityType<?> entityType) {
         ResourceLocation entityId = ForgeRegistries.ENTITY_TYPES.getKey(entityType);
         return entityId != null && ALLOWED_MOBS.contains(entityId);
     }

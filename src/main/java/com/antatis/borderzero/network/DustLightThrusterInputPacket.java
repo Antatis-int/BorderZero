@@ -7,17 +7,18 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
+import org.jetbrains.annotations.NotNull;
 public record DustLightThrusterInputPacket(boolean jumpDown) {
 
-    public static void encode(DustLightThrusterInputPacket packet, FriendlyByteBuf buffer) {
+    public static void encode(@NotNull DustLightThrusterInputPacket packet, @NotNull FriendlyByteBuf buffer) {
         buffer.writeBoolean(packet.jumpDown());
     }
 
-    public static DustLightThrusterInputPacket decode(FriendlyByteBuf buffer) {
+    public static @NotNull DustLightThrusterInputPacket decode(@NotNull FriendlyByteBuf buffer) {
         return new DustLightThrusterInputPacket(buffer.readBoolean());
     }
 
-    public static void handle(DustLightThrusterInputPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
+    public static void handle(@NotNull DustLightThrusterInputPacket packet, @NotNull Supplier<NetworkEvent.Context> contextSupplier) {
         NetworkEvent.Context context = contextSupplier.get();
         context.enqueueWork(() -> {
             ServerPlayer player = context.getSender();

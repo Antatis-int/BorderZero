@@ -7,6 +7,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 
+import org.jetbrains.annotations.NotNull;
 public class MicroVesparStarWanderGoal extends Goal {
 
     private final MicroVesparStarEntity mob;
@@ -16,7 +17,7 @@ public class MicroVesparStarWanderGoal extends Goal {
     private double targetY;
     private double targetZ;
 
-    public MicroVesparStarWanderGoal(MicroVesparStarEntity mob, double speedModifier) {
+    public MicroVesparStarWanderGoal(@NotNull MicroVesparStarEntity mob, double speedModifier) {
         this.mob = mob;
         this.speedModifier = speedModifier;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));

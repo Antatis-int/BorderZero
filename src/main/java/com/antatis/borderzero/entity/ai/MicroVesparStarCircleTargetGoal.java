@@ -9,6 +9,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 
+import org.jetbrains.annotations.NotNull;
 public class MicroVesparStarCircleTargetGoal extends Goal {
 
     /*
@@ -43,7 +44,7 @@ public class MicroVesparStarCircleTargetGoal extends Goal {
     private Vec3 lastSafeOrbitPosition;
 
     public MicroVesparStarCircleTargetGoal(
-            MicroVesparStarEntity mob,
+            @NotNull MicroVesparStarEntity mob,
             double speedModifier,
             double horizontalRadius,
             double angularSpeedDegreesPerTick
@@ -113,7 +114,7 @@ public class MicroVesparStarCircleTargetGoal extends Goal {
         this.tickContinuousOrbit(target);
     }
 
-    private void tickInitialAscend(LivingEntity target) {
+    private void tickInitialAscend(@NotNull LivingEntity target) {
         double desiredY = target.getY() + INITIAL_ASCEND_HEIGHT;
 
         if (this.mob.getY() >= desiredY - 1.0D) {
@@ -136,7 +137,7 @@ public class MicroVesparStarCircleTargetGoal extends Goal {
         this.flyTo(fallback, this.speedModifier * RETURN_SPEED_MULTIPLIER);
     }
 
-    private void tickContinuousOrbit(LivingEntity target) {
+    private void tickContinuousOrbit(@NotNull LivingEntity target) {
         Vec3 targetPos = target.position();
 
         /*
@@ -171,7 +172,7 @@ public class MicroVesparStarCircleTargetGoal extends Goal {
         this.flyTo(fallback, this.speedModifier * RETURN_SPEED_MULTIPLIER);
     }
 
-    private Vec3 findFallbackReturnPosition(LivingEntity target) {
+    private @NotNull Vec3 findFallbackReturnPosition(@NotNull LivingEntity target) {
         /*
          * 优先回到上一个安全环绕点。
          */
@@ -242,7 +243,7 @@ public class MicroVesparStarCircleTargetGoal extends Goal {
         return this.mob.level().noCollision(this.mob, movedBox);
     }
 
-    private void flyTo(Vec3 position, double speed) {
+    private void flyTo(@NotNull Vec3 position, double speed) {
         /*
          * 关键：
          * 不使用 Navigation.moveTo(...)

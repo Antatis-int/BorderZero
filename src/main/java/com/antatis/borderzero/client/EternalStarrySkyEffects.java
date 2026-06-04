@@ -64,7 +64,7 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
         return true;
     }
 
-    private static void renderDarkSkyBackground(PoseStack poseStack) {
+    private static void renderDarkSkyBackground(@NotNull PoseStack poseStack) {
         Matrix4f matrix = poseStack.last().pose();
 
         float topR = 0.0025F;
@@ -112,7 +112,7 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
         BufferUploader.drawWithShader(builder.end());
     }
 
-    private static void renderStars(int ticks, float partialTick, PoseStack poseStack) {
+    private static void renderStars(int ticks, float partialTick, @NotNull PoseStack poseStack) {
         Matrix4f matrix = poseStack.last().pose();
 
         float time = (ticks + partialTick) * 0.00015F;
@@ -212,7 +212,7 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
         RenderSystem.disableBlend();
     }
 
-    private static Star[] createStars() {
+    private static @NotNull Star[] createStars() {
         RandomSource random = RandomSource.create(114514L);
         Star[] stars = new Star[STAR_COUNT];
 

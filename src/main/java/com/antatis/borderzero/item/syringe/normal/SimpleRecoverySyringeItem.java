@@ -17,7 +17,7 @@ public class SimpleRecoverySyringeItem extends Item implements RecoverySyringeIt
     private static final float HEALING_RATIO = 0.25F;
     private static final int COOLDOWN_DURATION = 5 * 20;
 
-    public SimpleRecoverySyringeItem(Properties properties) {
+    public SimpleRecoverySyringeItem(@NotNull Properties properties) {
         super(properties.stacksTo(64));
     }
 
@@ -42,12 +42,12 @@ public class SimpleRecoverySyringeItem extends Item implements RecoverySyringeIt
     }
 
     @Override
-    public CooldownGroup getCooldownGroup() {
+    public @NotNull CooldownGroup getCooldownGroup() {
         return CooldownGroup.RECOVERY;
     }
 
     @Override
-    public SoundEvent getUseSound() {
+    public @NotNull SoundEvent getUseSound() {
         return ModSoundEvents.SYRINGE_USE.get();
     }
 }

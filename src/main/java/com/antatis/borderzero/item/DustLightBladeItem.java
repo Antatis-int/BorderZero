@@ -63,7 +63,7 @@ public class DustLightBladeItem extends SwordItem {
     private final Multimap<Attribute, AttributeModifier> mainHandModifiers;
     private final Multimap<Attribute, AttributeModifier> offHandModifiers;
 
-    public DustLightBladeItem(Item.Properties properties) {
+    public DustLightBladeItem(@NotNull Item.Properties properties) {
         super(ModTiers.DUSTLIGHT_BLADE, 5, -2.4F, properties.fireResistant());
 
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
@@ -84,7 +84,7 @@ public class DustLightBladeItem extends SwordItem {
     }
 
     @Override
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
+    public @NotNull Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(@NotNull EquipmentSlot equipmentSlot) {
         if (equipmentSlot == EquipmentSlot.MAINHAND) {
             return this.mainHandModifiers;
         }
@@ -94,7 +94,7 @@ public class DustLightBladeItem extends SwordItem {
         return super.getDefaultAttributeModifiers(equipmentSlot);
     }
 
-    private static void addHeldArmorModifiers(ImmutableMultimap.Builder<Attribute, AttributeModifier> builder, UUID armorId, UUID toughnessId) {
+    private static void addHeldArmorModifiers(@NotNull ImmutableMultimap.Builder<Attribute, AttributeModifier> builder, @NotNull UUID armorId, @NotNull UUID toughnessId) {
         builder.put(Attributes.ARMOR,
                 new AttributeModifier(armorId, "Dust Light Blade Armor", ARMOR_BOOST, AttributeModifier.Operation.ADDITION));
         builder.put(Attributes.ARMOR_TOUGHNESS,
@@ -134,7 +134,7 @@ public class DustLightBladeItem extends SwordItem {
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
-    private void performSlash(ServerLevel level, Player player, ItemStack stack) {
+    private void performSlash(@NotNull ServerLevel level, @NotNull Player player, @NotNull ItemStack stack) {
         Vec3 horizontalLook = player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize();
         if (horizontalLook.lengthSqr() < 1.0E-7) {
             horizontalLook = Vec3.directionFromRotation(0.0F, player.getYRot()).multiply(1.0, 0.0, 1.0).normalize();
@@ -156,7 +156,7 @@ public class DustLightBladeItem extends SwordItem {
         }
     }
 
-    private void performDualSlash(ServerLevel level, Player player, ItemStack mainHandStack, ItemStack offHandStack) {
+    private void performDualSlash(@NotNull ServerLevel level, @NotNull Player player, @NotNull ItemStack mainHandStack, @NotNull ItemStack offHandStack) {
         AABB area = player.getBoundingBox().inflate(DUAL_SLASH_RANGE, DUAL_SLASH_VERTICAL_RANGE, DUAL_SLASH_RANGE);
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, area,
                 target -> isValidDualSlashTarget(player, target));
@@ -170,7 +170,7 @@ public class DustLightBladeItem extends SwordItem {
         }
     }
 
-    private boolean isValidSlashTarget(Player player, LivingEntity target, Vec3 look) {
+    private boolean isValidSlashTarget(@NotNull Player player, @NotNull LivingEntity target, @NotNull Vec3 look) {
         if (target == player || !target.isAlive() || target.isSpectator() || !player.canAttack(target)) {
             return false;
         }
@@ -192,7 +192,7 @@ public class DustLightBladeItem extends SwordItem {
         return forwardDistance >= SLASH_MIN_DOT && sideDistance <= SLASH_HALF_WIDTH;
     }
 
-    private boolean isValidDualSlashTarget(Player player, LivingEntity target) {
+    private boolean isValidDualSlashTarget(@NotNull Player player, @NotNull LivingEntity target) {
         if (target == player || !target.isAlive() || target.isSpectator() || !player.canAttack(target)) {
             return false;
         }
@@ -203,18 +203,18 @@ public class DustLightBladeItem extends SwordItem {
                 && Math.abs(offset.y) <= DUAL_SLASH_VERTICAL_RANGE + target.getBbHeight();
     }
 
-    private float calculateSlashDamage(ItemStack stack, LivingEntity target) {
+    private float calculateSlashDamage(@NotNull ItemStack stack, @NotNull LivingEntity target) {
         return (DISPLAYED_ATTACK_DAMAGE + EnchantmentHelper.getDamageBonus(stack, target.getMobType())) * SLASH_DAMAGE_MULTIPLIER;
     }
 
-    private float calculateDualSlashDamage(ItemStack mainHandStack, ItemStack offHandStack, LivingEntity target) {
+    private float calculateDualSlashDamage(@NotNull ItemStack mainHandStack, @NotNull ItemStack offHandStack, @NotNull LivingEntity target) {
         return DISPLAYED_ATTACK_DAMAGE
                 + DISPLAYED_ATTACK_DAMAGE
                 + EnchantmentHelper.getDamageBonus(mainHandStack, target.getMobType())
                 + EnchantmentHelper.getDamageBonus(offHandStack, target.getMobType());
     }
 
-    private void spawnSlashParticles(ServerLevel level, Player player) {
+    private void spawnSlashParticles(@NotNull ServerLevel level, @NotNull Player player) {
         Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize();
         if (look.lengthSqr() < 1.0E-7) {
             look = Vec3.directionFromRotation(0.0F, player.getYRot()).multiply(1.0, 0.0, 1.0).normalize();
@@ -270,7 +270,7 @@ public class DustLightBladeItem extends SwordItem {
         }
     }
 
-    private void spawnDualSlashParticles(ServerLevel level, Player player) {
+    private void spawnDualSlashParticles(@NotNull ServerLevel level, @NotNull Player player) {
         Vec3 center = player.position();
         for (int i = 0; i < DUAL_SWEEP_PARTICLE_COUNT; i++) {
             double progress = i / (double) DUAL_SWEEP_PARTICLE_COUNT;

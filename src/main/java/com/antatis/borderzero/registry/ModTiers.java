@@ -3,6 +3,7 @@ package com.antatis.borderzero.registry;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
 
+import org.jetbrains.annotations.NotNull;
 public enum ModTiers implements Tier {
     DUSTLIGHT_BLADE(4, 3047, 9.0F, 4.0F, 30);
 
@@ -46,7 +47,7 @@ public enum ModTiers implements Tier {
     }
 
     @Override
-    public Ingredient getRepairIngredient() {
+    public @NotNull Ingredient getRepairIngredient() {
         return Ingredient.of(ModItems.DUSTLIGHT_ALLOY_INGOT.get());
     }
 }

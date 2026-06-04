@@ -12,7 +12,7 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class ChargedShiningCrystalArrowRenderer extends GeoEntityRenderer<ChargedShiningCrystalArrowEntity> {
-    public ChargedShiningCrystalArrowRenderer(EntityRendererProvider.Context context) {
+    public ChargedShiningCrystalArrowRenderer(@NotNull EntityRendererProvider.Context context) {
         super(context, new ChargedShiningCrystalArrowModel());
         this.shadowRadius = 0.0F;
     }

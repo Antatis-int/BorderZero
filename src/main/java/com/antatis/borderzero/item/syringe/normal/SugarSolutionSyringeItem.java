@@ -18,7 +18,7 @@ public class SugarSolutionSyringeItem extends Item implements SyringeItem {
     public static final int VALUE_PER_USE = 10;
     public static final int COOLDOWN_DURATION = 20 * 20;
 
-    public SugarSolutionSyringeItem(Properties properties) {
+    public SugarSolutionSyringeItem(@NotNull Properties properties) {
         super(properties.stacksTo(64));
     }
 

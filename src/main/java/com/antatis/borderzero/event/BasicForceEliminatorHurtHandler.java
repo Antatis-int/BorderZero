@@ -9,10 +9,11 @@ import top.theillusivec4.curios.api.SlotResult;
 
 import java.util.List;
 
+import org.jetbrains.annotations.NotNull;
 public class BasicForceEliminatorHurtHandler {
 
     @SubscribeEvent
-    public void onLivingHurt(LivingHurtEvent event) {
+    public void onLivingHurt(@NotNull LivingHurtEvent event) {
         CuriosApi.getCuriosInventory(event.getEntity()).ifPresent(handler -> {
             List<SlotResult> results = handler.findCurios(
                     stack -> stack.getItem() instanceof BasicForceEliminatorItem

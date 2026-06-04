@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
+import org.jetbrains.annotations.NotNull;
 public class EnderMeltdownEffect extends MobEffect {
     private static final int DAMAGE_INTERVAL_TICKS = 10;
     private static final float DAMAGE_PER_LEVEL = 5.0F;
@@ -20,7 +21,7 @@ public class EnderMeltdownEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
+    public void applyEffectTick(@NotNull LivingEntity entity, int amplifier) {
         if (isEnderEntity(entity)) {
             entity.hurt(entity.damageSources().magic(), DAMAGE_PER_LEVEL * (amplifier + 1));
         }
@@ -32,11 +33,11 @@ public class EnderMeltdownEffect extends MobEffect {
     }
 
     @Override
-    public List<ItemStack> getCurativeItems() {
+    public @NotNull List<ItemStack> getCurativeItems() {
         return List.of();
     }
 
-    public static boolean isEnderEntity(LivingEntity entity) {
+    public static boolean isEnderEntity(@NotNull LivingEntity entity) {
         return entity instanceof EnderMan
                 || entity instanceof Endermite
                 || entity instanceof Shulker

@@ -13,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import org.jetbrains.annotations.NotNull;
 public class ShiningCrystalOreSoundHandler {
     private static final int SEARCH_RADIUS = 5;
     private static final double SEARCH_RADIUS_SQR = SEARCH_RADIUS * SEARCH_RADIUS;
@@ -25,7 +26,7 @@ public class ShiningCrystalOreSoundHandler {
     private static final float MAX_PITCH = 1.4F;
 
     @SubscribeEvent
-    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
@@ -71,7 +72,7 @@ public class ShiningCrystalOreSoundHandler {
         );
     }
 
-    private static BlockPos findNearestShiningCrystalOre(ServerLevel level, ServerPlayer player) {
+    private static @NotNull BlockPos findNearestShiningCrystalOre(@NotNull ServerLevel level, @NotNull ServerPlayer player) {
         BlockPos playerPos = player.blockPosition();
         BlockPos nearestPos = null;
         double nearestDistanceSqr = Double.MAX_VALUE;

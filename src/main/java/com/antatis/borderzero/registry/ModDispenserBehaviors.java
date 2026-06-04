@@ -9,11 +9,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 
+import org.jetbrains.annotations.NotNull;
 public class ModDispenserBehaviors {
     public static void register() {
         DispenserBlock.registerBehavior(ModItems.SHINING_CRYSTAL_ARROW.get(), new AbstractProjectileDispenseBehavior() {
             @Override
-            protected Projectile getProjectile(Level level, Position position, ItemStack stack) {
+            protected @NotNull Projectile getProjectile(@NotNull Level level, @NotNull Position position, @NotNull ItemStack stack) {
                 ShiningCrystalArrowEntity arrow = new ShiningCrystalArrowEntity(
                         ModEntities.SHINING_CRYSTAL_ARROW.get(),
                         level
@@ -24,7 +25,7 @@ public class ModDispenserBehaviors {
         });
         DispenserBlock.registerBehavior(ModItems.CHARGED_SHINING_CRYSTAL_ARROW.get(), new AbstractProjectileDispenseBehavior() {
             @Override
-            protected Projectile getProjectile(Level level, Position position, ItemStack stack) {
+            protected @NotNull Projectile getProjectile(@NotNull Level level, @NotNull Position position, @NotNull ItemStack stack) {
                 ChargedShiningCrystalArrowEntity arrow = new ChargedShiningCrystalArrowEntity(
                         ModEntities.CHARGED_SHINING_CRYSTAL_ARROW.get(),
                         level

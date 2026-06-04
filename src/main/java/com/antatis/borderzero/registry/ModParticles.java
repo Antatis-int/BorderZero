@@ -8,6 +8,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import org.jetbrains.annotations.NotNull;
 public final class ModParticles {
 
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
@@ -19,7 +20,7 @@ public final class ModParticles {
     private ModParticles() {
     }
 
-    public static void register(IEventBus eventBus) {
+    public static void register(@NotNull IEventBus eventBus) {
         PARTICLE_TYPES.register(eventBus);
     }
 }

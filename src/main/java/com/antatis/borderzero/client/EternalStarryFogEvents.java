@@ -9,6 +9,7 @@ import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import org.jetbrains.annotations.NotNull;
 @Mod.EventBusSubscriber(
         modid = BorderZero.MOD_ID,
         bus = Mod.EventBusSubscriber.Bus.FORGE,
@@ -24,7 +25,7 @@ public class EternalStarryFogEvents {
     private static final float UNDERWATER_FOG_BLUE = 230.0F / 255.0F;
 
     @SubscribeEvent
-    public static void onComputeFogColor(ViewportEvent.ComputeFogColor event) {
+    public static void onComputeFogColor(@NotNull ViewportEvent.ComputeFogColor event) {
         if (!(event.getCamera().getEntity().level() instanceof ClientLevel level)) {
             return;
         }

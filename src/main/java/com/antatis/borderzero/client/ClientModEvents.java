@@ -11,6 +11,7 @@ import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import org.jetbrains.annotations.NotNull;
 @Mod.EventBusSubscriber(
         modid = BorderZero.MOD_ID,
         bus = Mod.EventBusSubscriber.Bus.MOD,
@@ -19,7 +20,7 @@ import net.minecraftforge.fml.common.Mod;
 public class ClientModEvents {
 
     @SubscribeEvent
-    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    public static void registerRenderers(@NotNull EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(
                 ModEntities.MICRO_VESPAR_STAR.get(),
                 MicroVesparStarRenderer::new

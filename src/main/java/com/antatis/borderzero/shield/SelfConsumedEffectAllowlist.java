@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.jetbrains.annotations.NotNull;
 public final class SelfConsumedEffectAllowlist {
     private static final int MAX_ENTRIES_PER_ENTITY = 16;
     private static final Map<UUID, List<AllowedEffect>> ALLOWED_EFFECTS = new ConcurrentHashMap<>();
@@ -18,7 +19,7 @@ public final class SelfConsumedEffectAllowlist {
     private SelfConsumedEffectAllowlist() {
     }
 
-    public static void allow(LivingEntity entity, MobEffectInstance effect) {
+    public static void allow(@NotNull LivingEntity entity, @NotNull MobEffectInstance effect) {
         if (entity == null || effect == null) {
             return;
         }
@@ -31,7 +32,7 @@ public final class SelfConsumedEffectAllowlist {
         }
     }
 
-    public static boolean consume(LivingEntity entity, MobEffectInstance effect) {
+    public static boolean consume(@NotNull LivingEntity entity, @NotNull MobEffectInstance effect) {
         if (entity == null || effect == null) {
             return false;
         }
@@ -56,7 +57,7 @@ public final class SelfConsumedEffectAllowlist {
         return false;
     }
 
-    public static void clear(LivingEntity entity) {
+    public static void clear(@NotNull LivingEntity entity) {
         if (entity != null) {
             ALLOWED_EFFECTS.remove(entity.getUUID());
         }
@@ -71,7 +72,7 @@ public final class SelfConsumedEffectAllowlist {
         private final boolean showIcon;
 
         private AllowedEffect(
-                MobEffect effect,
+                @NotNull MobEffect effect,
                 int duration,
                 int amplifier,
                 boolean ambient,
@@ -86,7 +87,7 @@ public final class SelfConsumedEffectAllowlist {
             this.showIcon = showIcon;
         }
 
-        private static AllowedEffect from(MobEffectInstance effect) {
+        private static @NotNull AllowedEffect from(@NotNull MobEffectInstance effect) {
             return new AllowedEffect(
                     effect.getEffect(),
                     effect.getDuration(),
@@ -97,7 +98,7 @@ public final class SelfConsumedEffectAllowlist {
             );
         }
 
-        private boolean matches(MobEffectInstance effect) {
+        private boolean matches(@NotNull MobEffectInstance effect) {
             return this.effect == effect.getEffect()
                     && this.duration == effect.getDuration()
                     && this.amplifier == effect.getAmplifier()

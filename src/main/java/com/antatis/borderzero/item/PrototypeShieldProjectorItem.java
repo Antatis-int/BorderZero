@@ -21,12 +21,12 @@ public class PrototypeShieldProjectorItem extends CuriosItem {
     public static final int REGEN_INTERVAL_TICKS = PrototypeShieldLogic.REGEN_INTERVAL_TICKS;
     public static final int DEPLETED_RECOVERY_TICKS = PrototypeShieldLogic.DEPLETED_RECOVERY_TICKS;
 
-    public PrototypeShieldProjectorItem(Properties properties) {
+    public PrototypeShieldProjectorItem(@NotNull Properties properties) {
         super(properties.stacksTo(1));
     }
 
     @Override
-    protected void equipmentTick(LivingEntity livingEntity) {
+    protected void equipmentTick(@NotNull LivingEntity livingEntity) {
     }
 
     @Override
@@ -41,31 +41,31 @@ public class PrototypeShieldProjectorItem extends CuriosItem {
         PrototypeShieldLogic.extinguishIfShielded(state, entity);
     }
 
-    public static float getShieldValue(ItemStack stack) {
+    public static float getShieldValue(@NotNull ItemStack stack) {
         return PrototypeShieldLogic.getShieldValue(state(stack));
     }
 
-    public static boolean hasActiveShield(ItemStack stack) {
+    public static boolean hasActiveShield(@NotNull ItemStack stack) {
         return PrototypeShieldLogic.hasActiveShield(state(stack));
     }
 
-    public static void extinguishIfShielded(ItemStack stack, LivingEntity entity) {
+    public static void extinguishIfShielded(@NotNull ItemStack stack, @NotNull LivingEntity entity) {
         PrototypeShieldLogic.extinguishIfShielded(state(stack), entity);
     }
 
-    public static boolean absorbDamage(ItemStack stack, float damage, long gameTime) {
+    public static boolean absorbDamage(@NotNull ItemStack stack, float damage, long gameTime) {
         return PrototypeShieldLogic.absorbDamage(state(stack), damage, gameTime).depleted();
     }
 
-    public static float estimateFinalShieldDamage(LivingEntity entity, DamageSource source, float amount) {
+    public static float estimateFinalShieldDamage(@NotNull LivingEntity entity, @NotNull DamageSource source, float amount) {
         return PrototypeShieldLogic.estimateFinalShieldDamage(entity, source, amount);
     }
 
-    public static void playShieldSound(LivingEntity entity, SoundEvent soundEvent) {
+    public static void playShieldSound(@NotNull LivingEntity entity, @NotNull SoundEvent soundEvent) {
         PrototypeShieldLogic.playShieldSound(entity, soundEvent);
     }
 
-    public static PrototypeShieldState state(ItemStack stack) {
+    public static @NotNull PrototypeShieldState state(@NotNull ItemStack stack) {
         return new ItemStackPrototypeShieldState(
                 stack,
                 SHIELD_VALUE_TAG,

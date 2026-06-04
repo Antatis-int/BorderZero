@@ -20,9 +20,10 @@ import top.theillusivec4.curios.api.SlotResult;
 
 import java.util.List;
 
+import org.jetbrains.annotations.NotNull;
 public class PrototypeShieldProjectorDamageHandler {
     @SubscribeEvent(priority = EventPriority.HIGH)
-    public void onLivingAttack(LivingAttackEvent event) {
+    public void onLivingAttack(@NotNull LivingAttackEvent event) {
         if (event.isCanceled() || event.getAmount() <= 0.0F) {
             return;
         }
@@ -81,7 +82,7 @@ public class PrototypeShieldProjectorDamageHandler {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
-    public void onLivingBreathe(LivingBreatheEvent event) {
+    public void onLivingBreathe(@NotNull LivingBreatheEvent event) {
         if (event.canBreathe() || event.getConsumeAirAmount() <= 0) {
             return;
         }
@@ -112,7 +113,7 @@ public class PrototypeShieldProjectorDamageHandler {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
-    public void onMobEffectApplicable(MobEffectEvent.Applicable event) {
+    public void onMobEffectApplicable(@NotNull MobEffectEvent.Applicable event) {
         if (event.getEffectInstance().getEffect().getCategory() != MobEffectCategory.HARMFUL) {
             return;
         }

@@ -34,7 +34,7 @@ public class EternalShiningStarPlainsGrassSpreadHandler {
     private static final int SPREAD_ATTEMPTS = 4;
 
     @SubscribeEvent
-    public void onLevelTick(TickEvent.LevelTickEvent event) {
+    public void onLevelTick(@NotNull TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) {
             return;
         }
@@ -54,7 +54,7 @@ public class EternalShiningStarPlainsGrassSpreadHandler {
         }
     }
 
-    private static void tickNearPlayer(ServerLevel level, RandomSource random, ServerPlayer player) {
+    private static void tickNearPlayer(@NotNull ServerLevel level, @NotNull RandomSource random, @NotNull ServerPlayer player) {
         BlockPos playerPos = player.blockPosition();
 
         for (int i = 0; i < PLAYER_SAMPLE_COUNT; i++) {
@@ -72,7 +72,7 @@ public class EternalShiningStarPlainsGrassSpreadHandler {
         }
     }
 
-    private static void spreadFromGrass(ServerLevel level, RandomSource random, BlockPos sourcePos) {
+    private static void spreadFromGrass(@NotNull ServerLevel level, @NotNull RandomSource random, @NotNull BlockPos sourcePos) {
         BlockState grassState = Blocks.GRASS_BLOCK.defaultBlockState();
 
         if (!canRemainGrass(grassState, level, sourcePos)) {
@@ -100,12 +100,12 @@ public class EternalShiningStarPlainsGrassSpreadHandler {
         }
     }
 
-    private static boolean canPropagate(ServerLevel level, BlockPos pos) {
+    private static boolean canPropagate(@NotNull ServerLevel level, @NotNull BlockPos pos) {
         return canRemainGrass(Blocks.GRASS_BLOCK.defaultBlockState(), level, pos)
                 && !level.getFluidState(pos.above()).is(FluidTags.WATER);
     }
 
-    private static boolean canRemainGrass(@NotNull BlockState state, ServerLevel level, BlockPos pos) {
+    private static boolean canRemainGrass(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos) {
         BlockPos abovePos = pos.above();
         BlockState aboveState = level.getBlockState(abovePos);
 

@@ -9,18 +9,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import org.jetbrains.annotations.NotNull;
 public class VibrationIsolationDeviceSlowFallHandler {
     private static final String SLOW_FALL_TAG = "BorderZeroVibrationIsolationSlowFall";
     private static final int REFRESH_INTERVAL_TICKS = 5;
     private static final int SLOW_FALL_DURATION_TICKS = 40;
 
-    public static void begin(ServerPlayer player) {
+    public static void begin(@NotNull ServerPlayer player) {
         player.getPersistentData().putBoolean(SLOW_FALL_TAG, true);
         refreshSlowFalling(player);
     }
 
     @SubscribeEvent
-    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) {
             return;
         }
@@ -43,7 +44,7 @@ public class VibrationIsolationDeviceSlowFallHandler {
         }
     }
 
-    private static void refreshSlowFalling(ServerPlayer player) {
+    private static void refreshSlowFalling(@NotNull ServerPlayer player) {
         player.addEffect(new MobEffectInstance(
                 MobEffects.SLOW_FALLING,
                 SLOW_FALL_DURATION_TICKS,
@@ -54,7 +55,7 @@ public class VibrationIsolationDeviceSlowFallHandler {
         ));
     }
 
-    private static boolean hasReachedLiquidOrSolid(ServerPlayer player) {
+    private static boolean hasReachedLiquidOrSolid(@NotNull ServerPlayer player) {
         Level level = player.level();
         BlockPos feetPos = player.blockPosition();
         BlockPos belowPos = feetPos.below();

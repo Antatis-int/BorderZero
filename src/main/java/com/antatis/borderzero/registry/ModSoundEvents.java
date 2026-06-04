@@ -8,6 +8,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import org.jetbrains.annotations.NotNull;
 public class ModSoundEvents {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, BorderZero.MOD_ID);
@@ -39,17 +40,17 @@ public class ModSoundEvents {
     public static final RegistryObject<SoundEvent> CHARGED_SHINING_CRYSTAL_ARROW_HIT =
             registerVariableRange("entity.shining_crystal_arrow_mk2.hit");
 
-    private static RegistryObject<SoundEvent> registerVariableRange(String name) {
+    private static @NotNull RegistryObject<SoundEvent> registerVariableRange(@NotNull String name) {
         ResourceLocation location = ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, name);
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(location));
     }
 
-    private static RegistryObject<SoundEvent> registerFixedRange(String name, float range) {
+    private static @NotNull RegistryObject<SoundEvent> registerFixedRange(@NotNull String name, float range) {
         ResourceLocation location = ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, name);
         return SOUND_EVENTS.register(name, () -> SoundEvent.createFixedRangeEvent(location, range));
     }
 
-    public static void register(IEventBus eventBus) {
+    public static void register(@NotNull IEventBus eventBus) {
         SOUND_EVENTS.register(eventBus);
     }
 }

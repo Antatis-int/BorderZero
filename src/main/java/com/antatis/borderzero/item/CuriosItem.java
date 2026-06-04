@@ -10,7 +10,7 @@ import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 public abstract class CuriosItem extends Item implements ICurioItem {
-    public CuriosItem(Properties properties) {
+    public CuriosItem(@NotNull Properties properties) {
         super(properties);
     }
 
@@ -19,5 +19,5 @@ public abstract class CuriosItem extends Item implements ICurioItem {
         equipmentTick(slotContext.entity());
     }
 
-    protected abstract void equipmentTick(LivingEntity livingEntity);
+    protected abstract void equipmentTick(@NotNull LivingEntity livingEntity);
 }

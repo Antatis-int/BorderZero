@@ -20,7 +20,7 @@ public class FastHealingSyringeItem extends Item implements RecoverySyringeItem 
     private static final int REGENERATION_AMPLIFIER = 1;
     private static final int COOLDOWN_DURATION = 5 * 20;
 
-    public FastHealingSyringeItem(Properties properties) {
+    public FastHealingSyringeItem(@NotNull Properties properties) {
         super(properties.stacksTo(64));
     }
 
@@ -35,7 +35,7 @@ public class FastHealingSyringeItem extends Item implements RecoverySyringeItem 
     }
 
     @Override
-    public MobEffectInstance getRecoveryEffect() {
+    public @NotNull MobEffectInstance getRecoveryEffect() {
         return new MobEffectInstance(MobEffects.REGENERATION, REGENERATION_DURATION, REGENERATION_AMPLIFIER);
     }
 
@@ -45,7 +45,7 @@ public class FastHealingSyringeItem extends Item implements RecoverySyringeItem 
     }
 
     @Override
-    public CooldownGroup getCooldownGroup() {
+    public @NotNull CooldownGroup getCooldownGroup() {
         return CooldownGroup.HEALING;
     }
 

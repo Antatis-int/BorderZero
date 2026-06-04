@@ -6,6 +6,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
 import org.slf4j.Logger;
 
+import org.jetbrains.annotations.NotNull;
 public class ForgeRuntimeEvents {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String ORIGINS_MOD_ID = "origins";
@@ -14,7 +15,7 @@ public class ForgeRuntimeEvents {
     private static final String LYRA_PROTOTYPE_SHIELD_HANDLER_CLASS =
             "com.antatis.borderzero.event.LyraPrototypeShieldHandler";
 
-    public static void register(IEventBus forgeEventBus) {
+    public static void register(@NotNull IEventBus forgeEventBus) {
         forgeEventBus.register(new BasicForceEliminatorHurtHandler());
         forgeEventBus.register(new VeteranTalismanDeathProtectionHandler());
         forgeEventBus.register(new PrototypeShieldProjectorDamageHandler());
@@ -40,7 +41,7 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new AttackCooldownReductionEnchantmentHandler());
     }
 
-    private static void registerOriginsEvents(IEventBus forgeEventBus) {
+    private static void registerOriginsEvents(@NotNull IEventBus forgeEventBus) {
         if (!ModList.get().isLoaded(ORIGINS_MOD_ID)) {
             LOGGER.info("{} is not loaded; skipping Origins integration events for {}", ORIGINS_MOD_ID, BorderZero.MOD_ID);
             return;

@@ -8,6 +8,7 @@ import net.minecraft.world.food.FoodData;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import org.jetbrains.annotations.NotNull;
 public class SugarSolutionSyringeHandler {
     private static final int TICKS_PER_RESTORE = 5 * 20;
     private static final int TICKS_PER_SATURATION_ONLY_RESTORE = 15 * 20;
@@ -17,7 +18,7 @@ public class SugarSolutionSyringeHandler {
     private static final float SATURATION_ONLY_RESTORE_AMOUNT = 3.0F;
 
     @SubscribeEvent
-    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
@@ -56,11 +57,11 @@ public class SugarSolutionSyringeHandler {
         restoreFoodOrSaturation(foodData);
     }
 
-    private boolean canRestoreFoodOrSaturation(FoodData foodData) {
+    private boolean canRestoreFoodOrSaturation(@NotNull FoodData foodData) {
         return foodData.getFoodLevel() < 20 || foodData.getSaturationLevel() < foodData.getFoodLevel();
     }
 
-    private int getTicksPerRestore(FoodData foodData) {
+    private int getTicksPerRestore(@NotNull FoodData foodData) {
         if (foodData.getFoodLevel() < 20) {
             return TICKS_PER_RESTORE;
         }
@@ -68,7 +69,7 @@ public class SugarSolutionSyringeHandler {
         return TICKS_PER_SATURATION_ONLY_RESTORE;
     }
 
-    private void restoreFoodOrSaturation(FoodData foodData) {
+    private void restoreFoodOrSaturation(@NotNull FoodData foodData) {
         if (foodData.getFoodLevel() < 20) {
             foodData.eat(FOOD_RESTORE_AMOUNT, FOOD_RESTORE_SATURATION_MODIFIER);
             return;

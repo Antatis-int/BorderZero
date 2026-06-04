@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.jetbrains.annotations.NotNull;
 // An example config class. This is not required, but it's a good idea to have one to keep your config organized.
 // Demonstrates how to use Forge's config APIs
 @Mod.EventBusSubscriber(modid = BorderZero.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -58,13 +59,13 @@ public class Config
     public static String magicNumberIntroduction;
     public static Set<Item> items;
 
-    private static boolean validateItemName(final Object obj)
+    private static boolean validateItemName(@NotNull final Object obj)
     {
         return obj instanceof final String itemName && ForgeRegistries.ITEMS.containsKey(ResourceLocation.tryParse(itemName));
     }
 
     @SubscribeEvent
-    static void onLoad(final ModConfigEvent event)
+    static void onLoad(@NotNull final ModConfigEvent event)
     {
         logDirtBlock = LOG_DIRT_BLOCK.get();
         vibrationIsolationDeviceDebugLog = VIBRATION_ISOLATION_DEVICE_DEBUG_LOG.get();

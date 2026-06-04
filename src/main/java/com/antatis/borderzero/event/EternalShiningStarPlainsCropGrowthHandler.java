@@ -28,6 +28,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.util.Optional;
 
+import org.jetbrains.annotations.NotNull;
 public class EternalShiningStarPlainsCropGrowthHandler {
 
     private static final ResourceKey<Level> TARGET_DIMENSION = ResourceKey.create(
@@ -41,7 +42,7 @@ public class EternalShiningStarPlainsCropGrowthHandler {
     private static final int VERTICAL_SAMPLE_RADIUS = 4;
 
     @SubscribeEvent
-    public void onLevelTick(TickEvent.LevelTickEvent event) {
+    public void onLevelTick(@NotNull TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) {
             return;
         }
@@ -61,7 +62,7 @@ public class EternalShiningStarPlainsCropGrowthHandler {
         }
     }
 
-    private static void tickNearPlayer(ServerLevel level, RandomSource random, ServerPlayer player) {
+    private static void tickNearPlayer(@NotNull ServerLevel level, @NotNull RandomSource random, @NotNull ServerPlayer player) {
         BlockPos playerPos = player.blockPosition();
 
         for (int i = 0; i < PLAYER_SAMPLE_COUNT; i++) {
@@ -82,14 +83,14 @@ public class EternalShiningStarPlainsCropGrowthHandler {
         }
     }
 
-    private static boolean isCrop(BlockState state, ServerLevel level, BlockPos pos) {
+    private static boolean isCrop(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos) {
         Block block = state.getBlock();
         return block instanceof IPlantable plantable
                 && plantable.getPlantType(level, pos) == PlantType.CROP
                 && findAgeProperty(state).isPresent();
     }
 
-    private static void growCrop(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+    private static void growCrop(@NotNull ServerLevel level, @NotNull RandomSource random, @NotNull BlockPos pos, @NotNull BlockState state) {
         Optional<IntegerProperty> ageProperty = findAgeProperty(state);
         if (ageProperty.isEmpty()) {
             return;
@@ -124,11 +125,11 @@ public class EternalShiningStarPlainsCropGrowthHandler {
     }
 
     private static void growStemFruit(
-            ServerLevel level,
-            RandomSource random,
-            BlockPos pos,
-            BlockState state,
-            StemBlock stemBlock
+            @NotNull ServerLevel level,
+            @NotNull RandomSource random,
+            @NotNull BlockPos pos,
+            @NotNull BlockState state,
+            @NotNull StemBlock stemBlock
     ) {
         Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         BlockPos fruitPos = pos.relative(direction);
@@ -153,7 +154,7 @@ public class EternalShiningStarPlainsCropGrowthHandler {
         );
     }
 
-    private static Optional<IntegerProperty> findAgeProperty(BlockState state) {
+    private static @NotNull Optional<IntegerProperty> findAgeProperty(@NotNull BlockState state) {
         for (Property<?> property : state.getProperties()) {
             if (property instanceof IntegerProperty integerProperty
                     && AGE_PROPERTY_NAME.equals(integerProperty.getName())) {
@@ -164,7 +165,7 @@ public class EternalShiningStarPlainsCropGrowthHandler {
         return Optional.empty();
     }
 
-    private static float getGrowthSpeed(Block block, BlockGetter level, BlockPos pos) {
+    private static float getGrowthSpeed(@NotNull Block block, @NotNull BlockGetter level, @NotNull BlockPos pos) {
         if (!(block instanceof IPlantable plantable)) {
             return 1.0F;
         }

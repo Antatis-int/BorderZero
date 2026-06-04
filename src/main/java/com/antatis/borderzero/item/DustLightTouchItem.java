@@ -18,7 +18,7 @@ public class DustLightTouchItem extends CuriosItem {
 
     private final ImmutableMultimap<Attribute, AttributeModifier> defaultModifiers;
 
-    public DustLightTouchItem(Properties properties) {
+    public DustLightTouchItem(@NotNull Properties properties) {
         super(properties.stacksTo(1));
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
 
@@ -32,7 +32,7 @@ public class DustLightTouchItem extends CuriosItem {
     }
 
     @Override
-    protected void equipmentTick(LivingEntity livingEntity) {
+    protected void equipmentTick(@NotNull LivingEntity livingEntity) {
 
     }
 
