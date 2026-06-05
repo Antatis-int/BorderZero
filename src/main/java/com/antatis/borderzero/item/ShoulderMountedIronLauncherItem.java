@@ -2,6 +2,7 @@ package com.antatis.borderzero.item;
 
 import com.antatis.borderzero.inventory.ShoulderMountedIronLauncherContainer;
 import com.antatis.borderzero.menu.ShoulderMountedIronLauncherMenu;
+import com.antatis.borderzero.registry.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.LocalPlayer;
@@ -58,7 +59,10 @@ public class ShoulderMountedIronLauncherItem extends Item {
     private static final int DISPENSER_FIRE_EVENT = 1000;
     private static final int DISPENSER_FAIL_EVENT = 1001;
     private static final float LAUNCH_VELOCITY = 3.0F;
-    private static final float LAUNCH_INACCURACY = 1.0F;
+    private static final float ACCURATE_INACCURACY = 0.0F;
+    private static final float DEFAULT_PROJECTILE_INACCURACY = 0.5F;
+    private static final float TNT_INACCURACY = 2.0F;
+    private static final float DEFAULT_ENTITY_INACCURACY = 4.0F;
     public static final String IMPACT_TNT_TAG = "BorderZeroImpactTnt";
     public static final String IMPACT_TNT_GRACE_TAG = "BorderZeroImpactTntGrace";
     public static final float ENTITY_LAUNCH_VELOCITY = 2.4F;
@@ -278,10 +282,11 @@ public class ShoulderMountedIronLauncherItem extends Item {
 
     private static boolean fireAmmo(@NotNull Level level, @NotNull Player player, @NotNull ItemStack ammoStack) {
         Item item = ammoStack.getItem();
+        float inaccuracy = getLaunchInaccuracy(ammoStack);
 
         if (item instanceof ArrowItem arrowItem) {
             AbstractArrow arrow = arrowItem.createArrow(level, ammoStack, player);
-            arrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, LAUNCH_VELOCITY, LAUNCH_INACCURACY);
+            arrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, LAUNCH_VELOCITY, inaccuracy);
             if (player.getAbilities().instabuild) {
                 arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
             }
@@ -290,27 +295,27 @@ public class ShoulderMountedIronLauncherItem extends Item {
         }
 
         if (ammoStack.is(Items.SNOWBALL)) {
-            return fireProjectile(level, player, new Snowball(level, player), LAUNCH_VELOCITY);
+            return fireProjectile(level, player, new Snowball(level, player), LAUNCH_VELOCITY, inaccuracy);
         }
 
         if (ammoStack.is(Items.EGG)) {
-            return fireProjectile(level, player, new ThrownEgg(level, player), LAUNCH_VELOCITY);
+            return fireProjectile(level, player, new ThrownEgg(level, player), LAUNCH_VELOCITY, inaccuracy);
         }
 
         if (ammoStack.is(Items.EXPERIENCE_BOTTLE)) {
-            return fireProjectile(level, player, new ThrownExperienceBottle(level, player), LAUNCH_VELOCITY * 1.25F);
+            return fireProjectile(level, player, new ThrownExperienceBottle(level, player), LAUNCH_VELOCITY * 1.25F, inaccuracy);
         }
 
         if (ammoStack.is(Items.SPLASH_POTION) || ammoStack.is(Items.LINGERING_POTION)) {
             ThrownPotion potion = new ThrownPotion(level, player);
             potion.setItem(ammoStack.copyWithCount(1));
-            return fireProjectile(level, player, potion, LAUNCH_VELOCITY * 1.25F);
+            return fireProjectile(level, player, potion, LAUNCH_VELOCITY * 1.25F, inaccuracy);
         }
 
         if (ammoStack.is(Items.FIREWORK_ROCKET)) {
             Vec3 spawn = player.getEyePosition().add(player.getLookAngle().scale(0.5D));
             FireworkRocketEntity firework = new FireworkRocketEntity(level, ammoStack.copyWithCount(1), player, spawn.x, spawn.y, spawn.z, true);
-            firework.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, LAUNCH_VELOCITY, LAUNCH_INACCURACY);
+            firework.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, LAUNCH_VELOCITY, inaccuracy);
             level.addFreshEntity(firework);
             return true;
         }
@@ -321,7 +326,7 @@ public class ShoulderMountedIronLauncherItem extends Item {
             SmallFireball fireball = new SmallFireball(level, spawn.x, spawn.y, spawn.z, direction.x, direction.y, direction.z);
             fireball.setOwner(player);
             fireball.setItem(ammoStack.copyWithCount(1));
-            fireball.setDeltaMovement(direction.normalize().scale(LAUNCH_VELOCITY));
+            fireball.setDeltaMovement(applyInaccuracy(player, direction, inaccuracy).scale(LAUNCH_VELOCITY));
             level.addFreshEntity(fireball);
             return true;
         }
@@ -343,7 +348,7 @@ public class ShoulderMountedIronLauncherItem extends Item {
             EntityType<?> entityType = spawnEggItem.getType(ammoStack.getTag());
             Entity entity = entityType.spawn(serverLevel, ammoStack, player, blockPosFor(spawn), MobSpawnType.SPAWN_EGG, false, false);
             if (entity != null) {
-                entity.setDeltaMovement(player.getLookAngle().normalize().scale(ENTITY_LAUNCH_VELOCITY));
+                entity.setDeltaMovement(applyInaccuracy(player, player.getLookAngle(), inaccuracy).scale(ENTITY_LAUNCH_VELOCITY));
             }
             return entity != null;
         }
@@ -351,16 +356,49 @@ public class ShoulderMountedIronLauncherItem extends Item {
         return false;
     }
 
-    private static boolean fireProjectile(@NotNull Level level, @NotNull Player player, @NotNull Projectile projectile, float velocity) {
-        projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, velocity, LAUNCH_INACCURACY);
+    private static boolean fireProjectile(@NotNull Level level, @NotNull Player player, @NotNull Projectile projectile, float velocity, float inaccuracy) {
+        projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, velocity, inaccuracy);
         level.addFreshEntity(projectile);
         return true;
+    }
+
+    private static float getLaunchInaccuracy(@NotNull ItemStack ammoStack) {
+        if (ammoStack.is(ModItems.SHINING_CRYSTAL_ARROW.get())
+                || ammoStack.is(ModItems.CHARGED_SHINING_CRYSTAL_ARROW.get())
+                || ammoStack.is(Items.FIRE_CHARGE)) {
+            return ACCURATE_INACCURACY;
+        }
+
+        if (ammoStack.is(Items.TNT)) {
+            return TNT_INACCURACY;
+        }
+
+        if (isEntityAmmo(ammoStack)) {
+            return DEFAULT_ENTITY_INACCURACY;
+        }
+
+        return DEFAULT_PROJECTILE_INACCURACY;
+    }
+
+    private static @NotNull Vec3 applyInaccuracy(@NotNull Player player, @NotNull Vec3 direction, float inaccuracy) {
+        if (inaccuracy <= 0.0F) {
+            return direction.normalize();
+        }
+
+        double spread = 0.0172275D * inaccuracy;
+        return direction.normalize().add(
+                player.getRandom().triangle(0.0D, spread),
+                player.getRandom().triangle(0.0D, spread),
+                player.getRandom().triangle(0.0D, spread)
+        ).normalize();
     }
 
     private static boolean fireTnt(@NotNull Level level, @NotNull Player player) {
         Vec3 spawn = player.getEyePosition().add(player.getLookAngle().scale(1.0D));
         PrimedTnt tnt = new PrimedTnt(level, spawn.x, spawn.y, spawn.z, player);
-        tnt.setDeltaMovement(player.getLookAngle().normalize().scale(ENTITY_LAUNCH_VELOCITY).add(player.getDeltaMovement()));
+        tnt.setDeltaMovement(applyInaccuracy(player, player.getLookAngle(), getLaunchInaccuracy(new ItemStack(Items.TNT)))
+                .scale(ENTITY_LAUNCH_VELOCITY)
+                .add(player.getDeltaMovement()));
         tnt.getPersistentData().putBoolean(IMPACT_TNT_TAG, true);
         tnt.getPersistentData().putInt(IMPACT_TNT_GRACE_TAG, 2);
         level.addFreshEntity(tnt);
@@ -372,7 +410,7 @@ public class ShoulderMountedIronLauncherItem extends Item {
         Vec3 spawn = player.position().add(player.getLookAngle().scale(2.0D));
         ArmorStand armorStand = new ArmorStand(level, spawn.x, spawn.y, spawn.z);
         armorStand.setYRot(player.getYRot());
-        armorStand.setDeltaMovement(player.getLookAngle().normalize().scale(ENTITY_LAUNCH_VELOCITY));
+        armorStand.setDeltaMovement(applyInaccuracy(player, player.getLookAngle(), getLaunchInaccuracy(ammoStack)).scale(ENTITY_LAUNCH_VELOCITY));
         EntityType.updateCustomEntityTag(level, player, armorStand, ammoStack.getTag());
         level.addFreshEntity(armorStand);
         return true;
@@ -386,7 +424,7 @@ public class ShoulderMountedIronLauncherItem extends Item {
                 : new net.minecraft.world.entity.vehicle.Boat(level, spawn.x, spawn.y, spawn.z);
         boat.setVariant(getBoatType(ammoStack));
         boat.setYRot(player.getYRot());
-        boat.setDeltaMovement(player.getLookAngle().normalize().scale(ENTITY_LAUNCH_VELOCITY));
+        boat.setDeltaMovement(applyInaccuracy(player, player.getLookAngle(), getLaunchInaccuracy(ammoStack)).scale(ENTITY_LAUNCH_VELOCITY));
         level.addFreshEntity(boat);
         return true;
     }
