@@ -10,6 +10,7 @@ import com.antatis.borderzero.item.DustLightThrusterItem;
 import com.antatis.borderzero.item.EyeOfTunerItem;
 import com.antatis.borderzero.item.PrototypeShieldProjectorItem;
 import com.antatis.borderzero.item.ShiningCrystalArrowItem;
+import com.antatis.borderzero.item.ShoulderMountedIronLauncherItem;
 import com.antatis.borderzero.item.VeteranTalismanItem;
 import com.antatis.borderzero.item.syringe.advanced.LongHealingSyringeItem;
 import com.antatis.borderzero.item.syringe.advanced.FastHealingSyringeItem;
@@ -76,6 +77,8 @@ public class ModItems {
             ITEMS.register("dust_light_thruster",()->new DustLightThrusterItem(new Item.Properties()));
     public static final RegistryObject<Item> DUST_LIGHT_BLADE =
             ITEMS.register("dust_light_blade",()->new DustLightBladeItem(new Item.Properties()));
+    public static final RegistryObject<Item> SHOULDER_MOUNTED_IRON_LAUNCHER =
+            ITEMS.register("shoulder_mounted_iron_launcher",()->new ShoulderMountedIronLauncherItem(new Item.Properties()));
     public static final RegistryObject<Item> DUSTLIGHT_ALLOY_INGOT_ORIGIN =
             ITEMS.register("dustlight_alloy_ingot_origin",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> DUSTLIGHT_ALLOY_INGOT =

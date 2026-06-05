@@ -28,6 +28,7 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.ENERGY_STORING_LIGHT_DUST));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUST_LIGHT_THRUSTER));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUST_LIGHT_BLADE));
+                        pOutput.accept(ModRegistryChecks.requirePresent(ModItems.SHOULDER_MOUNTED_IRON_LAUNCHER));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_ALLOY_INGOT_ORIGIN));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_ALLOY_INGOT));
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_HELMET));

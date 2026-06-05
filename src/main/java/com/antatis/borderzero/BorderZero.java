@@ -13,6 +13,7 @@ import com.antatis.borderzero.registry.ModCreativeModeTabs;
 import com.antatis.borderzero.registry.ModDispenserBehaviors;
 import com.antatis.borderzero.registry.ModRegistryChecks;
 import com.antatis.borderzero.registry.ModItems;
+import com.antatis.borderzero.registry.ModMenuTypes;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModSoundEvents;
 import com.antatis.borderzero.network.ModNetworking;
@@ -72,6 +73,8 @@ public class BorderZero
         ModEffects.register(modEventBus);
 
         ModCreativeModeTabs.register(modEventBus);
+
+        ModMenuTypes.register(modEventBus);
 
 //        ModDimensionType.register(modEventBus);
 //

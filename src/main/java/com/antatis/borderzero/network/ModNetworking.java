@@ -29,6 +29,11 @@ public final class ModNetworking {
                 .decoder(DustLightThrusterInputPacket::decode)
                 .consumerMainThread(DustLightThrusterInputPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(OpenShoulderMountedIronLauncherPacket.class, nextPacketId(), NetworkDirection.PLAY_TO_SERVER)
+                .encoder(OpenShoulderMountedIronLauncherPacket::encode)
+                .decoder(OpenShoulderMountedIronLauncherPacket::decode)
+                .consumerMainThread(OpenShoulderMountedIronLauncherPacket::handle)
+                .add();
         CHANNEL.messageBuilder(LyraShieldSyncPacket.class, nextPacketId(), NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(LyraShieldSyncPacket::encode)
                 .decoder(LyraShieldSyncPacket::decode)
@@ -38,6 +43,10 @@ public final class ModNetworking {
 
     public static void sendDustLightThrusterInput(boolean jumpDown) {
         CHANNEL.sendToServer(new DustLightThrusterInputPacket(jumpDown));
+    }
+
+    public static void sendOpenShoulderMountedIronLauncher(@NotNull net.minecraft.world.InteractionHand hand) {
+        CHANNEL.sendToServer(new OpenShoulderMountedIronLauncherPacket(hand));
     }
 
     public static void sendLyraShieldSync(@NotNull ServerPlayer player, boolean enabled, float shieldValue, long depletedUntil) {

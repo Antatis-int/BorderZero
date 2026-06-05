@@ -100,5 +100,12 @@
     "enchantment.border_zero.self_charging.desc": "装备尘光推进器时缓慢恢复燃料：在永烁星原每 2 秒恢复 1 点，在其它维度每 5 秒恢复 1 点。",
     "enchantment.border_zero.attack_cooldown_reduction": "灵巧",
     "enchantment.border_zero.attack_cooldown_reduction.desc": "每级使攻击冷却减少 0.1，最高 5 级。",
-    "item.border_zero.dust_light_blade": "§b尘光之锋"
+    "item.border_zero.dust_light_blade": "§b尘光之锋",
+    "item.border_zero.shoulder_mounted_iron_launcher": "肩扛式铁制发射器",
+    "container.border_zero.shoulder_mounted_iron_launcher": "肩扛式铁制发射器",
+    "key.categories.border_zero": "零号边境",
+    "key.border_zero.open_shoulder_mounted_iron_launcher": "打开肩扛式铁制发射器",
+    "tooltip.border_zero.shoulder_mounted_iron_launcher.contents_empty": "内容物：空",
+    "tooltip.border_zero.shoulder_mounted_iron_launcher.contents": "内容物：",
+    "tooltip.border_zero.shoulder_mounted_iron_launcher.contents_entry": "%sx %s"
 }

@@ -100,5 +100,12 @@
     "enchantment.border_zero.self_charging.desc": "Slowly restores fuel to an equipped Dustlight Thruster: 1 fuel every 2 seconds in Eternal Shining Star Plains, or every 5 seconds elsewhere.",
     "enchantment.border_zero.attack_cooldown_reduction": "Dexterity",
     "enchantment.border_zero.attack_cooldown_reduction.desc": "Reduces attack cooldown by 0.1 per level, up to level 5.",
-    "item.border_zero.dust_light_blade": "§bDustlight Blade"
+    "item.border_zero.dust_light_blade": "§bDustlight Blade",
+    "item.border_zero.shoulder_mounted_iron_launcher": "Shoulder-Mounted Iron Launcher",
+    "container.border_zero.shoulder_mounted_iron_launcher": "Shoulder-Mounted Iron Launcher",
+    "key.categories.border_zero": "Border Zero",
+    "key.border_zero.open_shoulder_mounted_iron_launcher": "Open Shoulder-Mounted Iron Launcher",
+    "tooltip.border_zero.shoulder_mounted_iron_launcher.contents_empty": "Contents: Empty",
+    "tooltip.border_zero.shoulder_mounted_iron_launcher.contents": "Contents:",
+    "tooltip.border_zero.shoulder_mounted_iron_launcher.contents_entry": "%sx %s"
 }
