@@ -114,6 +114,15 @@ public class ShoulderMountedIronLauncherItem extends Item {
     }
 
     @Override
+    public boolean shouldCauseReequipAnimation(@NotNull ItemStack oldStack, @NotNull ItemStack newStack, boolean slotChanged) {
+        if (slotChanged) {
+            return true;
+        }
+
+        return oldStack.getItem() != newStack.getItem();
+    }
+
+    @Override
     public void initializeClient(@NotNull Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new IClientItemExtensions() {
             @Override
