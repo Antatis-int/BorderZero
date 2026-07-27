@@ -51,6 +51,18 @@ public final class OriginLockingHelper {
         return changed;
     }
 
+    public static boolean forceStampGuard(@NotNull ItemStack stack, @NotNull UUID owner, int slot) {
+        if (!shouldBind(stack)) {
+            return clearGuard(stack);
+        }
+
+        CompoundTag guardTag = stack.getOrCreateTagElement(GUARD_TAG);
+        guardTag.putUUID(ID_TAG, UUID.randomUUID());
+        guardTag.putUUID(OWNER_TAG, owner);
+        guardTag.putInt(SLOT_TAG, slot);
+        return true;
+    }
+
     public static boolean clearGuard(@NotNull ItemStack stack) {
         if (stack.isEmpty() || !stack.hasTag()) {
             return false;

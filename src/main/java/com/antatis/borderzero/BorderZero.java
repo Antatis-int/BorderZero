@@ -16,6 +16,8 @@ import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModMenuTypes;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModSoundEvents;
+import com.antatis.borderzero.registry.ModStructurePieceTypes;
+import com.antatis.borderzero.registry.ModStructureTypes;
 import com.antatis.borderzero.network.ModNetworking;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
@@ -85,6 +87,10 @@ public class BorderZero
 //        ModNoiseParameters.register(modEventBus);
 
         ModEntities.register(modEventBus);
+
+        ModStructureTypes.register(modEventBus);
+
+        ModStructurePieceTypes.register(modEventBus);
 
         ModEvents.registerModBusEvents(modEventBus);
 

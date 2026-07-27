@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "border_zero:treasure_dungeon",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 20,
+    "spread_type": "triangular",
+    "salt": 19473521
+  }
+}

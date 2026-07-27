@@ -1,0 +1,7 @@
+{
+  "type": "border_zero:treasure_dungeon",
+  "biomes": "#border_zero:has_structure/treasure_dungeon",
+  "step": "underground_structures",
+  "terrain_adaptation": "bury",
+  "spawn_overrides": {}
+}

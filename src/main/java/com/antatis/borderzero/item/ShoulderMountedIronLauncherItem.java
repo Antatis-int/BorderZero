@@ -127,6 +127,11 @@ public class ShoulderMountedIronLauncherItem extends Item {
         consumer.accept(new IClientItemExtensions() {
             @Override
             public @Nullable HumanoidModel.ArmPose getArmPose(@NotNull LivingEntity entityLiving, @NotNull InteractionHand hand, @NotNull ItemStack itemStack) {
+                if (hand == InteractionHand.OFF_HAND
+                        && (!entityLiving.isUsingItem() || entityLiving.getUsedItemHand() != hand)) {
+                    return null;
+                }
+
                 return HumanoidModel.ArmPose.CROSSBOW_HOLD;
             }
 
