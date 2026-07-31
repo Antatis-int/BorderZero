@@ -15,15 +15,9 @@
       },
       {
         "type": "origins:resource",
-        "resource": "border_zero_origins:lyra_minus_one/meltdown_timer",
-        "comparison": "==",
-        "compare_to": 0
-      },
-      {
-        "type": "origins:resource",
         "resource": "border_zero_origins:lyra_minus_one/barrier",
-        "comparison": "==",
-        "compare_to": 50
+        "comparison": ">",
+        "compare_to": 0
       }
     ]
   },

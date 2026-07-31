@@ -1,6 +1,6 @@
 {
     "power.border_zero_origins.lyra_minus_one/emp_magnetic_burst.name":  "EMP Magnetic Burst",
-    "power.border_zero_origins.lyra_minus_one/emp_magnetic_burst.description":  "Discharges the reactive barrier. After two seconds, nearby organisms are struck by magic damage and debilitating status effects.",
+    "power.border_zero_origins.lyra_minus_one/emp_magnetic_burst.description":  "Consumes half of the reactive barrier. After two seconds, organisms within 10 blocks are struck by magic damage and debilitating status effects.",
     "power.border_zero_origins.lyra_minus_one/meltdown_self_destruct.name":  "Meltdown Self-Destruct",
     "power.border_zero_origins.lyra_minus_one/meltdown_self_destruct.description":  "Purges the reactive barrier and overloads the frame. After 5.7 seconds, your health is reduced to 1 and nearby organisms are hit by a wall-piercing explosion, followed by magic damage and meltdown effects.",
     "origin.border_zero_origins.northern_star.description":  "An energy lifeform from a distant otherworld with extremely high energy density. It can unleash high-energy jets or perform phase shifting, yet strangely weakened by sunlight.",

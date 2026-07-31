@@ -9,12 +9,6 @@
     "conditions": [
       {
         "type": "origins:resource",
-        "resource": "border_zero_origins:lyra_minus_one/emp_timer",
-        "comparison": "==",
-        "compare_to": 0
-      },
-      {
-        "type": "origins:resource",
         "resource": "border_zero_origins:lyra_minus_one/meltdown_timer",
         "comparison": "==",
         "compare_to": 0

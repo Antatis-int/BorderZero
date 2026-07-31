@@ -49,6 +49,7 @@ public class LyraPrototypeShieldHandler {
     private static final int LYRA_REGEN_DELAY_TICKS = 3 * 20;
     private static final int LYRA_REGEN_INTERVAL_TICKS = 30;
     private static final int LYRA_DEPLETED_RECOVERY_TICKS = 10 * 20;
+    private static final float LYRA_EMP_SHIELD_COST = 5.0F;
     private static final int MELT_INTERVAL_TICKS = 5;
     private static final float MELT_AMOUNT = 1.0F;
     private static final String ELECTRIC_LEAK_SOUND_COOLDOWN_TAG = "BorderZeroLyraElectricLeakSoundCooldownUntil";
@@ -74,6 +75,11 @@ public class LyraPrototypeShieldHandler {
                 Commands.literal("borderzero_lyra_shield_deplete")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> depleteLyraShield(context.getSource()))
+        );
+        dispatcher.register(
+                Commands.literal("borderzero_lyra_shield_consume_emp")
+                        .requires(source -> source.hasPermission(2))
+                        .executes(context -> consumeLyraShieldForEmp(context.getSource()))
         );
     }
 
@@ -274,6 +280,34 @@ public class LyraPrototypeShieldHandler {
         }
 
         return depleteLyraShield(player);
+    }
+
+    private static int consumeLyraShieldForEmp(@NotNull CommandSourceStack source) {
+        ServerPlayer player;
+        try {
+            player = source.getPlayerOrException();
+        } catch (Exception ignored) {
+            return 0;
+        }
+
+        if (!isLyra(player)) {
+            return 0;
+        }
+
+        PrototypeShieldState state = lyraState(player);
+        if (!PrototypeShieldLogic.hasActiveShield(state)) {
+            return 0;
+        }
+
+        PrototypeShieldLogic.absorbDamage(
+                state,
+                LYRA_EMP_SHIELD_COST,
+                player.level().getGameTime(),
+                LYRA_DEPLETED_RECOVERY_TICKS
+        );
+        syncLyraBarrierResource(player, state);
+        ModNetworking.sendLyraShieldSync(player, true, PrototypeShieldLogic.getShieldValue(state), state.getDepletedUntil());
+        return 1;
     }
 
     private static @NotNull PrototypeShieldState lyraState(@NotNull LivingEntity entity) {
