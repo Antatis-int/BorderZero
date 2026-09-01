@@ -5,9 +5,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
@@ -30,8 +33,8 @@ public class ShoulderMountedIronLauncherImpactTntHandler {
     }
 
     @SubscribeEvent
-    public void onServerTick(@NotNull TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || this.trackedTnt.isEmpty()) {
+    public void onServerTick(@NotNull ServerTickEvent.Post event) {
+        if (this.trackedTnt.isEmpty()) {
             return;
         }
 
@@ -82,3 +85,5 @@ public class ShoulderMountedIronLauncherImpactTntHandler {
         return null;
     }
 }
+
+

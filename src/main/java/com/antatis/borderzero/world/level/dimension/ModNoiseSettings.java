@@ -5,9 +5,9 @@
 //import net.minecraft.data.worldgen.SurfaceRuleData;
 //import net.minecraft.world.level.block.Blocks;
 //import net.minecraft.world.level.levelgen.*;
-//import net.minecraftforge.eventbus.api.IEventBus;
-//import net.minecraftforge.registries.DeferredRegister;
-//import net.minecraftforge.registries.RegistryObject;
+//import net.neoforged.bus.api.IEventBus;
+//import net.neoforged.neoforge.registries.DeferredRegister;
+//import net.neoforged.neoforge.registries.RegistryObject;
 //
 //public class ModNoiseSettings {
 //    public static final DeferredRegister<NoiseGeneratorSettings> NOISE_SETTINGS =
@@ -65,3 +65,5 @@
 //        NOISE_SETTINGS.register(eventBus);
 //    }
 //}
+
+

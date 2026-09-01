@@ -4,7 +4,9 @@ import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.registry.ModStructurePieceTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -20,17 +22,15 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.Locale;
 
 public final class TreasureDungeonPiece extends StructurePiece {
     private static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultBlockState();
-    private static final ResourceLocation COMMON_LOOT =
-            ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, "chests/treasure_dungeon/common");
-    private static final ResourceLocation VALUABLE_LOOT =
-            ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, "chests/treasure_dungeon/valuable");
-    private static final ResourceLocation VAULT_LOOT =
-            ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, "chests/treasure_dungeon/vault");
+    private static final ResourceKey<LootTable> COMMON_LOOT = lootTable("chests/treasure_dungeon/common");
+    private static final ResourceKey<LootTable> VALUABLE_LOOT = lootTable("chests/treasure_dungeon/valuable");
+    private static final ResourceKey<LootTable> VAULT_LOOT = lootTable("chests/treasure_dungeon/vault");
     private static final DungeonBlockSelector BLOCK_SELECTOR = new DungeonBlockSelector();
 
     private final Kind kind;
@@ -510,7 +510,7 @@ public final class TreasureDungeonPiece extends StructurePiece {
             int y,
             int z,
             Direction localFacing,
-            ResourceLocation lootTable
+            ResourceKey<LootTable> lootTable
     ) {
         if (alreadyPlaced) {
             return true;
@@ -522,6 +522,10 @@ public final class TreasureDungeonPiece extends StructurePiece {
         BlockState chestState = Blocks.CHEST.defaultBlockState()
                 .setValue(ChestBlock.FACING, toWorldDirection(localFacing));
         return createChest(level, chunkBox, random, position, lootTable, chestState);
+    }
+
+    private static ResourceKey<LootTable> lootTable(String path) {
+        return ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, path));
     }
 
     private Direction toWorldDirection(Direction localDirection) {

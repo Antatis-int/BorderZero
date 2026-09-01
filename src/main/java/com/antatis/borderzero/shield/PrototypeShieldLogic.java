@@ -84,6 +84,33 @@ public final class PrototypeShieldLogic {
         return absorbDamage(state, damage, gameTime, DEPLETED_RECOVERY_TICKS);
     }
 
+    public static boolean restoreShield(
+            @NotNull PrototypeShieldState state,
+            float amount,
+            float maxShieldValue,
+            long gameTime
+    ) {
+        if (amount <= 0.0F) {
+            return false;
+        }
+
+        if (state.getDepletedUntil() > gameTime) {
+            return false;
+        }
+
+        float shieldValue = state.getShieldValue();
+        if (shieldValue >= maxShieldValue) {
+            return false;
+        }
+
+        state.setShieldValue(Math.min(maxShieldValue, shieldValue + amount));
+        state.setLastRegenTick(gameTime);
+        if (state.getShieldValue() > 0.0F) {
+            state.removeDepletedUntil();
+        }
+        return true;
+    }
+
     public static @NotNull AbsorbResult absorbDamage(
             @NotNull PrototypeShieldState state,
             float damage,
@@ -265,7 +292,9 @@ public final class PrototypeShieldLogic {
         }
 
         return CombatRules.getDamageAfterAbsorb(
+                entity,
                 damage,
+                source,
                 (float) entity.getArmorValue(),
                 (float) entity.getAttributeValue(Attributes.ARMOR_TOUGHNESS)
         );
@@ -283,10 +312,10 @@ public final class PrototypeShieldLogic {
             result = Math.max(result * (float) remainingPercent / 25.0F, 0.0F);
         }
 
-        if (!source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS)) {
-            int protection = EnchantmentHelper.getDamageProtection(entity.getArmorSlots(), source);
+        if (!source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS) && entity.level() instanceof ServerLevel serverLevel) {
+            float protection = EnchantmentHelper.getDamageProtection(serverLevel, entity, source);
             if (protection > 0) {
-                result = CombatRules.getDamageAfterMagicAbsorb(result, (float) protection);
+                result = CombatRules.getDamageAfterMagicAbsorb(result, protection);
             }
         }
 

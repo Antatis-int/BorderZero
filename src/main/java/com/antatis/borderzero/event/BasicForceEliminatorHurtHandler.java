@@ -2,8 +2,8 @@ package com.antatis.borderzero.event;
 
 import com.antatis.borderzero.item.BasicForceEliminatorItem;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
 
@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 public class BasicForceEliminatorHurtHandler {
 
     @SubscribeEvent
-    public void onLivingHurt(@NotNull LivingHurtEvent event) {
+    public void onLivingHurt(@NotNull LivingIncomingDamageEvent event) {
         CuriosApi.getCuriosInventory(event.getEntity()).ifPresent(handler -> {
             List<SlotResult> results = handler.findCurios(
                     stack -> stack.getItem() instanceof BasicForceEliminatorItem
@@ -29,3 +29,5 @@ public class BasicForceEliminatorHurtHandler {
         return Math.max(0.0F, amount - BasicForceEliminatorItem.DAMAGE_REDUCTION);
     }
 }
+
+

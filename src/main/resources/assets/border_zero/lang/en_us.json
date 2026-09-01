@@ -72,7 +72,7 @@
     "subtitles.border_zero.item.prototype_shield_projector.overload_powerdown": "Shield: Overload Powerdown",
     "subtitles.border_zero.item.prototype_shield_projector.recharge": "Shield: Recharging",
     "subtitles.border_zero.entity.micro_vespar_star.death": "Micro Vespar Star: Dies",
-    "subtitles.border_zero.entity.micro_vespar_star.laser_fire": "Micro Vespar Star: Fires",
+    "subtitles.border_zero.entity.micro_vespar_star.laser_fire": "Nano Beam: Fires",
     "subtitles.border_zero.block.shining_crystal_ore.burst": "Shining Crystal Ore: Bursts",
     "subtitles.border_zero.entity.shining_crystal_arrow.hit": "Shining Crystal Arrow: Bursts",
     "subtitles.border_zero.entity.shining_crystal_arrow_mk2.hit": "Charged Shining Crystal Arrow: Bursts",
@@ -81,6 +81,7 @@
     "effect.border_zero.regenerate_meltdown": "Regenerate Meltdown",
     "effect.border_zero.ender_meltdown": "Ender Meltdown",
     "effect.border_zero.black_whitening": "Black Whitening",
+    "effect.border_zero.nano_rift_corrosion": "Nano Rift Corrosion",
     "advancements.border_zero.root.title": "Border Zero",
     "advancements.border_zero.root.description": "Amid the crevices of the world...",
     "advancements.border_zero.key.title": "Key",
@@ -91,6 +92,8 @@
     "advancements.border_zero.sacrifice.description": "Obtain a Veteran Talisman.",
     "death.attack.blaster": "%1$s faded into stardust",
     "death.attack.blaster.player": "%1$s faded into stardust in battle with %2$s",
+    "death.attack.nano_erosion": "%1$s was eroded by nanites",
+    "death.attack.nano_erosion.player": "%1$s was eroded by nanites while fighting %2$s",
     "item.border_zero.dust_light_thruster": "Dustlight Thruster",
     "tooltip.border_zero.dust_light_thruster.fuel": "Fuel: %s / %s",
     "tooltip.border_zero.dust_light_thruster.charge": "Left-click this with Energy-Accumulating Light Dust on the cursor to charge it.",
@@ -107,5 +110,6 @@
     "key.border_zero.open_shoulder_mounted_iron_launcher": "Open Shoulder-Mounted Iron Launcher",
     "tooltip.border_zero.shoulder_mounted_iron_launcher.contents_empty": "Contents: Empty",
     "tooltip.border_zero.shoulder_mounted_iron_launcher.contents": "Contents:",
-    "tooltip.border_zero.shoulder_mounted_iron_launcher.contents_entry": "%sx %s"
+    "tooltip.border_zero.shoulder_mounted_iron_launcher.contents_entry": "%sx %s",
+    "item.border_zero.nano_machine_race_icon": "Nano Machine Icon"
 }

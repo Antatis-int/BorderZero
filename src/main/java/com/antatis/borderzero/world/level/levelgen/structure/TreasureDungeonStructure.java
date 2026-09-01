@@ -1,7 +1,7 @@
 package com.antatis.borderzero.world.level.levelgen.structure;
 
 import com.antatis.borderzero.registry.ModStructureTypes;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 import java.util.Optional;
 
 public final class TreasureDungeonStructure extends Structure {
-    public static final Codec<TreasureDungeonStructure> CODEC = simpleCodec(TreasureDungeonStructure::new);
+    public static final MapCodec<TreasureDungeonStructure> CODEC = simpleCodec(TreasureDungeonStructure::new);
     private static final int MINIMUM_PIECES = 12;
     private static final int LAYOUT_ATTEMPTS = 3;
 

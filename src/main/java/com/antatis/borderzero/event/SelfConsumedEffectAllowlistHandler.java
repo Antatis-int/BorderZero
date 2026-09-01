@@ -1,16 +1,16 @@
 package com.antatis.borderzero.event;
 
 import com.antatis.borderzero.shield.SelfConsumedEffectAllowlist;
-import com.mojang.datafixers.util.Pair;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PotionItem;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import org.jetbrains.annotations.NotNull;
 public class SelfConsumedEffectAllowlistHandler {
@@ -39,7 +39,7 @@ public class SelfConsumedEffectAllowlistHandler {
     }
 
     private static void allowFoodEffects(@NotNull LivingEntity entity, @NotNull ItemStack stack) {
-        if (!stack.isEdible()) {
+        if (!stack.has(DataComponents.FOOD)) {
             return;
         }
 
@@ -48,8 +48,8 @@ public class SelfConsumedEffectAllowlistHandler {
             return;
         }
 
-        for (Pair<MobEffectInstance, Float> pair : foodProperties.getEffects()) {
-            MobEffectInstance effect = pair.getFirst();
+        for (FoodProperties.PossibleEffect possibleEffect : foodProperties.effects()) {
+            MobEffectInstance effect = possibleEffect.effect();
             if (effect != null) {
                 SelfConsumedEffectAllowlist.allow(entity, effect);
             }
@@ -61,10 +61,13 @@ public class SelfConsumedEffectAllowlistHandler {
             return;
         }
 
-        for (MobEffectInstance effect : PotionUtils.getMobEffects(stack)) {
-            if (!effect.getEffect().isInstantenous()) {
+        PotionContents potionContents = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+        for (MobEffectInstance effect : potionContents.getAllEffects()) {
+            if (!effect.getEffect().value().isInstantenous()) {
                 SelfConsumedEffectAllowlist.allow(entity, effect);
             }
         }
     }
 }
+
+

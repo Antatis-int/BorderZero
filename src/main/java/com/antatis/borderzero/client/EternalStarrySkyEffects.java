@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Camera;
@@ -47,7 +46,7 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
             @NotNull ClientLevel level,
             int ticks,
             float partialTick,
-            @NotNull PoseStack poseStack,
+            @NotNull Matrix4f modelViewMatrix,
             @NotNull Camera camera,
             @NotNull Matrix4f projectionMatrix,
             boolean isFoggy,
@@ -57,16 +56,14 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
         RenderSystem.depthMask(false);
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
 
-        renderDarkSkyBackground(poseStack);
-        renderStars(ticks, partialTick, poseStack);
+        renderDarkSkyBackground(modelViewMatrix);
+        renderStars(ticks, partialTick, modelViewMatrix);
 
         RenderSystem.depthMask(true);
         return true;
     }
 
-    private static void renderDarkSkyBackground(@NotNull PoseStack poseStack) {
-        Matrix4f matrix = poseStack.last().pose();
-
+    private static void renderDarkSkyBackground(@NotNull Matrix4f matrix) {
         float topR = 0.0025F;
         float topG = 0.0075F;
         float topB = 0.0125F;
@@ -75,58 +72,50 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
         float bottomG = 0.015F;
         float bottomB = 0.025F;
 
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder builder = tesselator.getBuilder();
-
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
         float size = 100.0F;
         float yTop = 100.0F;
         float yBottom = -20.0F;
 
-        builder.vertex(matrix, -size, yBottom, -size).color(bottomR, bottomG, bottomB, 1.0F).endVertex();
-        builder.vertex(matrix, -size, yTop, -size).color(topR, topG, topB, 1.0F).endVertex();
-        builder.vertex(matrix, size, yTop, -size).color(topR, topG, topB, 1.0F).endVertex();
-        builder.vertex(matrix, size, yBottom, -size).color(bottomR, bottomG, bottomB, 1.0F).endVertex();
+        builder.addVertex(matrix, -size, yBottom, -size).setColor(bottomR, bottomG, bottomB, 1.0F);
+        builder.addVertex(matrix, -size, yTop, -size).setColor(topR, topG, topB, 1.0F);
+        builder.addVertex(matrix, size, yTop, -size).setColor(topR, topG, topB, 1.0F);
+        builder.addVertex(matrix, size, yBottom, -size).setColor(bottomR, bottomG, bottomB, 1.0F);
 
-        builder.vertex(matrix, size, yBottom, size).color(bottomR, bottomG, bottomB, 1.0F).endVertex();
-        builder.vertex(matrix, size, yTop, size).color(topR, topG, topB, 1.0F).endVertex();
-        builder.vertex(matrix, -size, yTop, size).color(topR, topG, topB, 1.0F).endVertex();
-        builder.vertex(matrix, -size, yBottom, size).color(bottomR, bottomG, bottomB, 1.0F).endVertex();
+        builder.addVertex(matrix, size, yBottom, size).setColor(bottomR, bottomG, bottomB, 1.0F);
+        builder.addVertex(matrix, size, yTop, size).setColor(topR, topG, topB, 1.0F);
+        builder.addVertex(matrix, -size, yTop, size).setColor(topR, topG, topB, 1.0F);
+        builder.addVertex(matrix, -size, yBottom, size).setColor(bottomR, bottomG, bottomB, 1.0F);
 
-        builder.vertex(matrix, -size, yBottom, size).color(bottomR, bottomG, bottomB, 1.0F).endVertex();
-        builder.vertex(matrix, -size, yTop, size).color(topR, topG, topB, 1.0F).endVertex();
-        builder.vertex(matrix, -size, yTop, -size).color(topR, topG, topB, 1.0F).endVertex();
-        builder.vertex(matrix, -size, yBottom, -size).color(bottomR, bottomG, bottomB, 1.0F).endVertex();
+        builder.addVertex(matrix, -size, yBottom, size).setColor(bottomR, bottomG, bottomB, 1.0F);
+        builder.addVertex(matrix, -size, yTop, size).setColor(topR, topG, topB, 1.0F);
+        builder.addVertex(matrix, -size, yTop, -size).setColor(topR, topG, topB, 1.0F);
+        builder.addVertex(matrix, -size, yBottom, -size).setColor(bottomR, bottomG, bottomB, 1.0F);
 
-        builder.vertex(matrix, size, yBottom, -size).color(bottomR, bottomG, bottomB, 1.0F).endVertex();
-        builder.vertex(matrix, size, yTop, -size).color(topR, topG, topB, 1.0F).endVertex();
-        builder.vertex(matrix, size, yTop, size).color(topR, topG, topB, 1.0F).endVertex();
-        builder.vertex(matrix, size, yBottom, size).color(bottomR, bottomG, bottomB, 1.0F).endVertex();
+        builder.addVertex(matrix, size, yBottom, -size).setColor(bottomR, bottomG, bottomB, 1.0F);
+        builder.addVertex(matrix, size, yTop, -size).setColor(topR, topG, topB, 1.0F);
+        builder.addVertex(matrix, size, yTop, size).setColor(topR, topG, topB, 1.0F);
+        builder.addVertex(matrix, size, yBottom, size).setColor(bottomR, bottomG, bottomB, 1.0F);
 
-        builder.vertex(matrix, -size, yTop, -size).color(topR, topG, topB, 1.0F).endVertex();
-        builder.vertex(matrix, -size, yTop, size).color(topR, topG, topB, 1.0F).endVertex();
-        builder.vertex(matrix, size, yTop, size).color(topR, topG, topB, 1.0F).endVertex();
-        builder.vertex(matrix, size, yTop, -size).color(topR, topG, topB, 1.0F).endVertex();
+        builder.addVertex(matrix, -size, yTop, -size).setColor(topR, topG, topB, 1.0F);
+        builder.addVertex(matrix, -size, yTop, size).setColor(topR, topG, topB, 1.0F);
+        builder.addVertex(matrix, size, yTop, size).setColor(topR, topG, topB, 1.0F);
+        builder.addVertex(matrix, size, yTop, -size).setColor(topR, topG, topB, 1.0F);
 
-        BufferUploader.drawWithShader(builder.end());
+        BufferUploader.drawWithShader(builder.buildOrThrow());
     }
 
-    private static void renderStars(int ticks, float partialTick, @NotNull PoseStack poseStack) {
-        Matrix4f matrix = poseStack.last().pose();
-
+    private static void renderStars(int ticks, float partialTick, @NotNull Matrix4f matrix) {
         float time = (ticks + partialTick) * 0.00015F;
         float twinkleBase = 0.75F + 0.25F * Mth.sin((ticks + partialTick) * 0.03F);
-
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder builder = tesselator.getBuilder();
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableCull();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
 
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
         for (Star star : STARS) {
             float angle = star.angle + time * star.speed;
@@ -200,13 +189,13 @@ public class EternalStarrySkyEffects extends DimensionSpecialEffects {
             float y4 = y + rightY * size - upY * size;
             float z4 = z + rightZ * size - upZ * size;
 
-            builder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
-            builder.vertex(matrix, x2, y2, z2).color(r, g, b, a).endVertex();
-            builder.vertex(matrix, x3, y3, z3).color(r, g, b, a).endVertex();
-            builder.vertex(matrix, x4, y4, z4).color(r, g, b, a).endVertex();
+            builder.addVertex(matrix, x1, y1, z1).setColor(r, g, b, a);
+            builder.addVertex(matrix, x2, y2, z2).setColor(r, g, b, a);
+            builder.addVertex(matrix, x3, y3, z3).setColor(r, g, b, a);
+            builder.addVertex(matrix, x4, y4, z4).setColor(r, g, b, a);
         }
 
-        BufferUploader.drawWithShader(builder.end());
+        BufferUploader.drawWithShader(builder.buildOrThrow());
 
         RenderSystem.enableCull();
         RenderSystem.disableBlend();

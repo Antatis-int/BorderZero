@@ -4,10 +4,10 @@ import com.antatis.borderzero.registry.ModEffects;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.entity.EntityTeleportEvent;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import org.jetbrains.annotations.NotNull;
 public class EnderMeltdownHandler {
@@ -20,7 +20,7 @@ public class EnderMeltdownHandler {
             return;
         }
 
-        MobEffectInstance effect = livingEntity.getEffect(ModEffects.ENDER_MELTDOWN.get());
+        MobEffectInstance effect = livingEntity.getEffect(ModEffects.ENDER_MELTDOWN);
         if (effect == null) {
             return;
         }
@@ -39,7 +39,7 @@ public class EnderMeltdownHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onMobEffectRemove(@NotNull MobEffectEvent.Remove event) {
-        if (event.getEffect() == ModEffects.ENDER_MELTDOWN.get()
+        if (event.getEffect().value() == ModEffects.ENDER_MELTDOWN.get()
                 && event.getEntity() != ALLOWED_REMOVAL_ENTITY.get()
                 && !EffectClearCommandRemoval.isEffectClearCommandRemoval()) {
             event.setCanceled(true);
@@ -56,6 +56,8 @@ public class EnderMeltdownHandler {
     }
 
     public static boolean hasEnderMeltdown(@NotNull LivingEntity entity) {
-        return entity.hasEffect(ModEffects.ENDER_MELTDOWN.get());
+        return entity.hasEffect(ModEffects.ENDER_MELTDOWN);
     }
 }
+
+

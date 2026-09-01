@@ -1,5 +1,6 @@
 package com.antatis.borderzero.shield;
 
+import com.antatis.borderzero.util.ItemStackDataHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +29,7 @@ public class ItemStackPrototypeShieldState implements PrototypeShieldState {
 
     @Override
     public boolean hasShieldValue() {
-        return stack.hasTag() && stack.getTag().contains(shieldValueTag);
+        return ItemStackDataHelper.contains(stack, shieldValueTag);
     }
 
     @Override
@@ -37,50 +38,46 @@ public class ItemStackPrototypeShieldState implements PrototypeShieldState {
             return PrototypeShieldLogic.MAX_SHIELD;
         }
 
-        return Mth.clamp(stack.getTag().getFloat(shieldValueTag), 0.0F, PrototypeShieldLogic.MAX_SHIELD);
+        return Mth.clamp(ItemStackDataHelper.getFloat(stack, shieldValueTag), 0.0F, PrototypeShieldLogic.MAX_SHIELD);
     }
 
     @Override
     public void setShieldValue(float value) {
-        tag().putFloat(shieldValueTag, Mth.clamp(value, 0.0F, PrototypeShieldLogic.MAX_SHIELD));
+        ItemStackDataHelper.putFloat(stack, shieldValueTag, Mth.clamp(value, 0.0F, PrototypeShieldLogic.MAX_SHIELD));
     }
 
     @Override
     public long getLastDamageTick() {
-        return tag().getLong(lastDamageTickTag);
+        return ItemStackDataHelper.getLong(stack, lastDamageTickTag);
     }
 
     @Override
     public void setLastDamageTick(long gameTime) {
-        tag().putLong(lastDamageTickTag, gameTime);
+        ItemStackDataHelper.putLong(stack, lastDamageTickTag, gameTime);
     }
 
     @Override
     public long getLastRegenTick() {
-        return tag().getLong(lastRegenTickTag);
+        return ItemStackDataHelper.getLong(stack, lastRegenTickTag);
     }
 
     @Override
     public void setLastRegenTick(long gameTime) {
-        tag().putLong(lastRegenTickTag, gameTime);
+        ItemStackDataHelper.putLong(stack, lastRegenTickTag, gameTime);
     }
 
     @Override
     public long getDepletedUntil() {
-        return tag().getLong(depletedUntilTag);
+        return ItemStackDataHelper.getLong(stack, depletedUntilTag);
     }
 
     @Override
     public void setDepletedUntil(long gameTime) {
-        tag().putLong(depletedUntilTag, gameTime);
+        ItemStackDataHelper.putLong(stack, depletedUntilTag, gameTime);
     }
 
     @Override
     public void removeDepletedUntil() {
-        tag().remove(depletedUntilTag);
-    }
-
-    private @NotNull CompoundTag tag() {
-        return stack.getOrCreateTag();
+        ItemStackDataHelper.remove(stack, depletedUntilTag);
     }
 }

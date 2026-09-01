@@ -17,8 +17,11 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.SnowyDirtBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LightEngine;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 
 public class EternalShiningStarPlainsGrassSpreadHandler {
@@ -34,8 +37,8 @@ public class EternalShiningStarPlainsGrassSpreadHandler {
     private static final int SPREAD_ATTEMPTS = 4;
 
     @SubscribeEvent
-    public void onLevelTick(@NotNull TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) {
+    public void onLevelTick(@NotNull LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
 
@@ -130,3 +133,5 @@ public class EternalShiningStarPlainsGrassSpreadHandler {
         return lightBlock < level.getMaxLightLevel();
     }
 }
+
+

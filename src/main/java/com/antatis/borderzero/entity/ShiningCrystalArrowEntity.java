@@ -6,6 +6,7 @@ import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModSoundEvents;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -30,10 +31,9 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntity {
@@ -62,13 +62,19 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
     }
 
     public ShiningCrystalArrowEntity(@NotNull Level level, @NotNull LivingEntity owner) {
-        super(ModEntities.SHINING_CRYSTAL_ARROW.get(), owner, level);
-        configure();
-        applyPowerEnchantment(owner);
+        this(ModEntities.SHINING_CRYSTAL_ARROW.get(), level, owner, new ItemStack(ModItems.SHINING_CRYSTAL_ARROW.get()), owner.getMainHandItem());
+    }
+
+    public ShiningCrystalArrowEntity(@NotNull Level level, @NotNull LivingEntity owner, @NotNull ItemStack pickupStack, @Nullable ItemStack weaponStack) {
+        this(ModEntities.SHINING_CRYSTAL_ARROW.get(), level, owner, pickupStack, weaponStack);
     }
 
     protected ShiningCrystalArrowEntity(@NotNull EntityType<? extends ShiningCrystalArrowEntity> entityType, @NotNull Level level, @NotNull LivingEntity owner) {
-        super(entityType, owner, level);
+        this(entityType, level, owner, new ItemStack(ModItems.SHINING_CRYSTAL_ARROW.get()), owner.getMainHandItem());
+    }
+
+    protected ShiningCrystalArrowEntity(@NotNull EntityType<? extends ShiningCrystalArrowEntity> entityType, @NotNull Level level, @NotNull LivingEntity owner, @NotNull ItemStack pickupStack, @Nullable ItemStack weaponStack) {
+        super(entityType, owner, level, pickupStack, weaponStack);
         configure();
         applyPowerEnchantment(owner);
     }
@@ -104,7 +110,12 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
     }
 
     private void applyPowerEnchantment(@NotNull LivingEntity owner) {
-        int powerLevel = EnchantmentHelper.getEnchantmentLevel(Enchantments.POWER_ARROWS, owner);
+        int powerLevel = EnchantmentHelper.getEnchantmentLevel(
+                owner.registryAccess()
+                        .registryOrThrow(Registries.ENCHANTMENT)
+                        .getHolderOrThrow(Enchantments.POWER),
+                owner
+        );
         if (powerLevel > 0) {
             this.setBaseDamage(this.getBaseDamage() + powerLevel * POWER_BONUS_PER_LEVEL);
         }
@@ -362,7 +373,7 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
         return BURST_RADIUS;
     }
 
-    protected net.minecraftforge.registries.RegistryObject<SoundEvent> getBurstSound() {
+    protected net.neoforged.neoforge.registries.DeferredHolder<SoundEvent, SoundEvent> getBurstSound() {
         return ModSoundEvents.SHINING_CRYSTAL_ARROW_HIT;
     }
 
@@ -390,7 +401,7 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
     }
 
     @Override
-    protected @NotNull ItemStack getPickupItem() {
+    protected @NotNull ItemStack getDefaultPickupItem() {
         return new ItemStack(ModItems.SHINING_CRYSTAL_ARROW.get());
     }
 
@@ -403,3 +414,5 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
         return this.animationCache;
     }
 }
+
+

@@ -1,0 +1,14 @@
+{
+	"powers": [
+		"border_zero_origins:nano_machine/nano_meter",
+		"border_zero_origins:nano_machine/nano_storm",
+		"border_zero_origins:nano_machine/nano_beam",
+		"border_zero_origins:nano_machine/nano_purification",
+		"border_zero_origins:nano_machine/nano_machine_body",
+		"border_zero_origins:nano_machine/night_vision",
+		"border_zero_origins:nano_machine/deconstruction_flight",
+		"border_zero_origins:nano_machine/rapid_decomposition"
+	],
+	"icon": "border_zero:nano_machine_race_icon",
+	"impact": 3
+}

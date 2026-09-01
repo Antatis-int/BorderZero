@@ -1,35 +1,34 @@
 package com.antatis.borderzero.item;
 
+import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.registry.ModSoundEvents;
 import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModTiers;
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeMod;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.UUID;
 
 public class DustLightBladeItem extends SwordItem {
     private static final double ATTACK_DAMAGE = 9.0;
@@ -53,52 +52,48 @@ public class DustLightBladeItem extends SwordItem {
     private static final int DUAL_SWEEP_PARTICLE_COUNT = 40;
     private static final int DUAL_STAR_PARTICLE_RINGS = 4;
     private static final int DUAL_STAR_PARTICLES_PER_RING = 28;
-    private static final UUID ENTITY_REACH_MODIFIER_ID = UUID.fromString("a1c7f18c-62bb-4b48-9f64-9f1ad5e8ad62");
-    private static final UUID BLOCK_REACH_MODIFIER_ID = UUID.fromString("f2fb59f5-bd47-461d-95bc-aed79b094848");
-    private static final UUID MAIN_HAND_ARMOR_MODIFIER_ID = UUID.fromString("f51354a1-4264-46a3-8bdb-381f4037c529");
-    private static final UUID MAIN_HAND_ARMOR_TOUGHNESS_MODIFIER_ID = UUID.fromString("5e562251-1933-4065-8ad6-a7e54050d6e2");
-    private static final UUID OFF_HAND_ARMOR_MODIFIER_ID = UUID.fromString("d58fd08c-160a-45ac-a7a1-c68540acc1c0");
-    private static final UUID OFF_HAND_ARMOR_TOUGHNESS_MODIFIER_ID = UUID.fromString("1f29b9f5-281c-4af2-82bf-cfe5d2976ab3");
-
-    private final Multimap<Attribute, AttributeModifier> mainHandModifiers;
-    private final Multimap<Attribute, AttributeModifier> offHandModifiers;
+    private static final ResourceLocation ENTITY_REACH_MODIFIER_ID = id("dust_light_blade_entity_reach");
+    private static final ResourceLocation BLOCK_REACH_MODIFIER_ID = id("dust_light_blade_block_reach");
+    private static final ResourceLocation MAIN_HAND_ARMOR_MODIFIER_ID = id("dust_light_blade_main_hand_armor");
+    private static final ResourceLocation MAIN_HAND_ARMOR_TOUGHNESS_MODIFIER_ID = id("dust_light_blade_main_hand_armor_toughness");
+    private static final ResourceLocation OFF_HAND_ARMOR_MODIFIER_ID = id("dust_light_blade_off_hand_armor");
+    private static final ResourceLocation OFF_HAND_ARMOR_TOUGHNESS_MODIFIER_ID = id("dust_light_blade_off_hand_armor_toughness");
 
     public DustLightBladeItem(@NotNull Item.Properties properties) {
-        super(ModTiers.DUSTLIGHT_BLADE, 5, -2.4F, properties.fireResistant());
-
-        ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.put(Attributes.ATTACK_DAMAGE,
-                new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", ATTACK_DAMAGE, AttributeModifier.Operation.ADDITION));
-        builder.put(Attributes.ATTACK_SPEED,
-                new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", ATTACK_SPEED, AttributeModifier.Operation.ADDITION));
-        builder.put(ForgeMod.ENTITY_REACH.get(),
-                new AttributeModifier(ENTITY_REACH_MODIFIER_ID, "Dust Light Blade Entity Reach", REACH_BOOST, AttributeModifier.Operation.ADDITION));
-        builder.put(ForgeMod.BLOCK_REACH.get(),
-                new AttributeModifier(BLOCK_REACH_MODIFIER_ID, "Dust Light Blade Block Reach", REACH_BOOST, AttributeModifier.Operation.ADDITION));
-        addHeldArmorModifiers(builder, MAIN_HAND_ARMOR_MODIFIER_ID, MAIN_HAND_ARMOR_TOUGHNESS_MODIFIER_ID);
-        this.mainHandModifiers = builder.build();
-
-        ImmutableMultimap.Builder<Attribute, AttributeModifier> offHandBuilder = ImmutableMultimap.builder();
-        addHeldArmorModifiers(offHandBuilder, OFF_HAND_ARMOR_MODIFIER_ID, OFF_HAND_ARMOR_TOUGHNESS_MODIFIER_ID);
-        this.offHandModifiers = offHandBuilder.build();
+        super(ModTiers.DUSTLIGHT_BLADE, properties.fireResistant().attributes(createAttributeModifiers()));
     }
 
-    @Override
-    public @NotNull Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(@NotNull EquipmentSlot equipmentSlot) {
-        if (equipmentSlot == EquipmentSlot.MAINHAND) {
-            return this.mainHandModifiers;
-        }
-        if (equipmentSlot == EquipmentSlot.OFFHAND) {
-            return this.offHandModifiers;
-        }
-        return super.getDefaultAttributeModifiers(equipmentSlot);
+    private static @NotNull ResourceLocation id(@NotNull String path) {
+        return ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, path);
     }
 
-    private static void addHeldArmorModifiers(@NotNull ImmutableMultimap.Builder<Attribute, AttributeModifier> builder, @NotNull UUID armorId, @NotNull UUID toughnessId) {
-        builder.put(Attributes.ARMOR,
-                new AttributeModifier(armorId, "Dust Light Blade Armor", ARMOR_BOOST, AttributeModifier.Operation.ADDITION));
-        builder.put(Attributes.ARMOR_TOUGHNESS,
-                new AttributeModifier(toughnessId, "Dust Light Blade Armor Toughness", ARMOR_TOUGHNESS_BOOST, AttributeModifier.Operation.ADDITION));
+    private static @NotNull ItemAttributeModifiers createAttributeModifiers() {
+        return ItemAttributeModifiers.builder()
+                .add(Attributes.ATTACK_DAMAGE,
+                        new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, ATTACK_DAMAGE, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED,
+                        new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, ATTACK_SPEED, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ENTITY_INTERACTION_RANGE,
+                        new AttributeModifier(ENTITY_REACH_MODIFIER_ID, REACH_BOOST, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.BLOCK_INTERACTION_RANGE,
+                        new AttributeModifier(BLOCK_REACH_MODIFIER_ID, REACH_BOOST, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ARMOR,
+                        new AttributeModifier(MAIN_HAND_ARMOR_MODIFIER_ID, ARMOR_BOOST, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ARMOR_TOUGHNESS,
+                        new AttributeModifier(MAIN_HAND_ARMOR_TOUGHNESS_MODIFIER_ID, ARMOR_TOUGHNESS_BOOST, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ARMOR,
+                        new AttributeModifier(OFF_HAND_ARMOR_MODIFIER_ID, ARMOR_BOOST, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.OFFHAND)
+                .add(Attributes.ARMOR_TOUGHNESS,
+                        new AttributeModifier(OFF_HAND_ARMOR_TOUGHNESS_MODIFIER_ID, ARMOR_TOUGHNESS_BOOST, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.OFFHAND)
+                .build();
     }
 
     @Override
@@ -119,14 +114,14 @@ public class DustLightBladeItem extends SwordItem {
                 level.playSound(null, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 1.0F, 1.0F);
                 spawnDualSlashParticles(serverLevel, player);
-                mainHandStack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(InteractionHand.MAIN_HAND));
-                offHandStack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(InteractionHand.OFF_HAND));
+                mainHandStack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+                offHandStack.hurtAndBreak(1, player, EquipmentSlot.OFFHAND);
             } else {
                 performSlash(serverLevel, player, stack);
                 level.playSound(null, player.getX(), player.getY(), player.getZ(),
                         ModSoundEvents.DUST_LIGHT_BLADE_SLASH.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
                 spawnSlashParticles(serverLevel, player);
-                stack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(hand));
+                stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             }
             player.getCooldowns().addCooldown(this, SLASH_COOLDOWN_TICKS);
         }
@@ -148,10 +143,10 @@ public class DustLightBladeItem extends SwordItem {
                 target -> isValidSlashTarget(player, target, look));
 
         for (LivingEntity target : targets) {
-            float damage = calculateSlashDamage(stack, target);
-            if (target.hurt(player.damageSources().playerAttack(player), damage)) {
-                EnchantmentHelper.doPostHurtEffects(target, player);
-                EnchantmentHelper.doPostDamageEffects(player, target);
+            var damageSource = player.damageSources().playerAttack(player);
+            float damage = calculateSlashDamage(level, player, stack, target);
+            if (target.hurt(damageSource, damage)) {
+                EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, damageSource, stack);
             }
         }
     }
@@ -162,10 +157,11 @@ public class DustLightBladeItem extends SwordItem {
                 target -> isValidDualSlashTarget(player, target));
 
         for (LivingEntity target : targets) {
-            float damage = calculateDualSlashDamage(mainHandStack, offHandStack, target);
-            if (target.hurt(player.damageSources().playerAttack(player), damage)) {
-                EnchantmentHelper.doPostHurtEffects(target, player);
-                EnchantmentHelper.doPostDamageEffects(player, target);
+            var damageSource = player.damageSources().playerAttack(player);
+            float damage = calculateDualSlashDamage(level, player, mainHandStack, offHandStack, target);
+            if (target.hurt(damageSource, damage)) {
+                EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, damageSource, mainHandStack);
+                EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, damageSource, offHandStack);
             }
         }
     }
@@ -203,15 +199,16 @@ public class DustLightBladeItem extends SwordItem {
                 && Math.abs(offset.y) <= DUAL_SLASH_VERTICAL_RANGE + target.getBbHeight();
     }
 
-    private float calculateSlashDamage(@NotNull ItemStack stack, @NotNull LivingEntity target) {
-        return (DISPLAYED_ATTACK_DAMAGE + EnchantmentHelper.getDamageBonus(stack, target.getMobType())) * SLASH_DAMAGE_MULTIPLIER;
+    private float calculateSlashDamage(@NotNull ServerLevel level, @NotNull Player player, @NotNull ItemStack stack, @NotNull LivingEntity target) {
+        float baseDamage = DISPLAYED_ATTACK_DAMAGE * SLASH_DAMAGE_MULTIPLIER;
+        return EnchantmentHelper.modifyDamage(level, stack, target, player.damageSources().playerAttack(player), baseDamage);
     }
 
-    private float calculateDualSlashDamage(@NotNull ItemStack mainHandStack, @NotNull ItemStack offHandStack, @NotNull LivingEntity target) {
-        return DISPLAYED_ATTACK_DAMAGE
-                + DISPLAYED_ATTACK_DAMAGE
-                + EnchantmentHelper.getDamageBonus(mainHandStack, target.getMobType())
-                + EnchantmentHelper.getDamageBonus(offHandStack, target.getMobType());
+    private float calculateDualSlashDamage(@NotNull ServerLevel level, @NotNull Player player, @NotNull ItemStack mainHandStack, @NotNull ItemStack offHandStack, @NotNull LivingEntity target) {
+        var damageSource = player.damageSources().playerAttack(player);
+        float mainHandDamage = EnchantmentHelper.modifyDamage(level, mainHandStack, target, damageSource, DISPLAYED_ATTACK_DAMAGE);
+        float offHandDamage = EnchantmentHelper.modifyDamage(level, offHandStack, target, damageSource, DISPLAYED_ATTACK_DAMAGE);
+        return mainHandDamage + offHandDamage;
     }
 
     private void spawnSlashParticles(@NotNull ServerLevel level, @NotNull Player player) {
@@ -320,3 +317,5 @@ public class DustLightBladeItem extends SwordItem {
         }
     }
 }
+
+

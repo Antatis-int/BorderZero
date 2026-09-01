@@ -2,14 +2,16 @@ package com.antatis.borderzero.client;
 
 import com.antatis.borderzero.item.PrototypeShieldProjectorItem;
 import com.antatis.borderzero.shield.LyraPrototypeShieldStatus;
+import com.antatis.borderzero.shield.NanoShieldStatus;
 import com.antatis.borderzero.shield.PrototypeShieldLogic;
+import com.antatis.borderzero.util.ItemStackDataHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.Optional;
@@ -26,6 +28,8 @@ public final class PrototypeShieldProjectorHudOverlay {
     private static final int FILL_COLOR = 0xFF66E8FF;
     private static final int LYRA_FILL_COLOR = 0xFFC266FF;
     private static final int LYRA_TEXT_COLOR = 0xFFE7C8FF;
+    private static final int NANO_FILL_COLOR = 0xFFAEB8BB;
+    private static final int NANO_TEXT_COLOR = 0xFFCDD5D7;
     private static final int FLASH_FILL_COLOR = 0xFFFFFFFF;
     private static final int TEXT_COLOR = 0xFFCCF8FF;
     private static final int SHADOW_COLOR = 0x66000000;
@@ -39,8 +43,10 @@ public final class PrototypeShieldProjectorHudOverlay {
     private static int projectorFlashTicks;
     private static float lastLyraShield = -1.0F;
     private static int lyraFlashTicks;
+    private static float lastNanoShield = -1.0F;
+    private static int nanoFlashTicks;
 
-    public static final IGuiOverlay OVERLAY = (gui, guiGraphics, partialTick, screenWidth, screenHeight) -> {
+    public static final LayeredDraw.Layer OVERLAY = (guiGraphics, deltaTracker) -> {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
         if (player == null || minecraft.level == null || minecraft.options.hideGui) {
@@ -50,13 +56,15 @@ public final class PrototypeShieldProjectorHudOverlay {
 
         Optional<ItemStack> projector = findProjector(player);
         boolean showLyra = LyraPrototypeShieldStatus.isClientEnabled();
-        if (projector.isEmpty() && !showLyra) {
+        boolean showNano = NanoShieldStatus.isClientEnabled();
+        if (projector.isEmpty() && !showLyra && !showNano) {
             resetFlashState();
             return;
         }
 
         Font font = minecraft.font;
         int x = LEFT_MARGIN;
+        int screenHeight = minecraft.getWindow().getGuiScaledHeight();
         int y = screenHeight - BOTTOM_MARGIN;
         long gameTime = minecraft.level.getGameTime();
 
@@ -69,7 +77,8 @@ public final class PrototypeShieldProjectorHudOverlay {
             int shield = Math.round(shieldValue);
             int maxShield = Math.round(PrototypeShieldProjectorItem.MAX_SHIELD);
             String text = getProjectorShieldText(stack, gameTime, shield, maxShield);
-            drawShieldBar(guiGraphics, font, text, shieldValue, x, y, FILL_COLOR, TEXT_COLOR, projectorFlashTicks);
+            drawShieldBar(guiGraphics, font, text, shieldValue, PrototypeShieldProjectorItem.MAX_SHIELD,
+                    x, y, FILL_COLOR, TEXT_COLOR, projectorFlashTicks);
             y += BAR_HEIGHT + ROW_GAP;
         } else {
             lastProjectorShield = -1.0F;
@@ -84,10 +93,25 @@ public final class PrototypeShieldProjectorHudOverlay {
             int shield = Math.round(shieldValue);
             int maxShield = Math.round(PrototypeShieldLogic.MAX_SHIELD);
             String text = getLyraShieldText(gameTime, shield, maxShield);
-            drawShieldBar(guiGraphics, font, text, shieldValue, x, y, LYRA_FILL_COLOR, LYRA_TEXT_COLOR, lyraFlashTicks);
+            drawShieldBar(guiGraphics, font, text, shieldValue, PrototypeShieldLogic.MAX_SHIELD,
+                    x, y, LYRA_FILL_COLOR, LYRA_TEXT_COLOR, lyraFlashTicks);
+            y += BAR_HEIGHT + ROW_GAP;
         } else {
             lastLyraShield = -1.0F;
             lyraFlashTicks = 0;
+        }
+
+        if (showNano) {
+            float shieldValue = NanoShieldStatus.getClientShieldValue();
+            nanoFlashTicks = updateFlash(shieldValue, lastNanoShield, nanoFlashTicks);
+            lastNanoShield = shieldValue;
+
+            String text = getNanoShieldText(gameTime, shieldValue);
+            drawShieldBar(guiGraphics, font, text, shieldValue, NanoShieldStatus.MAX_SHIELD,
+                    x, y, NANO_FILL_COLOR, NANO_TEXT_COLOR, nanoFlashTicks);
+        } else {
+            lastNanoShield = -1.0F;
+            nanoFlashTicks = 0;
         }
     };
 
@@ -96,7 +120,6 @@ public final class PrototypeShieldProjectorHudOverlay {
 
     private static @NotNull Optional<ItemStack> findProjector(@NotNull Player player) {
         return CuriosApi.getCuriosInventory(player)
-                .resolve()
                 .flatMap(handler -> handler.findFirstCurio(
                         stack -> stack.getItem() instanceof PrototypeShieldProjectorItem
                 ))
@@ -116,11 +139,11 @@ public final class PrototypeShieldProjectorHudOverlay {
     }
 
     private static @NotNull String getProjectorShieldText(@NotNull ItemStack stack, long gameTime, int shield, int maxShield) {
-        if (shield > 0 || !stack.hasTag()) {
+        if (shield > 0 || !ItemStackDataHelper.hasCustomData(stack)) {
             return shield + " / " + maxShield;
         }
 
-        long depletedUntil = stack.getTag().getLong(PrototypeShieldProjectorItem.DEPLETED_UNTIL_TAG);
+        long depletedUntil = ItemStackDataHelper.getLong(stack, PrototypeShieldProjectorItem.DEPLETED_UNTIL_TAG);
         long remainingTicks = depletedUntil - gameTime;
         if (remainingTicks <= 0L) {
             return shield + " / " + maxShield;
@@ -144,18 +167,43 @@ public final class PrototypeShieldProjectorHudOverlay {
         return shield + " / " + maxShield + "  " + remainingSeconds + "s";
     }
 
+    private static @NotNull String getNanoShieldText(long gameTime, float shieldValue) {
+        String shield = formatShieldValue(shieldValue);
+        String maxShield = formatShieldValue(NanoShieldStatus.MAX_SHIELD);
+        if (shieldValue > 0.0F) {
+            return shield + " / " + maxShield;
+        }
+
+        long remainingTicks = NanoShieldStatus.getClientDepletedUntil() - gameTime;
+        if (remainingTicks <= 0L) {
+            return shield + " / " + maxShield;
+        }
+
+        long remainingSeconds = (remainingTicks + 19L) / 20L;
+        return shield + " / " + maxShield + "  " + remainingSeconds + "s";
+    }
+
+    private static @NotNull String formatShieldValue(float value) {
+        if (Math.abs(value - Math.round(value)) < 0.001F) {
+            return Integer.toString(Math.round(value));
+        }
+
+        return String.format(java.util.Locale.ROOT, "%.1f", value);
+    }
+
     private static void drawShieldBar(
             @NotNull GuiGraphics guiGraphics,
             @NotNull Font font,
             @NotNull String text,
             float shieldValue,
+            float maxShieldValue,
             int x,
             int y,
             int fillColor,
             int textColor,
             int flashTicks
     ) {
-        float ratio = Mth.clamp(shieldValue / PrototypeShieldLogic.MAX_SHIELD, 0.0F, 1.0F);
+        float ratio = Mth.clamp(shieldValue / maxShieldValue, 0.0F, 1.0F);
         int innerWidth = BAR_WIDTH - 2;
         int fillWidth = Math.round(innerWidth * ratio);
         int visibleFillColor = isFlashVisible(flashTicks) ? FLASH_FILL_COLOR : fillColor;
@@ -186,5 +234,8 @@ public final class PrototypeShieldProjectorHudOverlay {
         projectorFlashTicks = 0;
         lastLyraShield = -1.0F;
         lyraFlashTicks = 0;
+        lastNanoShield = -1.0F;
+        nanoFlashTicks = 0;
     }
 }
+

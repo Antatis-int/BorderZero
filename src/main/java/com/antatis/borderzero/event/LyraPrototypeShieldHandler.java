@@ -10,10 +10,8 @@ import com.antatis.borderzero.shield.LyraPrototypeShieldStatus;
 import com.antatis.borderzero.shield.PrototypeShieldLogic;
 import com.antatis.borderzero.shield.PrototypeShieldState;
 import com.antatis.borderzero.shield.SelfConsumedEffectAllowlist;
-import io.github.edwinmindcraft.origins.api.capabilities.IOriginContainer;
-import io.github.edwinmindcraft.origins.api.origin.Origin;
-import io.github.edwinmindcraft.origins.api.origin.OriginLayer;
-import io.github.edwinmindcraft.origins.api.registry.OriginsDynamicRegistries;
+import com.cyberday1.neoorigins.attachment.OriginAttachments;
+import com.cyberday1.neoorigins.attachment.PlayerOriginData;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -26,15 +24,18 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingBreatheEvent;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
 
@@ -58,14 +59,9 @@ public class LyraPrototypeShieldHandler {
             ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID + "_origins", "lyra_minus_one.energy_shield_electric_leak");
     private static final SoundEvent ELECTRIC_LEAK_SOUND_EVENT =
             SoundEvent.createVariableRangeEvent(ELECTRIC_LEAK_SOUND);
-    private static final ResourceKey<OriginLayer> ORIGIN_LAYER = ResourceKey.create(
-            OriginsDynamicRegistries.LAYERS_REGISTRY,
-            ResourceLocation.fromNamespaceAndPath("origins", "origin")
-    );
-    private static final ResourceKey<Origin> LYRA_MINUS_ONE_ORIGIN = ResourceKey.create(
-            OriginsDynamicRegistries.ORIGINS_REGISTRY,
-            ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID + "_origins", "lyra_minus_one")
-    );
+    private static final ResourceLocation ORIGIN_LAYER = ResourceLocation.fromNamespaceAndPath("neoorigins", "origin");
+    private static final ResourceLocation LYRA_MINUS_ONE_ORIGIN =
+            ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID + "_origins", "lyra_minus_one");
 
     @SubscribeEvent
     public void registerCommands(@NotNull RegisterCommandsEvent event) {
@@ -84,12 +80,12 @@ public class LyraPrototypeShieldHandler {
     }
 
     @SubscribeEvent
-    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) {
+    public void onPlayerTick(@NotNull PlayerTickEvent.Post event) {
+        if (event.getEntity().level().isClientSide) {
             return;
         }
 
-        if (!(event.player instanceof ServerPlayer player)) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
 
@@ -125,7 +121,7 @@ public class LyraPrototypeShieldHandler {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onLivingAttack(@NotNull LivingAttackEvent event) {
+    public void onLivingAttack(@NotNull LivingIncomingDamageEvent event) {
         if (event.isCanceled() || event.getAmount() <= 0.0F) {
             return;
         }
@@ -212,7 +208,7 @@ public class LyraPrototypeShieldHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onMobEffectApplicable(@NotNull MobEffectEvent.Applicable event) {
-        if (event.getEffectInstance().getEffect().getCategory() != MobEffectCategory.HARMFUL) {
+        if (event.getEffectInstance().getEffect().value().getCategory() != MobEffectCategory.HARMFUL) {
             return;
         }
 
@@ -229,7 +225,7 @@ public class LyraPrototypeShieldHandler {
 
         LyraPrototypeShieldStatus.setLyra(player.getUUID(), true);
         if (hasAnyActiveShield(player, findProjector(player), lyraState(player))) {
-            event.setResult(Event.Result.DENY);
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
     }
 
@@ -310,13 +306,52 @@ public class LyraPrototypeShieldHandler {
         return 1;
     }
 
+    public static boolean restoreLyraShieldFromNanoStorm(@NotNull ServerPlayer player, float amount, long gameTime) {
+        if (!isLyra(player)) {
+            return false;
+        }
+
+        PrototypeShieldState state = lyraState(player);
+        boolean restored = PrototypeShieldLogic.restoreShield(state, amount, PrototypeShieldLogic.MAX_SHIELD, gameTime);
+        if (!restored) {
+            return false;
+        }
+
+        syncLyraBarrierResource(player, state);
+        ModNetworking.sendLyraShieldSync(player, true, PrototypeShieldLogic.getShieldValue(state), state.getDepletedUntil());
+        return true;
+    }
+
+    public static @NotNull PrototypeShieldLogic.AbsorbResult damageLyraShieldFromNanoStorm(
+            @NotNull ServerPlayer player,
+            float amount,
+            long gameTime
+    ) {
+        if (!isLyra(player)) {
+            return new PrototypeShieldLogic.AbsorbResult(amount, false, false);
+        }
+
+        PrototypeShieldState state = lyraState(player);
+        PrototypeShieldLogic.AbsorbResult result = PrototypeShieldLogic.absorbDamage(
+                state,
+                amount,
+                gameTime,
+                LYRA_DEPLETED_RECOVERY_TICKS
+        );
+        if (result.consumed()) {
+            playLayerSound(player, result);
+            syncLyraBarrierResource(player, state);
+            ModNetworking.sendLyraShieldSync(player, true, PrototypeShieldLogic.getShieldValue(state), state.getDepletedUntil());
+        }
+        return result;
+    }
+
     private static @NotNull PrototypeShieldState lyraState(@NotNull LivingEntity entity) {
         return new EntityPrototypeShieldState(entity, LYRA_SHIELD_TAG_PREFIX);
     }
 
     private static @NotNull Optional<SlotResult> findProjector(@NotNull LivingEntity entity) {
         return CuriosApi.getCuriosInventory(entity)
-                .resolve()
                 .flatMap(handler -> handler.findFirstCurio(
                         stack -> stack.getItem() instanceof PrototypeShieldProjectorItem
                 ));
@@ -420,8 +455,14 @@ public class LyraPrototypeShieldHandler {
     }
 
     private static boolean isLyra(@NotNull ServerPlayer player) {
-        return IOriginContainer.get(player)
-                .map(container -> LYRA_MINUS_ONE_ORIGIN.equals(container.getOrigin(ORIGIN_LAYER)))
-                .orElse(false);
+        PlayerOriginData originData = player.getData(OriginAttachments.originData());
+        if (originData == null) {
+            return false;
+        }
+
+        ResourceLocation origin = originData.getOrigin(ORIGIN_LAYER);
+        return origin != null && LYRA_MINUS_ONE_ORIGIN.equals(origin);
     }
 }
+
+

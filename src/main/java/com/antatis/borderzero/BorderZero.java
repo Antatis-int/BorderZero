@@ -21,6 +21,8 @@ import com.antatis.borderzero.registry.ModStructureTypes;
 import com.antatis.borderzero.network.ModNetworking;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.EnchantedBookItem;
@@ -29,18 +31,18 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.ModContainer;
 import org.slf4j.Logger;
 
 import java.util.Map;
@@ -56,11 +58,10 @@ public class BorderZero
     private static final Logger LOGGER = LogUtils.getLogger();
 
 
-    public BorderZero(@NotNull FMLJavaModLoadingContext context)
+    public BorderZero(@NotNull IEventBus modEventBus, @NotNull ModContainer modContainer)
     {
-        IEventBus modEventBus = context.getModEventBus();
-
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(ModNetworking::register);
 
         ModBlocks.register(modEventBus);
 
@@ -94,16 +95,16 @@ public class BorderZero
 
         ModEvents.registerModBusEvents(modEventBus);
 
-        ModEvents.registerForgeEvents(MinecraftForge.EVENT_BUS);
+        ModEvents.registerForgeEvents(NeoForge.EVENT_BUS);
 
         // Register ourselves for server and other game events we are interested in
-        MinecraftForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.register(this);
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
 
-        // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
-        context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        // Register our mod's config so NeoForge can create and load the file for us
+        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 
     private void commonSetup(@NotNull final FMLCommonSetupEvent event)
@@ -111,13 +112,12 @@ public class BorderZero
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
         event.enqueueWork(() -> {
-            ModNetworking.register();
             ModRegistryChecks.verifyRequiredEntries();
             ModDispenserBehaviors.register();
         });
 
         if (Config.logDirtBlock)
-            LOGGER.info("DIRT BLOCK >> {}", ForgeRegistries.BLOCKS.getKey(Blocks.DIRT));
+            LOGGER.info("DIRT BLOCK >> {}", BuiltInRegistries.BLOCK.getKey(Blocks.DIRT));
 
         LOGGER.info(Config.magicNumberIntroduction + Config.magicNumber);
 
@@ -138,31 +138,16 @@ public class BorderZero
             event.accept(ModRegistryChecks.requirePresent(ModItems.DUSTLIGHT_BOOTS));
         }
 
-        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS && !hasOriginLockingBook(event))
-        {
-            event.accept(
-                    EnchantedBookItem.createForEnchantment(new EnchantmentInstance(
-                            ModEnchantments.ORIGIN_LOCKING.get(),
-                            ModEnchantments.ORIGIN_LOCKING.get().getMaxLevel()
-                    )),
-                    CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
-            );
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS && !hasOriginLockingBook(event)) {
+            // Origin Locking is data-driven in 1.21.1; re-add its creative book with the enchantment JSON migration.
         }
     }
 
     private static boolean hasOriginLockingBook(@NotNull BuildCreativeModeTabContentsEvent event)
     {
-        for (Map.Entry<ItemStack, CreativeModeTab.TabVisibility> entry : event.getEntries())
-        {
-            ItemStack stack = entry.getKey();
-            if (stack.is(Items.ENCHANTED_BOOK)
-                    && EnchantmentHelper.getEnchantments(stack).containsKey(ModEnchantments.ORIGIN_LOCKING.get()))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return event.getSearchEntries().stream()
+                .anyMatch(stack -> stack.is(Items.ENCHANTED_BOOK)
+                        && ModEnchantments.has(stack, ModEnchantments.ORIGIN_LOCKING));
     }
 
     // You can use SubscribeEvent and let the Event Bus discover methods to call
@@ -174,7 +159,7 @@ public class BorderZero
     }
 
     // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
-    @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
     public static class ClientModEvents
     {
         @SubscribeEvent
@@ -186,3 +171,6 @@ public class BorderZero
         }
     }
 }
+
+
+

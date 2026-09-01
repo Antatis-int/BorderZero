@@ -19,8 +19,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -43,12 +46,8 @@ public class VoidFallTeleportHandler {
     private static final String VOID_ESCAPE_COOLDOWN_TAG = "BorderZeroVoidEscapeCooldown";
 
     @SubscribeEvent
-    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
-
-        Player player = event.player;
+    public void onPlayerTick(@NotNull PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
 
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
@@ -209,3 +208,5 @@ public class VoidFallTeleportHandler {
         return hasSolidGround && feetClear && headClear && noLiquid;
     }
 }
+
+

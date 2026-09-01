@@ -2,7 +2,9 @@ package com.antatis.borderzero.enchantment;
 
 import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.registry.ModEnchantments;
+import com.antatis.borderzero.util.ItemStackDataHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
 
@@ -21,8 +23,8 @@ public final class OriginLockingHelper {
 
     public static boolean shouldBind(@NotNull ItemStack stack) {
         return !stack.isEmpty()
-                && stack.getEnchantmentLevel(ModEnchantments.ORIGIN_LOCKING.get()) > 0
-                && stack.getEnchantmentLevel(Enchantments.VANISHING_CURSE) <= 0;
+                && ModEnchantments.getLevel(stack, ModEnchantments.ORIGIN_LOCKING) > 0
+                && ModEnchantments.getLevel(stack, Enchantments.VANISHING_CURSE) <= 0;
     }
 
     public static boolean stampGuard(@NotNull ItemStack stack, @NotNull UUID owner, int slot) {
@@ -30,7 +32,8 @@ public final class OriginLockingHelper {
             return clearGuard(stack);
         }
 
-        CompoundTag guardTag = stack.getOrCreateTagElement(GUARD_TAG);
+        CompoundTag tag = ItemStackDataHelper.copyTag(stack);
+        CompoundTag guardTag = tag.contains(GUARD_TAG, Tag.TAG_COMPOUND) ? tag.getCompound(GUARD_TAG) : new CompoundTag();
         boolean changed = false;
 
         if (!guardTag.hasUUID(ID_TAG)) {
@@ -48,6 +51,11 @@ public final class OriginLockingHelper {
             changed = true;
         }
 
+        if (changed) {
+            CompoundTag updatedGuardTag = guardTag.copy();
+            ItemStackDataHelper.update(stack, customData -> customData.put(GUARD_TAG, updatedGuardTag));
+        }
+
         return changed;
     }
 
@@ -56,37 +64,34 @@ public final class OriginLockingHelper {
             return clearGuard(stack);
         }
 
-        CompoundTag guardTag = stack.getOrCreateTagElement(GUARD_TAG);
+        CompoundTag guardTag = new CompoundTag();
         guardTag.putUUID(ID_TAG, UUID.randomUUID());
         guardTag.putUUID(OWNER_TAG, owner);
         guardTag.putInt(SLOT_TAG, slot);
+        ItemStackDataHelper.update(stack, customData -> customData.put(GUARD_TAG, guardTag.copy()));
         return true;
     }
 
     public static boolean clearGuard(@NotNull ItemStack stack) {
-        if (stack.isEmpty() || !stack.hasTag()) {
+        if (stack.isEmpty() || !ItemStackDataHelper.hasCustomData(stack)) {
             return false;
         }
 
-        CompoundTag tag = stack.getTag();
-        if (tag == null || !tag.contains(GUARD_TAG)) {
+        if (!ItemStackDataHelper.contains(stack, GUARD_TAG)) {
             return false;
         }
 
-        tag.remove(GUARD_TAG);
-        if (tag.isEmpty()) {
-            stack.setTag(null);
-        }
+        ItemStackDataHelper.remove(stack, GUARD_TAG);
         return true;
     }
 
     public static @Nullable GuardInfo readGuard(@NotNull ItemStack stack) {
-        if (!shouldBind(stack) || !stack.hasTag()) {
+        if (!shouldBind(stack) || !ItemStackDataHelper.hasCustomData(stack)) {
             return null;
         }
 
-        CompoundTag tag = stack.getTag();
-        if (tag == null || !tag.contains(GUARD_TAG, CompoundTag.TAG_COMPOUND)) {
+        CompoundTag tag = ItemStackDataHelper.copyTag(stack);
+        if (!tag.contains(GUARD_TAG, Tag.TAG_COMPOUND)) {
             return null;
         }
 

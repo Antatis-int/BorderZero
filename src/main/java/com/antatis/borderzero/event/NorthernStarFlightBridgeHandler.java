@@ -1,17 +1,18 @@
 package com.antatis.borderzero.event;
 
 import com.antatis.borderzero.BorderZero;
-import io.github.edwinmindcraft.origins.api.capabilities.IOriginContainer;
-import io.github.edwinmindcraft.origins.api.origin.Origin;
-import io.github.edwinmindcraft.origins.api.origin.OriginLayer;
-import io.github.edwinmindcraft.origins.api.registry.OriginsDynamicRegistries;
+import com.cyberday1.neoorigins.attachment.OriginAttachments;
+import com.cyberday1.neoorigins.attachment.PlayerOriginData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Abilities;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -24,14 +25,9 @@ public class NorthernStarFlightBridgeHandler {
     private static final String FLIGHT_PULSE_TAG = "bzo_northern_star_flight";
     private static final int PULSE_VALID_TICKS = 30;
     private static final int RESYNC_TICKS = 40;
-    private static final ResourceKey<OriginLayer> ORIGIN_LAYER = ResourceKey.create(
-            OriginsDynamicRegistries.LAYERS_REGISTRY,
-            ResourceLocation.fromNamespaceAndPath("origins", "origin")
-    );
-    private static final ResourceKey<Origin> NORTHERN_STAR_ORIGIN = ResourceKey.create(
-            OriginsDynamicRegistries.ORIGINS_REGISTRY,
-            ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID + "_origins", "northern_star")
-    );
+    private static final ResourceLocation ORIGIN_LAYER = ResourceLocation.fromNamespaceAndPath("neoorigins", "origin");
+    private static final ResourceLocation NORTHERN_STAR_ORIGIN =
+            ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID + "_origins", "northern_star");
 
     private final Map<UUID, Integer> lastPulseTicks = new HashMap<>();
     private final Map<UUID, Integer> resyncTicks = new HashMap<>();
@@ -39,12 +35,12 @@ public class NorthernStarFlightBridgeHandler {
     private final Set<UUID> pendingAbilitySync = new HashSet<>();
 
     @SubscribeEvent
-    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) {
+    public void onPlayerTick(@NotNull PlayerTickEvent.Post event) {
+        if (event.getEntity().level().isClientSide) {
             return;
         }
 
-        if (!(event.player instanceof ServerPlayer player)) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
 
@@ -120,9 +116,13 @@ public class NorthernStarFlightBridgeHandler {
     }
 
     private static boolean isNorthernStar(@NotNull ServerPlayer player) {
-        return IOriginContainer.get(player)
-                .map(container -> NORTHERN_STAR_ORIGIN.equals(container.getOrigin(ORIGIN_LAYER)))
-                .orElse(false);
+        PlayerOriginData originData = player.getData(OriginAttachments.originData());
+        if (originData == null) {
+            return false;
+        }
+
+        ResourceLocation origin = originData.getOrigin(ORIGIN_LAYER);
+        return origin != null && NORTHERN_STAR_ORIGIN.equals(origin);
     }
 
     private void grantFlight(@NotNull ServerPlayer player, boolean forceSync) {
@@ -170,3 +170,5 @@ public class NorthernStarFlightBridgeHandler {
         }
     }
 }
+
+

@@ -6,9 +6,9 @@
 //import net.minecraft.tags.BlockTags;
 //import net.minecraft.util.valueproviders.UniformInt;
 //import net.minecraft.world.level.dimension.DimensionType;
-//import net.minecraftforge.eventbus.api.IEventBus;
-//import net.minecraftforge.registries.DeferredRegister;
-//import net.minecraftforge.registries.RegistryObject;
+//import net.neoforged.bus.api.IEventBus;
+//import net.neoforged.neoforge.registries.DeferredRegister;
+//import net.neoforged.neoforge.registries.RegistryObject;
 //
 //import java.util.OptionalLong;
 //
@@ -41,3 +41,5 @@
 //        DIMENSION_TYPES.register(eventBus);
 //    }
 //}
+
+

@@ -13,9 +13,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,7 +44,7 @@ public class DustlightArmorSetRetaliationHandler {
     private final List<PendingRetaliation> pendingRetaliations = new ArrayList<>();
 
     @SubscribeEvent
-    public void onLivingHurt(@NotNull LivingHurtEvent event) {
+    public void onLivingHurt(@NotNull LivingIncomingDamageEvent event) {
         if (event.isCanceled() || event.getAmount() <= 0.0F) {
             return;
         }
@@ -91,8 +95,8 @@ public class DustlightArmorSetRetaliationHandler {
     }
 
     @SubscribeEvent
-    public void onServerTick(@NotNull TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || pendingRetaliations.isEmpty()) {
+    public void onServerTick(@NotNull ServerTickEvent.Post event) {
+        if (pendingRetaliations.isEmpty()) {
             return;
         }
 
@@ -249,7 +253,7 @@ public class DustlightArmorSetRetaliationHandler {
                 end,
                 ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE,
-                null
+                CollisionContext.empty()
         ));
 
         return result.getType() == HitResult.Type.MISS;
@@ -269,3 +273,5 @@ public class DustlightArmorSetRetaliationHandler {
         }
     }
 }
+
+

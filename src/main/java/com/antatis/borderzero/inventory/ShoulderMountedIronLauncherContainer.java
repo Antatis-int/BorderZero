@@ -1,9 +1,12 @@
 package com.antatis.borderzero.inventory;
 
 import com.antatis.borderzero.item.ShoulderMountedIronLauncherItem;
+import com.antatis.borderzero.util.ItemStackDataHelper;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
@@ -16,10 +19,12 @@ public class ShoulderMountedIronLauncherContainer implements Container {
     private static final int SLOT_COUNT = 6;
 
     private final ItemStack launcherStack;
+    private final HolderLookup.Provider registries;
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
 
-    public ShoulderMountedIronLauncherContainer(@NotNull ItemStack launcherStack) {
+    public ShoulderMountedIronLauncherContainer(@NotNull ItemStack launcherStack, @NotNull HolderLookup.Provider registries) {
         this.launcherStack = launcherStack;
+        this.registries = registries;
         load();
     }
 
@@ -115,8 +120,8 @@ public class ShoulderMountedIronLauncherContainer implements Container {
 
     private void load() {
         this.items.clear();
-        CompoundTag tag = this.launcherStack.getTag();
-        if (tag == null || !tag.contains(AMMO_TAG, ListTag.TAG_LIST)) {
+        CompoundTag tag = ItemStackDataHelper.copyTag(this.launcherStack);
+        if (!tag.contains(AMMO_TAG, Tag.TAG_LIST)) {
             return;
         }
 
@@ -125,7 +130,7 @@ public class ShoulderMountedIronLauncherContainer implements Container {
             CompoundTag stackTag = list.getCompound(index);
             int slot = stackTag.getByte(SLOT_TAG) & 255;
             if (slot >= 0 && slot < this.items.size()) {
-                ItemStack stack = ItemStack.of(stackTag);
+                ItemStack stack = ItemStack.parse(this.registries, stackTag).orElse(ItemStack.EMPTY);
                 if (ShoulderMountedIronLauncherItem.isSupportedAmmo(stack)) {
                     this.items.set(slot, stack);
                 }
@@ -134,23 +139,21 @@ public class ShoulderMountedIronLauncherContainer implements Container {
     }
 
     private void save() {
-        CompoundTag tag = this.launcherStack.getOrCreateTag();
         ListTag list = new ListTag();
 
         for (int slot = 0; slot < this.items.size(); slot++) {
             ItemStack stack = this.items.get(slot);
             if (!stack.isEmpty()) {
-                CompoundTag stackTag = new CompoundTag();
+                CompoundTag stackTag = (CompoundTag) stack.save(this.registries, new CompoundTag());
                 stackTag.putByte(SLOT_TAG, (byte) slot);
-                stack.save(stackTag);
                 list.add(stackTag);
             }
         }
 
         if (list.isEmpty()) {
-            tag.remove(AMMO_TAG);
+            ItemStackDataHelper.remove(this.launcherStack, AMMO_TAG);
         } else {
-            tag.put(AMMO_TAG, list);
+            ItemStackDataHelper.update(this.launcherStack, tag -> tag.put(AMMO_TAG, list));
         }
     }
 }

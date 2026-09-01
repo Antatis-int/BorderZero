@@ -2,8 +2,10 @@ package com.antatis.borderzero.world.storage;
 
 import com.antatis.borderzero.BorderZero;
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
@@ -40,13 +42,12 @@ public class OriginLockingSavedData extends SavedData {
 
     public static @NotNull OriginLockingSavedData get(@NotNull ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(
-                OriginLockingSavedData::load,
-                OriginLockingSavedData::new,
+                new SavedData.Factory<>(OriginLockingSavedData::new, OriginLockingSavedData::load),
                 DATA_ID
         );
     }
 
-    public static @NotNull OriginLockingSavedData load(@NotNull CompoundTag tag) {
+    public static @NotNull OriginLockingSavedData load(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider registries) {
         OriginLockingSavedData data = new OriginLockingSavedData();
         ListTag players = tag.getList("Players", Tag.TAG_COMPOUND);
 
@@ -73,7 +74,7 @@ public class OriginLockingSavedData extends SavedData {
     }
 
     @Override
-    public @NotNull CompoundTag save(@NotNull CompoundTag tag) {
+    public @NotNull CompoundTag save(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider registries) {
         ListTag players = new ListTag();
 
         pendingEntries.entrySet().stream()
@@ -137,7 +138,7 @@ public class OriginLockingSavedData extends SavedData {
         }
 
         try {
-            CompoundTag tag = NbtIo.readCompressed(file.toFile());
+            CompoundTag tag = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
             ListTag entries = tag.getList("Entries", Tag.TAG_COMPOUND);
             List<Entry> result = new ArrayList<>();
 
@@ -177,7 +178,7 @@ public class OriginLockingSavedData extends SavedData {
             tag.put("Entries", entryTags);
 
             Path tempFile = tempSidecarFile(file);
-            NbtIo.writeCompressed(tag, tempFile.toFile());
+            NbtIo.writeCompressed(tag, tempFile);
             moveIntoPlace(tempFile, file);
             return true;
         } catch (IOException exception) {
@@ -244,8 +245,15 @@ public class OriginLockingSavedData extends SavedData {
         private final long createdGameTime;
         private final long createdRealTime;
 
-        public Entry(@NotNull UUID transactionId, int slot, @NotNull ItemStack stack, long createdGameTime, long createdRealTime) {
-            this(transactionId, slot, stack.save(new CompoundTag()), createdGameTime, createdRealTime);
+        public Entry(
+                @NotNull UUID transactionId,
+                int slot,
+                @NotNull ItemStack stack,
+                @NotNull HolderLookup.Provider registries,
+                long createdGameTime,
+                long createdRealTime
+        ) {
+            this(transactionId, slot, (CompoundTag) stack.save(registries, new CompoundTag()), createdGameTime, createdRealTime);
         }
 
         private Entry(@NotNull UUID transactionId, int slot, @NotNull CompoundTag stackTag, long createdGameTime, long createdRealTime) {
@@ -292,8 +300,8 @@ public class OriginLockingSavedData extends SavedData {
             return slot;
         }
 
-        public @NotNull ItemStack stack() {
-            return ItemStack.of(stackTag.copy());
+        public @NotNull ItemStack stack(@NotNull HolderLookup.Provider registries) {
+            return ItemStack.parse(registries, stackTag.copy()).orElse(ItemStack.EMPTY);
         }
     }
 }

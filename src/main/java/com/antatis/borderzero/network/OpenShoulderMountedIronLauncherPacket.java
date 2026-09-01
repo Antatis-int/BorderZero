@@ -1,29 +1,36 @@
 package com.antatis.borderzero.network;
 
+import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.item.ShoulderMountedIronLauncherItem;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Supplier;
+public record OpenShoulderMountedIronLauncherPacket(InteractionHand hand) implements CustomPacketPayload {
+    public static final Type<OpenShoulderMountedIronLauncherPacket> TYPE = new Type<>(
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, "open_shoulder_mounted_iron_launcher")
+    );
+    public static final StreamCodec<RegistryFriendlyByteBuf, OpenShoulderMountedIronLauncherPacket> STREAM_CODEC =
+            StreamCodec.composite(
+                    ByteBufCodecs.VAR_INT,
+                    OpenShoulderMountedIronLauncherPacket::handId,
+                    OpenShoulderMountedIronLauncherPacket::fromHandId
+            );
 
-public record OpenShoulderMountedIronLauncherPacket(InteractionHand hand) {
-    public static void encode(@NotNull OpenShoulderMountedIronLauncherPacket packet, @NotNull FriendlyByteBuf buffer) {
-        buffer.writeEnum(packet.hand());
+    @Override
+    public @NotNull Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public static @NotNull OpenShoulderMountedIronLauncherPacket decode(@NotNull FriendlyByteBuf buffer) {
-        return new OpenShoulderMountedIronLauncherPacket(buffer.readEnum(InteractionHand.class));
-    }
-
-    public static void handle(@NotNull OpenShoulderMountedIronLauncherPacket packet, @NotNull Supplier<NetworkEvent.Context> contextSupplier) {
-        NetworkEvent.Context context = contextSupplier.get();
+    public static void handle(@NotNull OpenShoulderMountedIronLauncherPacket packet, @NotNull IPayloadContext context) {
         context.enqueueWork(() -> {
-            ServerPlayer player = context.getSender();
-            if (player == null) {
+            if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
 
@@ -32,6 +39,16 @@ public record OpenShoulderMountedIronLauncherPacket(InteractionHand hand) {
                 ShoulderMountedIronLauncherItem.openMenu(player, packet.hand());
             }
         });
-        context.setPacketHandled(true);
+    }
+
+    private int handId() {
+        return this.hand.ordinal();
+    }
+
+    private static @NotNull OpenShoulderMountedIronLauncherPacket fromHandId(int handId) {
+        InteractionHand[] hands = InteractionHand.values();
+        int index = Math.max(0, Math.min(handId, hands.length - 1));
+        return new OpenShoulderMountedIronLauncherPacket(hands[index]);
     }
 }
+

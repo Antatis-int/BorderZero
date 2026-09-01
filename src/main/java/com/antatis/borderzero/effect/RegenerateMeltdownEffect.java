@@ -2,9 +2,10 @@ package com.antatis.borderzero.effect;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.neoforged.neoforge.common.EffectCure;
 
-import java.util.List;
+import java.util.Set;
 
 import org.jetbrains.annotations.NotNull;
 public class RegenerateMeltdownEffect extends MobEffect {
@@ -13,7 +14,6 @@ public class RegenerateMeltdownEffect extends MobEffect {
     }
 
     @Override
-    public @NotNull List<ItemStack> getCurativeItems() {
-        return List.of();
+    public void fillEffectCures(@NotNull Set<EffectCure> cures, @NotNull MobEffectInstance effectInstance) {
     }
 }

@@ -5,16 +5,15 @@ import com.antatis.borderzero.registry.ModEffects;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 import org.jetbrains.annotations.NotNull;
-@Mod.EventBusSubscriber(
+@EventBusSubscriber(
         modid = BorderZero.MOD_ID,
-        bus = Mod.EventBusSubscriber.Bus.FORGE,
         value = Dist.CLIENT
 )
 public class BlackWhiteningClientEvents {
@@ -23,11 +22,7 @@ public class BlackWhiteningClientEvents {
     private static boolean blackWhiteningLoaded;
 
     @SubscribeEvent
-    public static void onClientTick(@NotNull TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
-
+    public static void onClientTick(@NotNull ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.gameRenderer == null) {
             lastCameraType = CameraType.FIRST_PERSON;
@@ -66,3 +61,5 @@ public class BlackWhiteningClientEvents {
         }
     }
 }
+
+

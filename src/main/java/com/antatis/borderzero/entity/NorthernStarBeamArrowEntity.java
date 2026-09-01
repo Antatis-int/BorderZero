@@ -15,7 +15,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
 
 public class NorthernStarBeamArrowEntity extends ShiningCrystalArrowEntity {
@@ -65,7 +65,7 @@ public class NorthernStarBeamArrowEntity extends ShiningCrystalArrowEntity {
     }
 
     @Override
-    protected @NotNull RegistryObject<SoundEvent> getBurstSound() {
+    protected @NotNull DeferredHolder<SoundEvent, SoundEvent> getBurstSound() {
         return ModSoundEvents.CHARGED_SHINING_CRYSTAL_ARROW_HIT;
     }
 
@@ -96,7 +96,7 @@ public class NorthernStarBeamArrowEntity extends ShiningCrystalArrowEntity {
 
     @Override
     protected void onBurstAffectTarget(@NotNull ServerLevel serverLevel, @NotNull LivingEntity target, @NotNull Vec3 center) {
-        target.addEffect(new MobEffectInstance(ModEffects.REGENERATE_MELTDOWN.get(), SUPPRESSION_DURATION_TICKS, 0, false, true));
+        target.addEffect(new MobEffectInstance(ModEffects.REGENERATE_MELTDOWN, SUPPRESSION_DURATION_TICKS, 0, false, true));
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, SUPPRESSION_DURATION_TICKS, 5, false, true));
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SUPPRESSION_DURATION_TICKS, 5, false, true));
         target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SUPPRESSION_DURATION_TICKS, 5, false, true));
@@ -107,3 +107,5 @@ public class NorthernStarBeamArrowEntity extends ShiningCrystalArrowEntity {
         return new ItemStack(ModItems.SHINING_CRYSTAL_ARROW.get());
     }
 }
+
+

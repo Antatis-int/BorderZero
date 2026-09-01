@@ -1,31 +1,34 @@
 package com.antatis.borderzero.network;
 
+import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.item.DustLightThrusterItem;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
-
-import java.util.function.Supplier;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import org.jetbrains.annotations.NotNull;
-public record DustLightThrusterInputPacket(boolean jumpDown) {
 
-    public static void encode(@NotNull DustLightThrusterInputPacket packet, @NotNull FriendlyByteBuf buffer) {
-        buffer.writeBoolean(packet.jumpDown());
+public record DustLightThrusterInputPacket(boolean jumpDown) implements CustomPacketPayload {
+    public static final Type<DustLightThrusterInputPacket> TYPE = new Type<>(
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, "dust_light_thruster_input")
+    );
+    public static final StreamCodec<RegistryFriendlyByteBuf, DustLightThrusterInputPacket> STREAM_CODEC =
+            StreamCodec.composite(ByteBufCodecs.BOOL, DustLightThrusterInputPacket::jumpDown, DustLightThrusterInputPacket::new);
+
+    @Override
+    public @NotNull Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
-    public static @NotNull DustLightThrusterInputPacket decode(@NotNull FriendlyByteBuf buffer) {
-        return new DustLightThrusterInputPacket(buffer.readBoolean());
-    }
-
-    public static void handle(@NotNull DustLightThrusterInputPacket packet, @NotNull Supplier<NetworkEvent.Context> contextSupplier) {
-        NetworkEvent.Context context = contextSupplier.get();
+    public static void handle(@NotNull DustLightThrusterInputPacket packet, @NotNull IPayloadContext context) {
         context.enqueueWork(() -> {
-            ServerPlayer player = context.getSender();
-            if (player != null) {
+            if (context.player() instanceof ServerPlayer player) {
                 DustLightThrusterItem.setJumpDown(player, packet.jumpDown());
             }
         });
-        context.setPacketHandled(true);
     }
 }
+

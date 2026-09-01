@@ -1,7 +1,6 @@
 {
 	"powers":[
 		"origins:fall_immunity",
-		"border_zero_origins:northern_star/astral_spirit",
 		"border_zero_origins:northern_star/blinding_light",
 		"border_zero_origins:northern_star/sober",
 		"border_zero_origins:northern_star/stellaris",
@@ -18,5 +17,8 @@
 		"border_zero_origins:northern_star/astral_charge"
 	],
 	"icon":"border_zero:northern_star",
-	"impact":3
+	"impact":3,
+	"spawn_location": {
+		"dimension": "border_zero:eternal_shining_star_plains"
+	}
 }

@@ -72,7 +72,7 @@
     "subtitles.border_zero.item.prototype_shield_projector.overload_powerdown": "护盾：过载熄灭",
     "subtitles.border_zero.item.prototype_shield_projector.recharge": "护盾：再充能",
     "subtitles.border_zero.entity.micro_vespar_star.death": "微浮星灵：死亡",
-    "subtitles.border_zero.entity.micro_vespar_star.laser_fire": "微浮星灵：发射射线",
+    "subtitles.border_zero.entity.micro_vespar_star.laser_fire": "纳米束流：发射",
     "subtitles.border_zero.block.shining_crystal_ore.burst": "烁晶矿石：迸发",
     "subtitles.border_zero.entity.shining_crystal_arrow.hit": "闪晶矢：爆散",
     "subtitles.border_zero.entity.shining_crystal_arrow_mk2.hit": "充能闪晶矢：爆散",
@@ -81,8 +81,11 @@
     "effect.border_zero.regenerate_meltdown": "再生熔毁",
     "effect.border_zero.ender_meltdown": "末影熔毁",
     "effect.border_zero.black_whitening": "黑白化",
+    "effect.border_zero.nano_rift_corrosion": "纳米裂蚀",
     "death.attack.blaster": "%1$s 在星光中湮为尘埃",
     "death.attack.blaster.player": "%1$s 在与 %2$s 的战斗中被星光湮为尘埃",
+    "death.attack.nano_erosion": "%1$s 被纳米侵蚀吞没",
+    "death.attack.nano_erosion.player": "%1$s 在与 %2$s 的战斗中被纳米侵蚀吞没",
     "advancements.border_zero.root.title": "零号边境",
     "advancements.border_zero.root.description": "在世界的夹缝之中...",
     "advancements.border_zero.key.title": "钥匙",
@@ -107,5 +110,6 @@
     "key.border_zero.open_shoulder_mounted_iron_launcher": "打开肩扛式铁制发射器",
     "tooltip.border_zero.shoulder_mounted_iron_launcher.contents_empty": "内容物：空",
     "tooltip.border_zero.shoulder_mounted_iron_launcher.contents": "内容物：",
-    "tooltip.border_zero.shoulder_mounted_iron_launcher.contents_entry": "%sx %s"
+    "tooltip.border_zero.shoulder_mounted_iron_launcher.contents_entry": "%sx %s",
+    "item.border_zero.nano_machine_race_icon": "纳米机械图标"
 }

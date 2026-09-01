@@ -9,10 +9,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -85,7 +85,14 @@ public class OriginLockingDeathHandler {
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (OriginLockingHelper.shouldBind(stack)) {
-                entries.add(new OriginLockingSavedData.Entry(transactionId, slot, stack.copy(), gameTime, realTime));
+                entries.add(new OriginLockingSavedData.Entry(
+                        transactionId,
+                        slot,
+                        stack.copy(),
+                        level.registryAccess(),
+                        gameTime,
+                        realTime
+                ));
             }
         }
 
@@ -120,7 +127,7 @@ public class OriginLockingDeathHandler {
         }
 
         for (OriginLockingSavedData.Entry entry : entries) {
-            ItemStack stack = entry.stack();
+            ItemStack stack = entry.stack(level.registryAccess());
             if (stack.isEmpty()) {
                 continue;
             }
@@ -153,3 +160,5 @@ public class OriginLockingDeathHandler {
         }
     }
 }
+
+

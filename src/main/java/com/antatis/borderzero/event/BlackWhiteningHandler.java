@@ -4,10 +4,10 @@ import com.antatis.borderzero.registry.ModEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +22,7 @@ public class BlackWhiteningHandler {
             return;
         }
 
-        if (event.getEffect() == ModEffects.BLACK_WHITENING.get()
+        if (event.getEffect().value() == ModEffects.BLACK_WHITENING.get()
                 && event.getEntity() != ALLOWED_REMOVAL_ENTITY.get()
                 && !EffectClearCommandRemoval.isEffectClearCommandRemoval()) {
             event.setCanceled(true);
@@ -40,7 +40,7 @@ public class BlackWhiteningHandler {
             return;
         }
 
-        LivingEntity originalTarget = event.getNewTarget();
+        LivingEntity originalTarget = event.getNewAboutToBeSetTarget();
         if (originalTarget == null) {
             return;
         }
@@ -60,7 +60,7 @@ public class BlackWhiteningHandler {
             return;
         }
 
-        event.setNewTarget(candidates.get(mob.getRandom().nextInt(candidates.size())));
+        event.setNewAboutToBeSetTarget(candidates.get(mob.getRandom().nextInt(candidates.size())));
     }
 
     public static void allowBlackWhiteningRemoval(@NotNull LivingEntity entity, @NotNull Runnable action) {
@@ -76,3 +76,5 @@ public class BlackWhiteningHandler {
         return ModEffects.hasBlackWhitening(entity);
     }
 }
+
+

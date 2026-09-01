@@ -2,11 +2,11 @@ package com.antatis.borderzero.event;
 
 import com.antatis.borderzero.registry.ModEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.entity.living.LivingHealEvent;
-import net.minecraftforge.event.entity.living.LivingUseTotemEvent;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
+import net.neoforged.neoforge.event.entity.living.LivingUseTotemEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import org.jetbrains.annotations.NotNull;
 public class RegenerateMeltdownHandler {
@@ -31,7 +31,7 @@ public class RegenerateMeltdownHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onMobEffectRemove(@NotNull MobEffectEvent.Remove event) {
-        if (event.getEffect() == ModEffects.REGENERATE_MELTDOWN.get()
+        if (event.getEffect().value() == ModEffects.REGENERATE_MELTDOWN.get()
                 && event.getEntity() != ALLOWED_REMOVAL_ENTITY.get()
                 && !EffectClearCommandRemoval.isEffectClearCommandRemoval()) {
             event.setCanceled(true);
@@ -48,6 +48,8 @@ public class RegenerateMeltdownHandler {
     }
 
     public static boolean hasRegenerateMeltdown(@NotNull LivingEntity entity) {
-        return entity.hasEffect(ModEffects.REGENERATE_MELTDOWN.get());
+        return entity.hasEffect(ModEffects.REGENERATE_MELTDOWN);
     }
 }
+
+

@@ -6,6 +6,8 @@ import com.antatis.borderzero.registry.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -41,9 +43,9 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -78,7 +80,7 @@ public class ShoulderMountedIronLauncherItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
-        if (!hasAmmo(stack)) {
+        if (!hasAmmo(level, stack)) {
             playEmptyFire(level, player, stack);
             return InteractionResultHolder.consume(stack);
         }
@@ -104,7 +106,7 @@ public class ShoulderMountedIronLauncherItem extends Item {
     }
 
     @Override
-    public int getUseDuration(@NotNull ItemStack stack) {
+    public int getUseDuration(@NotNull ItemStack stack, @NotNull LivingEntity livingEntity) {
         return 72000;
     }
 
@@ -113,7 +115,6 @@ public class ShoulderMountedIronLauncherItem extends Item {
         return UseAnim.NONE;
     }
 
-    @Override
     public boolean shouldCauseReequipAnimation(@NotNull ItemStack oldStack, @NotNull ItemStack newStack, boolean slotChanged) {
         if (slotChanged) {
             return true;
@@ -157,9 +158,10 @@ public class ShoulderMountedIronLauncherItem extends Item {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
-        List<ItemStack> contents = getAmmoContents(stack);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        HolderLookup.Provider registries = context.registries();
+        List<ItemStack> contents = registries == null ? List.of() : getAmmoContents(stack, registries);
 
         if (contents.isEmpty()) {
             tooltip.add(Component.translatable("tooltip.border_zero.shoulder_mounted_iron_launcher.contents_empty")
@@ -204,8 +206,7 @@ public class ShoulderMountedIronLauncherItem extends Item {
             return;
         }
 
-        NetworkHooks.openScreen(
-                player,
+        player.openMenu(
                 new SimpleMenuProvider(
                         (containerId, inventory, menuPlayer) -> new ShoulderMountedIronLauncherMenu(containerId, inventory, hand),
                         Component.translatable("container.border_zero.shoulder_mounted_iron_launcher")
@@ -214,12 +215,12 @@ public class ShoulderMountedIronLauncherItem extends Item {
         );
     }
 
-    private static boolean hasAmmo(@NotNull ItemStack launcherStack) {
-        return new ShoulderMountedIronLauncherContainer(launcherStack).findFirstAmmoSlot() >= 0;
+    private static boolean hasAmmo(@NotNull Level level, @NotNull ItemStack launcherStack) {
+        return new ShoulderMountedIronLauncherContainer(launcherStack, level.registryAccess()).findFirstAmmoSlot() >= 0;
     }
 
-    private static @NotNull List<ItemStack> getAmmoContents(@NotNull ItemStack launcherStack) {
-        ShoulderMountedIronLauncherContainer container = new ShoulderMountedIronLauncherContainer(launcherStack);
+    private static @NotNull List<ItemStack> getAmmoContents(@NotNull ItemStack launcherStack, @NotNull HolderLookup.Provider registries) {
+        ShoulderMountedIronLauncherContainer container = new ShoulderMountedIronLauncherContainer(launcherStack, registries);
         List<ItemStack> contents = new ArrayList<>();
 
         for (int slot = 0; slot < AMMO_SLOT_COUNT; slot++) {
@@ -236,7 +237,7 @@ public class ShoulderMountedIronLauncherItem extends Item {
 
     private static void mergeAmmo(@NotNull List<ItemStack> contents, @NotNull ItemStack stack) {
         for (ItemStack existing : contents) {
-            if (ItemStack.isSameItemSameTags(existing, stack)) {
+            if (ItemStack.isSameItemSameComponents(existing, stack)) {
                 existing.grow(stack.getCount());
                 return;
             }
@@ -246,7 +247,7 @@ public class ShoulderMountedIronLauncherItem extends Item {
     }
 
     private static boolean fire(@NotNull Level level, @NotNull Player player, @NotNull ItemStack launcherStack) {
-        ShoulderMountedIronLauncherContainer container = new ShoulderMountedIronLauncherContainer(launcherStack);
+        ShoulderMountedIronLauncherContainer container = new ShoulderMountedIronLauncherContainer(launcherStack, level.registryAccess());
         int ammoSlot = container.findFirstAmmoSlot();
         if (ammoSlot < 0) {
             return false;
@@ -299,7 +300,7 @@ public class ShoulderMountedIronLauncherItem extends Item {
         float inaccuracy = getLaunchInaccuracy(ammoStack);
 
         if (item instanceof ArrowItem arrowItem) {
-            AbstractArrow arrow = arrowItem.createArrow(level, ammoStack, player);
+            AbstractArrow arrow = arrowItem.createArrow(level, ammoStack, player, null);
             arrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, LAUNCH_VELOCITY, inaccuracy);
             if (player.getAbilities().instabuild) {
                 arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
@@ -337,7 +338,7 @@ public class ShoulderMountedIronLauncherItem extends Item {
         if (ammoStack.is(Items.FIRE_CHARGE)) {
             Vec3 spawn = player.getEyePosition().add(player.getLookAngle().scale(0.5D));
             Vec3 direction = player.getLookAngle();
-            SmallFireball fireball = new SmallFireball(level, spawn.x, spawn.y, spawn.z, direction.x, direction.y, direction.z);
+            SmallFireball fireball = new SmallFireball(level, spawn.x, spawn.y, spawn.z, direction);
             fireball.setOwner(player);
             fireball.setItem(ammoStack.copyWithCount(1));
             fireball.setDeltaMovement(applyInaccuracy(player, direction, inaccuracy).scale(LAUNCH_VELOCITY));
@@ -359,7 +360,7 @@ public class ShoulderMountedIronLauncherItem extends Item {
 
         if (item instanceof SpawnEggItem spawnEggItem && level instanceof ServerLevel serverLevel) {
             Vec3 spawn = player.position().add(player.getLookAngle().scale(2.0D));
-            EntityType<?> entityType = spawnEggItem.getType(ammoStack.getTag());
+            EntityType<?> entityType = spawnEggItem.getType(ammoStack);
             Entity entity = entityType.spawn(serverLevel, ammoStack, player, blockPosFor(spawn), MobSpawnType.SPAWN_EGG, false, false);
             if (entity != null) {
                 entity.setDeltaMovement(applyInaccuracy(player, player.getLookAngle(), inaccuracy).scale(ENTITY_LAUNCH_VELOCITY));
@@ -425,7 +426,7 @@ public class ShoulderMountedIronLauncherItem extends Item {
         ArmorStand armorStand = new ArmorStand(level, spawn.x, spawn.y, spawn.z);
         armorStand.setYRot(player.getYRot());
         armorStand.setDeltaMovement(applyInaccuracy(player, player.getLookAngle(), getLaunchInaccuracy(ammoStack)).scale(ENTITY_LAUNCH_VELOCITY));
-        EntityType.updateCustomEntityTag(level, player, armorStand, ammoStack.getTag());
+        EntityType.updateCustomEntityTag(level, player, armorStand, ammoStack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY));
         level.addFreshEntity(armorStand);
         return true;
     }
@@ -501,3 +502,4 @@ public class ShoulderMountedIronLauncherItem extends Item {
         return net.minecraft.core.BlockPos.containing(position.x, position.y, position.z);
     }
 }
+

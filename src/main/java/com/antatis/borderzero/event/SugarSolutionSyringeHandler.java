@@ -5,8 +5,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import org.jetbrains.annotations.NotNull;
 public class SugarSolutionSyringeHandler {
@@ -18,12 +21,8 @@ public class SugarSolutionSyringeHandler {
     private static final float SATURATION_ONLY_RESTORE_AMOUNT = 3.0F;
 
     @SubscribeEvent
-    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
-
-        Player player = event.player;
+    public void onPlayerTick(@NotNull PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
         if (!(player instanceof ServerPlayer)) {
             return;
         }
@@ -82,3 +81,5 @@ public class SugarSolutionSyringeHandler {
         foodData.setSaturation(newSaturation);
     }
 }
+
+

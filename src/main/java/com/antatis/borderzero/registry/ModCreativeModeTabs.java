@@ -5,16 +5,16 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import org.jetbrains.annotations.NotNull;
 public class ModCreativeModeTabs {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, BorderZero.MOD_ID);
 
-    public static final RegistryObject<CreativeModeTab> BORDER_ZERO_TAB =
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BORDER_ZERO_TAB =
             CREATIVE_MODE_TABS.register("border_zero_tab", () -> CreativeModeTab.builder()
                     .icon(() -> new ItemStack(ModRegistryChecks.requirePresent(ModItems.BORDER_ZERO_TAB_ICON)))
                     .title(Component.translatable("itemGroup.border_zero_tab"))
@@ -44,7 +44,7 @@ public class ModCreativeModeTabs {
                         pOutput.accept(ModRegistryChecks.requirePresent(ModItems.MICRO_VESPAR_STAR_SPAWN_EGG));
                     }).build()
             );
-    public static final RegistryObject<CreativeModeTab> BORDER_ZERO_SYRINGE_TAB =
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BORDER_ZERO_SYRINGE_TAB =
             CREATIVE_MODE_TABS.register("border_zero_syringe_tab", () -> CreativeModeTab.builder()
                     .icon(() -> new ItemStack(ModRegistryChecks.requirePresent(ModItems.EMPTY_SYRINGE)))
                     .title(Component.translatable("itemGroup.border_zero_syringe_tab"))
@@ -96,3 +96,5 @@ public class ModCreativeModeTabs {
         CREATIVE_MODE_TABS.register(eventBus);
     }
 }
+
+

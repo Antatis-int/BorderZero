@@ -4,7 +4,7 @@
 		"type": "origins:creative_flight"
 	},
 	"flight_speed": {
-		"type": "origins:modify_air_speed",
+		"type": "neoorigins:modify_flight_speed",
 		"modifier": {
 			"operation": "multiply_total",
 			"value": 0.75

@@ -29,10 +29,7 @@ public class MicroVesparStarRenderer extends GeoEntityRenderer<MicroVesparStarEn
             float partialTick,
             int packedLight,
             int packedOverlay,
-            float red,
-            float green,
-            float blue,
-            float alpha
+            int renderColor
     ) {
         poseStack.translate(0.0D, 0.8D, 0.0D);
         poseStack.scale(2.0F, 2.0F, 2.0F);
@@ -47,10 +44,7 @@ public class MicroVesparStarRenderer extends GeoEntityRenderer<MicroVesparStarEn
                 partialTick,
                 packedLight,
                 packedOverlay,
-                red,
-                green,
-                blue,
-                alpha
+                renderColor
         );
     }
 }

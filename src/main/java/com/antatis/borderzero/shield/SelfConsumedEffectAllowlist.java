@@ -89,7 +89,7 @@ public final class SelfConsumedEffectAllowlist {
 
         private static @NotNull AllowedEffect from(@NotNull MobEffectInstance effect) {
             return new AllowedEffect(
-                    effect.getEffect(),
+                    effect.getEffect().value(),
                     effect.getDuration(),
                     effect.getAmplifier(),
                     effect.isAmbient(),
@@ -99,7 +99,7 @@ public final class SelfConsumedEffectAllowlist {
         }
 
         private boolean matches(@NotNull MobEffectInstance effect) {
-            return this.effect == effect.getEffect()
+            return this.effect == effect.getEffect().value()
                     && this.duration == effect.getDuration()
                     && this.amplifier == effect.getAmplifier()
                     && this.ambient == effect.isAmbient()

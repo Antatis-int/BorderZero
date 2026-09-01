@@ -5,8 +5,8 @@ import com.antatis.borderzero.item.PrototypeShieldProjectorItem;
 import com.antatis.borderzero.item.syringe.SyringeItem;
 import com.antatis.borderzero.shield.LyraPrototypeShieldStatus;
 import com.antatis.borderzero.shield.SelfConsumedEffectAllowlist;
-import com.mojang.datafixers.util.Pair;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,20 +14,18 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PotionItem;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import top.theillusivec4.curios.api.CuriosApi;
 
 import org.jetbrains.annotations.NotNull;
-@Mod.EventBusSubscriber(
+@EventBusSubscriber(
         modid = BorderZero.MOD_ID,
-        bus = Mod.EventBusSubscriber.Bus.FORGE,
         value = Dist.CLIENT
 )
 public final class ClientShieldMobEffectBlocker {
@@ -37,11 +35,7 @@ public final class ClientShieldMobEffectBlocker {
     }
 
     @SubscribeEvent
-    public static void onClientTick(@NotNull TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
-
+    public static void onClientTick(@NotNull ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
         if (player == null || !player.isUsingItem()) {
@@ -60,7 +54,7 @@ public final class ClientShieldMobEffectBlocker {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onMobEffectApplicable(@NotNull MobEffectEvent.Applicable event) {
-        if (event.getEffectInstance().getEffect().getCategory() != MobEffectCategory.HARMFUL) {
+        if (event.getEffectInstance().getEffect().value().getCategory() != MobEffectCategory.HARMFUL) {
             return;
         }
 
@@ -77,7 +71,7 @@ public final class ClientShieldMobEffectBlocker {
         }
 
         if (hasClientShield(localPlayer)) {
-            event.setResult(Event.Result.DENY);
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
     }
 
@@ -88,7 +82,6 @@ public final class ClientShieldMobEffectBlocker {
         }
 
         return CuriosApi.getCuriosInventory(player)
-                .resolve()
                 .flatMap(handler -> handler.findFirstCurio(
                         stack -> stack.getItem() instanceof PrototypeShieldProjectorItem
                 ))
@@ -106,7 +99,7 @@ public final class ClientShieldMobEffectBlocker {
     }
 
     private static void allowFoodEffects(@NotNull Player player, @NotNull ItemStack stack) {
-        if (!stack.isEdible()) {
+        if (!stack.has(DataComponents.FOOD)) {
             return;
         }
 
@@ -115,8 +108,8 @@ public final class ClientShieldMobEffectBlocker {
             return;
         }
 
-        for (Pair<MobEffectInstance, Float> pair : foodProperties.getEffects()) {
-            MobEffectInstance effect = pair.getFirst();
+        for (FoodProperties.PossibleEffect possibleEffect : foodProperties.effects()) {
+            MobEffectInstance effect = possibleEffect.effect();
             if (effect != null) {
                 SelfConsumedEffectAllowlist.allow(player, effect);
             }
@@ -128,10 +121,13 @@ public final class ClientShieldMobEffectBlocker {
             return;
         }
 
-        for (MobEffectInstance effect : PotionUtils.getMobEffects(stack)) {
-            if (!effect.getEffect().isInstantenous()) {
+        PotionContents potionContents = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+        for (MobEffectInstance effect : potionContents.getAllEffects()) {
+            if (!effect.getEffect().value().isInstantenous()) {
                 SelfConsumedEffectAllowlist.allow(player, effect);
             }
         }
     }
 }
+
+

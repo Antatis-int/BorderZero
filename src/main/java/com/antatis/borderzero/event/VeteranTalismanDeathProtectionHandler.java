@@ -2,7 +2,9 @@ package com.antatis.borderzero.event;
 
 import com.antatis.borderzero.item.VeteranTalismanItem;
 import com.antatis.borderzero.registry.ModItems;
+import com.antatis.borderzero.util.ItemStackDataHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -15,10 +17,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
 
@@ -28,7 +30,7 @@ import java.util.List;
 import org.jetbrains.annotations.NotNull;
 public class VeteranTalismanDeathProtectionHandler {
     @SubscribeEvent
-    public void onLivingDamage(@NotNull LivingDamageEvent event) {
+    public void onLivingDamage(@NotNull LivingIncomingDamageEvent event) {
         LivingEntity entity = event.getEntity();
 
         if (!(entity.level() instanceof ServerLevel serverLevel)) {
@@ -81,7 +83,7 @@ public class VeteranTalismanDeathProtectionHandler {
         }
     }
 
-    private static void preventDeath(@NotNull LivingDamageEvent event, @NotNull LivingEntity entity, @NotNull SlotResult talisman, long gameTime) {
+    private static void preventDeath(@NotNull LivingIncomingDamageEvent event, @NotNull LivingEntity entity, @NotNull SlotResult talisman, long gameTime) {
         event.setCanceled(true);
         event.setAmount(0.0F);
 
@@ -112,7 +114,7 @@ public class VeteranTalismanDeathProtectionHandler {
                 VeteranTalismanItem.COOLDOWN_UNTIL_TAG,
                 cooldownUntil
         );
-        talisman.stack().getOrCreateTag().putLong(VeteranTalismanItem.COOLDOWN_UNTIL_TAG, cooldownUntil);
+        ItemStackDataHelper.putLong(talisman.stack(), VeteranTalismanItem.COOLDOWN_UNTIL_TAG, cooldownUntil);
 
         if (entity instanceof Player player) {
             player.getCooldowns().addCooldown(
@@ -142,18 +144,20 @@ public class VeteranTalismanDeathProtectionHandler {
     }
 
     private static void removeHarmfulEffects(@NotNull LivingEntity entity) {
-        List<MobEffect> harmfulEffects = new ArrayList<>();
+        List<Holder<MobEffect>> harmfulEffects = new ArrayList<>();
         for (MobEffectInstance effectInstance : entity.getActiveEffects()) {
-            MobEffect effect = effectInstance.getEffect();
-            if (effect.getCategory() == MobEffectCategory.HARMFUL) {
+            Holder<MobEffect> effect = effectInstance.getEffect();
+            if (effect.value().getCategory() == MobEffectCategory.HARMFUL) {
                 harmfulEffects.add(effect);
             }
         }
 
         RegenerateMeltdownHandler.allowRegenerateMeltdownRemoval(entity, () -> {
-            for (MobEffect effect : harmfulEffects) {
+            for (Holder<MobEffect> effect : harmfulEffects) {
                 entity.removeEffect(effect);
             }
         });
     }
 }
+
+

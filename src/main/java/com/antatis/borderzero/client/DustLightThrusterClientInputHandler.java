@@ -7,14 +7,18 @@ import com.antatis.borderzero.network.ModNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import top.theillusivec4.curios.api.CuriosApi;
 
 import org.jetbrains.annotations.NotNull;
-@Mod.EventBusSubscriber(modid = BorderZero.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = BorderZero.MOD_ID, value = Dist.CLIENT)
 public final class DustLightThrusterClientInputHandler {
     private static boolean lastJumpDown;
     private static boolean hasSentInitialState;
@@ -23,11 +27,7 @@ public final class DustLightThrusterClientInputHandler {
     }
 
     @SubscribeEvent
-    public static void onClientTick(@NotNull TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
-
+    public static void onClientTick(@NotNull ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null) {
             lastJumpDown = false;
@@ -62,3 +62,5 @@ public final class DustLightThrusterClientInputHandler {
         return !stack.isEmpty() && DustLightThrusterItem.hasFuelForBoost(player, stack);
     }
 }
+
+

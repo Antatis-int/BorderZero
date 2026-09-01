@@ -2,14 +2,15 @@ package com.antatis.borderzero.effect;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.entity.monster.Shulker;
-import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.EffectCure;
 
-import java.util.List;
+import java.util.Set;
 
 import org.jetbrains.annotations.NotNull;
 public class EnderMeltdownEffect extends MobEffect {
@@ -21,20 +22,20 @@ public class EnderMeltdownEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(@NotNull LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(@NotNull LivingEntity entity, int amplifier) {
         if (isEnderEntity(entity)) {
             entity.hurt(entity.damageSources().magic(), DAMAGE_PER_LEVEL * (amplifier + 1));
         }
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return duration % DAMAGE_INTERVAL_TICKS == 0;
     }
 
     @Override
-    public @NotNull List<ItemStack> getCurativeItems() {
-        return List.of();
+    public void fillEffectCures(@NotNull Set<EffectCure> cures, @NotNull MobEffectInstance effectInstance) {
     }
 
     public static boolean isEnderEntity(@NotNull LivingEntity entity) {

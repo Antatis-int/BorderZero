@@ -6,7 +6,7 @@ import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.registry.ModSoundEvents;
 import com.antatis.borderzero.item.syringe.SyringeItem;
 import com.antatis.borderzero.item.syringe.normal.SugarSolutionSyringeItem;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -90,7 +90,7 @@ public class UltraSugarSolutionSyringeItem extends Item implements SyringeItem {
             return;
         }
 
-        Advancement advancement = serverPlayer.server.getAdvancements().getAdvancement(SUGAR_FINISHED_ADVANCEMENT);
+        AdvancementHolder advancement = serverPlayer.server.getAdvancements().get(SUGAR_FINISHED_ADVANCEMENT);
         if (advancement != null) {
             serverPlayer.getAdvancements().award(advancement, "used_ultra_sugar_solution_syringe");
         }

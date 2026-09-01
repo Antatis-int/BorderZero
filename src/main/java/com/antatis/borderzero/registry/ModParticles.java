@@ -1,20 +1,20 @@
 package com.antatis.borderzero.registry;
 
 import com.antatis.borderzero.BorderZero;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import org.jetbrains.annotations.NotNull;
 public final class ModParticles {
 
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
-            DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, BorderZero.MOD_ID);
+            DeferredRegister.create(Registries.PARTICLE_TYPE, BorderZero.MOD_ID);
 
-    public static final RegistryObject<SimpleParticleType> SHINING_STAR_PARTICLE =
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SHINING_STAR_PARTICLE =
             PARTICLE_TYPES.register("shining_star_particle", () -> new SimpleParticleType(true));
 
     private ModParticles() {
@@ -24,3 +24,6 @@ public final class ModParticles {
         PARTICLE_TYPES.register(eventBus);
     }
 }
+
+
+

@@ -8,23 +8,19 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.IPlantable;
-import net.minecraftforge.common.PlantType;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.Optional;
 
@@ -42,8 +38,8 @@ public class EternalShiningStarPlainsCropGrowthHandler {
     private static final int VERTICAL_SAMPLE_RADIUS = 4;
 
     @SubscribeEvent
-    public void onLevelTick(@NotNull TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) {
+    public void onLevelTick(@NotNull LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
 
@@ -85,8 +81,7 @@ public class EternalShiningStarPlainsCropGrowthHandler {
 
     private static boolean isCrop(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos) {
         Block block = state.getBlock();
-        return block instanceof IPlantable plantable
-                && plantable.getPlantType(level, pos) == PlantType.CROP
+        return (block instanceof CropBlock || block instanceof StemBlock)
                 && findAgeProperty(state).isPresent();
     }
 
@@ -107,51 +102,21 @@ public class EternalShiningStarPlainsCropGrowthHandler {
         float growthSpeed = getGrowthSpeed(state.getBlock(), level, pos);
         int growthChance = Math.max(1, (int) (25.0F / growthSpeed) + 1);
 
-        if (!ForgeHooks.onCropsGrowPre(level, pos, state, random.nextInt(growthChance) == 0)) {
+        if (!CommonHooks.canCropGrow(level, pos, state, random.nextInt(growthChance) == 0)) {
             return;
         }
 
         if (currentAge < maxAge) {
             level.setBlock(pos, state.setValue(age, currentAge + 1), 2);
-            ForgeHooks.onCropsGrowPost(level, pos, state);
+            CommonHooks.fireCropGrowPost(level, pos, state);
             return;
         }
 
         if (state.getBlock() instanceof StemBlock stemBlock) {
-            growStemFruit(level, random, pos, state, stemBlock);
+            state.randomTick(level, pos, random);
         }
 
-        ForgeHooks.onCropsGrowPost(level, pos, state);
-    }
-
-    private static void growStemFruit(
-            @NotNull ServerLevel level,
-            @NotNull RandomSource random,
-            @NotNull BlockPos pos,
-            @NotNull BlockState state,
-            @NotNull StemBlock stemBlock
-    ) {
-        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-        BlockPos fruitPos = pos.relative(direction);
-        BlockPos soilPos = fruitPos.below();
-        BlockState soilState = level.getBlockState(soilPos);
-
-        if (!level.isEmptyBlock(fruitPos)) {
-            return;
-        }
-
-        if (!soilState.canSustainPlant(level, soilPos, Direction.UP, stemBlock.getFruit())
-                && !soilState.is(Blocks.FARMLAND)
-                && !soilState.is(BlockTags.DIRT)) {
-            return;
-        }
-
-        level.setBlockAndUpdate(fruitPos, stemBlock.getFruit().defaultBlockState());
-        level.setBlockAndUpdate(
-                pos,
-                stemBlock.getFruit().getAttachedStem().defaultBlockState()
-                        .setValue(HorizontalDirectionalBlock.FACING, direction)
-        );
+        CommonHooks.fireCropGrowPost(level, pos, state);
     }
 
     private static @NotNull Optional<IntegerProperty> findAgeProperty(@NotNull BlockState state) {
@@ -166,7 +131,8 @@ public class EternalShiningStarPlainsCropGrowthHandler {
     }
 
     private static float getGrowthSpeed(@NotNull Block block, @NotNull BlockGetter level, @NotNull BlockPos pos) {
-        if (!(block instanceof IPlantable plantable)) {
+        BlockState cropState = level.getBlockState(pos);
+        if (!(block instanceof CropBlock || block instanceof StemBlock)) {
             return 1.0F;
         }
 
@@ -179,7 +145,7 @@ public class EternalShiningStarPlainsCropGrowthHandler {
                 BlockPos soilPos = soilCenter.offset(x, 0, z);
                 BlockState soilState = level.getBlockState(soilPos);
 
-                if (soilState.canSustainPlant(level, soilPos, Direction.UP, plantable)) {
+                if (soilState.canSustainPlant(level, soilPos, Direction.UP, cropState).isTrue()) {
                     soilSpeed = 1.0F;
 
                     if (soilState.isFertile(level, soilPos)) {
@@ -214,3 +180,5 @@ public class EternalShiningStarPlainsCropGrowthHandler {
         return sameCropDiagonal ? growthSpeed / 2.0F : growthSpeed;
     }
 }
+
+

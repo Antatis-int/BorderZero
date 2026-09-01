@@ -1,7 +1,7 @@
 package com.antatis.borderzero.event;
 
 import com.antatis.borderzero.event.entity.ModEntityEvents;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.neoforged.bus.api.IEventBus;
 
 import org.jetbrains.annotations.NotNull;
 public class ModBusEvents {
@@ -10,3 +10,4 @@ public class ModBusEvents {
         ModEntityEvents.register(modEventBus);
     }
 }
+

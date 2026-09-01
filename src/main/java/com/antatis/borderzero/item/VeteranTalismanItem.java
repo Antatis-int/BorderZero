@@ -1,5 +1,6 @@
 package com.antatis.borderzero.item;
 
+import com.antatis.borderzero.util.ItemStackDataHelper;
 import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.ChatFormatting;
@@ -45,17 +46,18 @@ public class VeteranTalismanItem extends CuriosItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.border_zero.veteran_talisman.lore_1")
                 .withStyle(ChatFormatting.YELLOW));
         tooltip.add(Component.translatable("tooltip.border_zero.veteran_talisman.lore_2")
                 .withStyle(ChatFormatting.YELLOW));
 
-        if (level == null || !stack.hasTag()) {
+        Level level = context.level();
+        if (level == null || !ItemStackDataHelper.hasCustomData(stack)) {
             return;
         }
 
-        long cooldownUntil = stack.getTag().getLong(COOLDOWN_UNTIL_TAG);
+        long cooldownUntil = ItemStackDataHelper.getLong(stack, COOLDOWN_UNTIL_TAG);
         long remainingTicks = cooldownUntil - level.getGameTime();
 
         if (remainingTicks <= 0) {
@@ -74,8 +76,8 @@ public class VeteranTalismanItem extends CuriosItem {
     }
 
     public static void clearCooldownTag(@NotNull ItemStack stack) {
-        if (stack.hasTag()) {
-            stack.getTag().remove(COOLDOWN_UNTIL_TAG);
+        if (ItemStackDataHelper.hasCustomData(stack)) {
+            ItemStackDataHelper.remove(stack, COOLDOWN_UNTIL_TAG);
         }
     }
 
@@ -86,7 +88,7 @@ public class VeteranTalismanItem extends CuriosItem {
 
         long cooldownUntil = livingEntity.getPersistentData().getLong(COOLDOWN_UNTIL_TAG);
         if (cooldownUntil > livingEntity.level().getGameTime()) {
-            stack.getOrCreateTag().putLong(COOLDOWN_UNTIL_TAG, cooldownUntil);
+            ItemStackDataHelper.putLong(stack, COOLDOWN_UNTIL_TAG, cooldownUntil);
             return;
         }
 

@@ -10,8 +10,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
+import javax.annotation.Nullable;
 
 public class ChargedShiningCrystalArrowEntity extends ShiningCrystalArrowEntity {
     public ChargedShiningCrystalArrowEntity(@NotNull EntityType<? extends ChargedShiningCrystalArrowEntity> entityType, @NotNull Level level) {
@@ -20,6 +21,10 @@ public class ChargedShiningCrystalArrowEntity extends ShiningCrystalArrowEntity 
 
     public ChargedShiningCrystalArrowEntity(@NotNull Level level, @NotNull LivingEntity owner) {
         super(ModEntities.CHARGED_SHINING_CRYSTAL_ARROW.get(), level, owner);
+    }
+
+    public ChargedShiningCrystalArrowEntity(@NotNull Level level, @NotNull LivingEntity owner, @NotNull ItemStack pickupStack, @Nullable ItemStack weaponStack) {
+        super(ModEntities.CHARGED_SHINING_CRYSTAL_ARROW.get(), level, owner, pickupStack, weaponStack);
     }
 
     @Override
@@ -48,7 +53,7 @@ public class ChargedShiningCrystalArrowEntity extends ShiningCrystalArrowEntity 
     }
 
     @Override
-    protected @NotNull RegistryObject<SoundEvent> getBurstSound() {
+    protected @NotNull DeferredHolder<SoundEvent, SoundEvent> getBurstSound() {
         return ModSoundEvents.CHARGED_SHINING_CRYSTAL_ARROW_HIT;
     }
 
@@ -63,7 +68,9 @@ public class ChargedShiningCrystalArrowEntity extends ShiningCrystalArrowEntity 
     }
 
     @Override
-    protected @NotNull ItemStack getPickupItem() {
+    protected @NotNull ItemStack getDefaultPickupItem() {
         return new ItemStack(ModItems.CHARGED_SHINING_CRYSTAL_ARROW.get());
     }
 }
+
+

@@ -28,10 +28,7 @@ public class ShiningCrystalArrowRenderer extends GeoEntityRenderer<ShiningCrysta
             float partialTick,
             int packedLight,
             int packedOverlay,
-            float red,
-            float green,
-            float blue,
-            float alpha
+            int renderColor
     ) {
         poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(
                 Mth.lerp(partialTick, animatable.yRotO, animatable.getYRot()) - 90.0F
@@ -50,10 +47,7 @@ public class ShiningCrystalArrowRenderer extends GeoEntityRenderer<ShiningCrysta
                 partialTick,
                 packedLight,
                 packedOverlay,
-                red,
-                green,
-                blue,
-                alpha
+                renderColor
         );
     }
 }

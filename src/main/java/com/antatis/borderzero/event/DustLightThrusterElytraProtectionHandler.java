@@ -4,8 +4,11 @@ import com.antatis.borderzero.registry.ModItems;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
@@ -22,19 +25,23 @@ public class DustLightThrusterElytraProtectionHandler {
     private final Map<UUID, List<ProtectedStackSnapshot>> damageBeforeTick = new HashMap<>();
 
     @SubscribeEvent
-    public void onPlayerTick(@NotNull TickEvent.PlayerTickEvent event) {
-        Player player = event.player;
+    public void onPlayerTickPre(@NotNull PlayerTickEvent.Pre event) {
+        Player player = event.getEntity();
         if (player.level().isClientSide) {
             return;
         }
 
-        UUID playerId = player.getUUID();
-        if (event.phase == TickEvent.Phase.START) {
-            recordProtectedStackDamage(playerId, player);
+        recordProtectedStackDamage(player.getUUID(), player);
+    }
+
+    @SubscribeEvent
+    public void onPlayerTickPost(@NotNull PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide) {
             return;
         }
 
-        restoreProtectedStackDamage(playerId, player);
+        restoreProtectedStackDamage(player.getUUID(), player);
     }
 
     private void recordProtectedStackDamage(@NotNull UUID playerId, @NotNull Player player) {
@@ -156,3 +163,5 @@ public class DustLightThrusterElytraProtectionHandler {
         }
     }
 }
+
+

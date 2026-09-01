@@ -3,18 +3,18 @@ package com.antatis.borderzero.event;
 import com.antatis.borderzero.item.PrototypeShieldProjectorItem;
 import com.antatis.borderzero.item.syringe.SyringeItem;
 import com.antatis.borderzero.registry.ModSoundEvents;
+import com.antatis.borderzero.shield.NanoShieldStatus;
 import com.antatis.borderzero.shield.SelfConsumedEffectAllowlist;
 import com.antatis.borderzero.shield.LyraPrototypeShieldStatus;
 import com.antatis.borderzero.shield.PrototypeShieldLogic;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingBreatheEvent;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
 
@@ -23,7 +23,7 @@ import java.util.List;
 import org.jetbrains.annotations.NotNull;
 public class PrototypeShieldProjectorDamageHandler {
     @SubscribeEvent(priority = EventPriority.HIGH)
-    public void onLivingAttack(@NotNull LivingAttackEvent event) {
+    public void onLivingAttack(@NotNull LivingIncomingDamageEvent event) {
         if (event.isCanceled() || event.getAmount() <= 0.0F) {
             return;
         }
@@ -33,7 +33,7 @@ public class PrototypeShieldProjectorDamageHandler {
             return;
         }
 
-        if (LyraPrototypeShieldStatus.isLyra(entity)) {
+        if (LyraPrototypeShieldStatus.isLyra(entity) || NanoShieldStatus.isNanoMachine(entity)) {
             return;
         }
 
@@ -114,7 +114,7 @@ public class PrototypeShieldProjectorDamageHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void onMobEffectApplicable(@NotNull MobEffectEvent.Applicable event) {
-        if (event.getEffectInstance().getEffect().getCategory() != MobEffectCategory.HARMFUL) {
+        if (event.getEffectInstance().getEffect().value().getCategory() != MobEffectCategory.HARMFUL) {
             return;
         }
 
@@ -139,8 +139,10 @@ public class PrototypeShieldProjectorDamageHandler {
 
             if (!projectors.isEmpty()
                     && PrototypeShieldProjectorItem.getShieldValue(projectors.get(0).stack()) > 0.0F) {
-                event.setResult(Event.Result.DENY);
+                event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
             }
         });
     }
 }
+
+

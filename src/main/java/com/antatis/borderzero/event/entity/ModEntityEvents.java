@@ -11,13 +11,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.bus.api.IEventBus;
 
 import org.jetbrains.annotations.NotNull;
 public class ModEntityEvents {
@@ -34,13 +34,13 @@ public class ModEntityEvents {
         );
     }
 
-    private static void registerSpawnPlacements(@NotNull SpawnPlacementRegisterEvent event) {
+    private static void registerSpawnPlacements(@NotNull RegisterSpawnPlacementsEvent event) {
         event.register(
                 ModEntities.MICRO_VESPAR_STAR.get(),
-                SpawnPlacements.Type.ON_GROUND,
+                SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ModEntityEvents::checkMicroVesparStarSpawnRules,
-                SpawnPlacementRegisterEvent.Operation.REPLACE
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
         );
     }
 
@@ -77,3 +77,4 @@ public class ModEntityEvents {
         return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
     }
 }
+

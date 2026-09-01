@@ -3,7 +3,9 @@ package com.antatis.borderzero.item;
 import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModEnchantments;
+import com.antatis.borderzero.util.ItemStackDataHelper;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -107,7 +109,7 @@ public class DustLightThrusterItem extends CuriosItem {
     @Override
     public void appendHoverText(
             @NotNull ItemStack stack,
-            @Nullable Level level,
+            @NotNull TooltipContext context,
             @NotNull List<Component> tooltip,
             @NotNull TooltipFlag flag
     ) {
@@ -125,11 +127,11 @@ public class DustLightThrusterItem extends CuriosItem {
     }
 
     public static int getFuel(@NotNull ItemStack stack) {
-        return Mth.clamp(stack.getOrCreateTag().getInt(FUEL_TAG), 0, getMaxFuel(stack));
+        return Mth.clamp(ItemStackDataHelper.getInt(stack, FUEL_TAG), 0, getMaxFuel(stack));
     }
 
     public static int getMaxFuel(@NotNull ItemStack stack) {
-        int highCapacityLevel = stack.getEnchantmentLevel(ModEnchantments.HIGH_CAPACITY.get());
+        int highCapacityLevel = ModEnchantments.getLevel(stack, ModEnchantments.HIGH_CAPACITY);
         return BASE_MAX_FUEL + highCapacityLevel * FUEL_PER_HIGH_CAPACITY_LEVEL;
     }
 
@@ -165,9 +167,9 @@ public class DustLightThrusterItem extends CuriosItem {
 
     private static void setFuel(@NotNull ItemStack stack, int fuel) {
         int clampedFuel = Mth.clamp(fuel, 0, getMaxFuel(stack));
-        stack.getOrCreateTag().putInt(FUEL_TAG, clampedFuel);
+        ItemStackDataHelper.putInt(stack, FUEL_TAG, clampedFuel);
         if (clampedFuel <= 0) {
-            stack.getOrCreateTag().putInt(FUEL_USE_TICKS_TAG, 0);
+            ItemStackDataHelper.putInt(stack, FUEL_USE_TICKS_TAG, 0);
         }
     }
 
@@ -197,19 +199,19 @@ public class DustLightThrusterItem extends CuriosItem {
     }
 
     private static void consumeFuelTick(@NotNull ItemStack stack) {
-        int useTicks = stack.getOrCreateTag().getInt(FUEL_USE_TICKS_TAG) + 1;
+        int useTicks = ItemStackDataHelper.getInt(stack, FUEL_USE_TICKS_TAG) + 1;
         if (useTicks < TICKS_PER_FUEL) {
-            stack.getOrCreateTag().putInt(FUEL_USE_TICKS_TAG, useTicks);
+            ItemStackDataHelper.putInt(stack, FUEL_USE_TICKS_TAG, useTicks);
             return;
         }
 
-        stack.getOrCreateTag().putInt(FUEL_USE_TICKS_TAG, 0);
+        ItemStackDataHelper.putInt(stack, FUEL_USE_TICKS_TAG, 0);
         setFuel(stack, getFuel(stack) - 1);
     }
 
     private static void resetFuelUseTicks(@NotNull ItemStack stack) {
-        if (stack.hasTag()) {
-            stack.getOrCreateTag().putInt(FUEL_USE_TICKS_TAG, 0);
+        if (ItemStackDataHelper.hasCustomData(stack)) {
+            ItemStackDataHelper.putInt(stack, FUEL_USE_TICKS_TAG, 0);
         }
     }
 
@@ -241,14 +243,14 @@ public class DustLightThrusterItem extends CuriosItem {
     }
 
     @Override
-    public int getEnchantmentValue() {
+    public int getEnchantmentValue(@NotNull ItemStack stack) {
         return 0;
     }
 
     @Override
-    public boolean canApplyAtEnchantingTable(@NotNull ItemStack stack, @NotNull Enchantment enchantment) {
-        return enchantment == ModEnchantments.HIGH_CAPACITY.get()
-                || enchantment == ModEnchantments.SELF_CHARGING.get()
-                || super.canApplyAtEnchantingTable(stack, enchantment);
+    public boolean supportsEnchantment(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
+        return enchantment.is(ModEnchantments.HIGH_CAPACITY)
+                || enchantment.is(ModEnchantments.SELF_CHARGING)
+                || super.supportsEnchantment(stack, enchantment);
     }
 }

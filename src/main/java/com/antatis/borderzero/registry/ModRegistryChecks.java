@@ -2,11 +2,9 @@ package com.antatis.borderzero.registry;
 
 import com.antatis.borderzero.BorderZero;
 import com.mojang.logging.LogUtils;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -37,8 +35,8 @@ public class ModRegistryChecks {
         LOGGER.info("Verified required Border Zero registry entries for {}", BorderZero.MOD_ID);
     }
 
-    public static <T> @NotNull T requirePresent(@NotNull RegistryObject<T> registryObject) {
-        if (!registryObject.isPresent()) {
+    public static <R, T extends R> @NotNull T requirePresent(@NotNull DeferredHolder<R, T> registryObject) {
+        if (!registryObject.isBound()) {
             throw new IllegalStateException("Missing required Border Zero registry entry: "
                     + registryObject.getId()
                     + ". Make sure the server is running the same rebuilt Border Zero jar as the client.");
@@ -47,21 +45,23 @@ public class ModRegistryChecks {
         return registryObject.get();
     }
 
-    private static void requireItem(@NotNull RegistryObject<Item> item, @NotNull List<String> missingEntries) {
-        requireRegistryObject(item, ForgeRegistries.ITEMS.getKey(item.orElse(null)), missingEntries);
+    private static void requireItem(@NotNull DeferredHolder<Item, Item> item, @NotNull List<String> missingEntries) {
+        requireRegistryObject(item, missingEntries);
     }
 
-    private static void requireEffect(@NotNull RegistryObject<MobEffect> effect, @NotNull List<String> missingEntries) {
-        requireRegistryObject(effect, ForgeRegistries.MOB_EFFECTS.getKey(effect.orElse(null)), missingEntries);
+    private static void requireEffect(@NotNull DeferredHolder<MobEffect, MobEffect> effect, @NotNull List<String> missingEntries) {
+        requireRegistryObject(effect, missingEntries);
     }
 
-    private static <T> void requireRegistryObject(
-            @NotNull RegistryObject<T> registryObject,
-            @NotNull ResourceLocation registeredName,
+    private static void requireRegistryObject(
+            @NotNull DeferredHolder<?, ?> registryObject,
             @NotNull List<String> missingEntries
     ) {
-        if (!registryObject.isPresent() || registeredName == null || !registeredName.equals(registryObject.getId())) {
+        if (!registryObject.isBound()) {
             missingEntries.add(registryObject.getId().toString());
         }
     }
 }
+
+
+

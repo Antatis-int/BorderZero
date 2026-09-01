@@ -4,7 +4,7 @@ import com.antatis.borderzero.inventory.ShoulderMountedIronLauncherContainer;
 import com.antatis.borderzero.item.ShoulderMountedIronLauncherItem;
 import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModMenuTypes;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -24,14 +24,14 @@ public class ShoulderMountedIronLauncherMenu extends AbstractContainerMenu {
     private final ShoulderMountedIronLauncherContainer launcherContainer;
     private final int lockedMenuSlot;
 
-    public ShoulderMountedIronLauncherMenu(int containerId, @NotNull Inventory playerInventory, @NotNull FriendlyByteBuf buffer) {
+    public ShoulderMountedIronLauncherMenu(int containerId, @NotNull Inventory playerInventory, @NotNull RegistryFriendlyByteBuf buffer) {
         this(containerId, playerInventory, buffer.readEnum(InteractionHand.class));
     }
 
     public ShoulderMountedIronLauncherMenu(int containerId, @NotNull Inventory playerInventory, @NotNull InteractionHand hand) {
         super(ModMenuTypes.SHOULDER_MOUNTED_IRON_LAUNCHER.get(), containerId);
         this.hand = hand;
-        this.launcherContainer = new ShoulderMountedIronLauncherContainer(playerInventory.player.getItemInHand(hand));
+        this.launcherContainer = new ShoulderMountedIronLauncherContainer(playerInventory.player.getItemInHand(hand), playerInventory.player.registryAccess());
         this.lockedMenuSlot = hand == InteractionHand.MAIN_HAND ? HOTBAR_START + playerInventory.selected : -1;
 
         addAmmoSlots();

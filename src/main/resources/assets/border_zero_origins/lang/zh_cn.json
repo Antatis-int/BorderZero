@@ -53,5 +53,21 @@
     "power.border_zero_origins.dream_knight/knight_armor.description":  "假面头盔，紧身战衣，是梦境骑士与梦魇对抗的保障，盔甲因现世压制不如梦相位中稳固，但你仍然拥有40%的伤害减免。",
     "power.border_zero_origins.dream_knight/knight_armor.name":  "骑士战甲",
     "power.border_zero_origins.dream_knight/dream_mode_energy.description":  "梦境骑士能够穿行于梦境与现实，由于此方世界规则的压制，你没法在梦相位中存在太长时间，且你需要至少40%的虚实充能才能切入梦相位，同时，若虚实充能低于20%，你会受到严重的虚弱和缓慢效果。",
-    "power.border_zero_origins.dream_knight/dream_mode_energy.name":  "虚与实"
+    "power.border_zero_origins.dream_knight/dream_mode_energy.name":  "虚与实",
+    "origin.border_zero_origins.nano_machine.description":  "由纳米级机械单元构成的机械生命体。",
+    "origin.border_zero_origins.nano_machine.name":  "纳米机械",
+    "power.border_zero_origins.nano_machine/nano_meter.description":  "纳米计量条代表机体内可用的有效纳米机器人储备。释放纳米风暴会持续消耗计量；未释放时，它会优先消耗饱和度，再消耗饱食度恢复。生命值低于一半时，机体会消耗计量自动修复自身；若计量低于最大值的10%，自动修复会停用。纳米护盾自然回复时，每回复0.5点护盾会消耗25点计量。铁锭与金锭也可被分解为计量储备。",
+    "power.border_zero_origins.nano_machine/nano_meter.name":  "纳米计量条",
+    "power.border_zero_origins.nano_machine/nano_storm.description":  "切换纳米风暴。风暴会侵蚀周围非友方实体，并为自身以外的友方单位提供生命恢复与抗性提升。成功侵蚀敌人时，若纳米护盾未满则回复0.5点护盾且不恢复计量；若护盾已满则恢复10点计量。风暴会对范围内敌方护盾造成每秒2点真实损耗。开启风暴时，纳米护盾不自然回复且破碎不产生新的破盾冷却，已存在的破盾冷却读条速度减半；关闭风暴时，若没有纳米护盾会立刻进入20秒破盾冷却。风暴每2秒会为范围内可修复且未处于破盾冷却的友方单位回复1点护盾，每人消耗50点计量；此效果不会作用于自身，也不会修补其它纳米机械玩家的纳米护盾。",
+    "power.border_zero_origins.nano_machine/nano_storm.name":  "纳米风暴",
+    "power.border_zero_origins.nano_machine/nano_beam.description":  "消耗100点纳米计量，发射一道射程50格的纳米束流，冷却2秒。命中非友方目标后造成5点纳米侵蚀伤害并施加10秒纳米裂蚀 I；若目标已有纳米裂蚀，则延长5秒。若命中时目标已有纳米裂蚀且等级至少为 II 或剩余时间超过30秒，则触发灭蚀，额外造成10点纳米侵蚀伤害，将其纳米裂蚀提升到至少 II，并向周围最多5个有效非友方目标折射纳米束流；有效目标不足5个时，只折射实际数量。每个目标5秒内最多触发一次灭蚀折射。",
+    "power.border_zero_origins.nano_machine/nano_beam.name":  "纳米束流",
+    "power.border_zero_origins.nano_machine/nano_purification.description":  "每30秒自动检测并移除自身携带的常规负面效果。每成功移除1个负面效果，消耗10点纳米计量；计量不足时停止净化。",
+    "power.border_zero_origins.nano_machine/nano_purification.name":  "净化协议",
+    "power.border_zero_origins.nano_machine/nano_machine_body.description":  "你免疫失明、黑暗、中毒、饥饿、反胃、凋零与纳米裂蚀。你拥有5点灰白色纳米护盾，破碎后通常进入10秒冷却；若同时装备原型护盾发生器，原型护盾会先于纳米护盾承受损耗。纳米护盾以任何方式破碎时，会对半径8格内敌方单位施加10秒纳米裂蚀；已有纳米裂蚀时追加10秒持续时间，并对半径6格内敌方单位造成相当于护盾受击反弹两倍力度的击退。生命值越低，纳米聚合体越松散，抗性提升越高；单次最终伤害不会超过最大生命值的20%。你的攻击会叠加纳米裂蚀；若目标已有纳米裂蚀 II 且剩余时间至少1分50秒，每次受击会额外受到8点纳米侵蚀伤害。食物收益减半，饥饿伤害翻倍。",
+    "power.border_zero_origins.nano_machine/nano_machine_body.name":  "纳米机械体",
+    "power.border_zero_origins.nano_machine/deconstruction_flight.description":  "你可以通过解构自身无限制飞行，并获得更快的空中移动速度。飞行时获得隐身、抗性提升与严重虚弱，并免疫摔落伤害；饥饿过低时会被强制落地。",
+    "power.border_zero_origins.nano_machine/deconstruction_flight.name":  "解构飞行",
+    "power.border_zero_origins.nano_machine/rapid_decomposition.description":  "纳米机械体会高速分解可食用与可饮用物质，你吃喝物品所需的时间减少到原来的四分之一。铁锭与金锭的金属分解耗时固定，不受此能力加速。",
+    "power.border_zero_origins.nano_machine/rapid_decomposition.name":  "快速分解"
 }
