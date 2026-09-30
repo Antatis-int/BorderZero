@@ -1,5 +1,6 @@
 package com.antatis.borderzero.entity;
 
+import com.antatis.borderzero.debug.StarParticleTrace;
 import com.antatis.borderzero.registry.ModDamageTypes;
 import com.antatis.borderzero.registry.ModEntities;
 import com.antatis.borderzero.registry.ModItems;
@@ -284,6 +285,17 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
                 Vec3 direction = randomUnitVector(serverLevel);
                 Vec3 position = center.add(direction.scale(radius));
 
+                StarParticleTrace.logServerParticle(
+                        0L,
+                        "shining_crystal_arrow.burst",
+                        position,
+                        0,
+                        direction.x,
+                        direction.y,
+                        direction.z,
+                        speed
+                );
+
                 serverLevel.sendParticles(
                         ModParticles.SHINING_STAR_PARTICLE.get(),
                         position.x,
@@ -339,12 +351,28 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
         Vec3 movement = this.getDeltaMovement();
         double speed = movement.length();
         Vec3 backward = speed > 0.0D ? movement.normalize().scale(-0.25D) : Vec3.ZERO;
+        Vec3 trailPoint = new Vec3(
+                this.getX() + backward.x,
+                this.getY() + this.getBbHeight() * 0.5D + PARTICLE_Y_OFFSET + backward.y,
+                this.getZ() + backward.z
+        );
+
+        StarParticleTrace.logServerParticle(
+                0L,
+                "shining_crystal_arrow.trail",
+                trailPoint,
+                getTrailParticleCount(),
+                0.015D,
+                0.015D,
+                0.015D,
+                0.0D
+        );
 
         serverLevel.sendParticles(
                 getTrailParticleType(),
-                this.getX() + backward.x,
-                this.getY() + this.getBbHeight() * 0.5D + PARTICLE_Y_OFFSET + backward.y,
-                this.getZ() + backward.z,
+                trailPoint.x,
+                trailPoint.y,
+                trailPoint.z,
                 getTrailParticleCount(),
                 0.015D,
                 0.015D,

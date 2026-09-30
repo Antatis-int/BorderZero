@@ -16,6 +16,10 @@ public final class ModParticles {
 
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SHINING_STAR_PARTICLE =
             PARTICLE_TYPES.register("shining_star_particle", () -> new SimpleParticleType(true));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STARLIGHT_PARTICLE =
+            PARTICLE_TYPES.register("starlight_particle", () -> new SimpleParticleType(true));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_LIGHT_BLADE_PARTICLE =
+            PARTICLE_TYPES.register("dust_light_blade_particle", () -> new SimpleParticleType(true));
 
     private ModParticles() {
     }

@@ -1,8 +1,6 @@
 {
-	"type":"origins:stacking_status_effect",
-	"min_stacks":0,
-	"max_stacks":3,
-	"duration_per_stack":20,
+	"type":"neoorigins:persistent_effect",
+	"toggleable":false,
 	"effects": [
 		{
 		"effect":"minecraft:weakness",
@@ -17,7 +15,16 @@
 		}
 	],
 	"condition":{
-		"type":"origins:exposed_to_sun"
+		"type":"neoorigins:and",
+		"conditions":[
+			{
+				"type":"neoorigins:exposed_to_sun"
+			},
+			{
+				"type":"neoorigins:dimension",
+				"dimension":"minecraft:overworld"
+			}
+		]
 	},
 	"hidden":true
 }

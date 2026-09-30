@@ -1,7 +1,6 @@
 {
-  "type":"origins:active_self",
-  "key":"key.origins.primary_active",
-  "cooldown":60,
+  "type":"neoorigins:active_ability",
+  "cooldown_ticks":60,
   "hud_render":{
     "bar_index":2
   },

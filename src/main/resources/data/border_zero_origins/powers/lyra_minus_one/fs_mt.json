@@ -10,10 +10,8 @@
 		}
 	},
 	"buffs": {
-		"type": "origins:stacking_status_effect",
-		"min_stacks": 0,
-		"max_stacks": 1,
-		"duration_per_stack": 20,
+		"type": "neoorigins:persistent_effect",
+		"toggleable": false,
 		"effects": [
 			{
 				"effect": "minecraft:strength",

@@ -1,15 +1,23 @@
 {
-	"type":"origins:active_self",
+	"type":"neoorigins:active_ability",
+	"cooldown_ticks":10,
+	"cooldown_icon":"minecraft:fire_charge",
+	"always_show_icon":true,
+	"resource_cost":"border_zero_origins:northern_star/energy",
+	"resource_cost_amount":50,
 	"entity_action":{
-		"type":"origins:execute_command",
-		"command":"function border_zero_origins:northern_star/start_ray"
-	},
-	"condition":{
-		"type":"origins:resource",
-		"resource":"border_zero_origins:northern_star/energy",
-		"comparison":">=",
-		"compare_to":50
-	},
-	"cooldown":10,
-	"key":"key.origins.secondary_active"
+		"type":"neoorigins:and",
+		"actions":[
+			{
+				"type":"neoorigins:spawn_projectile",
+				"entity_type":"border_zero:northern_star_beam_arrow",
+				"speed":3.0,
+				"inaccuracy":0.0
+			},
+			{
+				"type":"neoorigins:execute_command",
+				"command":"playsound minecraft:entity.illusioner.mirror_move master @a ~ ~ ~ 1 2"
+			}
+		]
+	}
 }

@@ -37,6 +37,10 @@ public class PrototypeShieldProjectorDamageHandler {
             return;
         }
 
+        if (entity.isDamageSourceBlocked(event.getSource())) {
+            return;
+        }
+
         CuriosApi.getCuriosInventory(entity).ifPresent(handler -> {
             List<SlotResult> projectors = handler.findCurios(
                     stack -> stack.getItem() instanceof PrototypeShieldProjectorItem

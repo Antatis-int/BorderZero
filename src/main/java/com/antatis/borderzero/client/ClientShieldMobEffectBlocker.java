@@ -1,9 +1,8 @@
 package com.antatis.borderzero.client;
 
 import com.antatis.borderzero.BorderZero;
-import com.antatis.borderzero.item.PrototypeShieldProjectorItem;
 import com.antatis.borderzero.item.syringe.SyringeItem;
-import com.antatis.borderzero.shield.LyraPrototypeShieldStatus;
+import com.antatis.borderzero.shield.ShieldEffectSyncState;
 import com.antatis.borderzero.shield.SelfConsumedEffectAllowlist;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
@@ -21,7 +20,6 @@ import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import top.theillusivec4.curios.api.CuriosApi;
 
 import org.jetbrains.annotations.NotNull;
 @EventBusSubscriber(
@@ -54,6 +52,10 @@ public final class ClientShieldMobEffectBlocker {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onMobEffectApplicable(@NotNull MobEffectEvent.Applicable event) {
+        if (ShieldEffectSyncState.isApplyingServerEffectSync()) {
+            return;
+        }
+
         if (event.getEffectInstance().getEffect().value().getCategory() != MobEffectCategory.HARMFUL) {
             return;
         }
@@ -69,24 +71,6 @@ public final class ClientShieldMobEffectBlocker {
                 || SyringeItem.isApplyingSyringeEffect()) {
             return;
         }
-
-        if (hasClientShield(localPlayer)) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-        }
-    }
-
-    private static boolean hasClientShield(@NotNull Player player) {
-        if (LyraPrototypeShieldStatus.isClientEnabled()
-                && LyraPrototypeShieldStatus.getClientShieldValue() > 0.0F) {
-            return true;
-        }
-
-        return CuriosApi.getCuriosInventory(player)
-                .flatMap(handler -> handler.findFirstCurio(
-                        stack -> stack.getItem() instanceof PrototypeShieldProjectorItem
-                ))
-                .map(slotResult -> PrototypeShieldProjectorItem.getShieldValue(slotResult.stack()) > 0.0F)
-                .orElse(false);
     }
 
     private static void allowSelfConsumedEffects(@NotNull Player player, @NotNull ItemStack stack) {

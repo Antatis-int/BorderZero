@@ -22,6 +22,9 @@ public final class ModEnchantments {
     }
 
     public static void register(@NotNull net.neoforged.bus.api.IEventBus eventBus) {
+        // Minecraft 1.21.1 loads enchantments from data/border_zero/enchantment/*.json.
+        // Keep this entry point for the common registration flow; there is no Java
+        // DeferredRegister for these data-driven enchantment definitions.
     }
 
     public static int getLevel(@NotNull ItemStack stack, @NotNull ResourceKey<Enchantment> enchantment) {

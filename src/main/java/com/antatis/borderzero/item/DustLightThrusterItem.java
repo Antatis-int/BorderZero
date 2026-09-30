@@ -1,5 +1,6 @@
 package com.antatis.borderzero.item;
 
+import com.antatis.borderzero.debug.StarParticleTrace;
 import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModEnchantments;
@@ -223,6 +224,16 @@ public class DustLightThrusterItem extends CuriosItem {
         double x = player.getX() - look.x * 0.8D;
         double y = player.getY() + 0.75D - look.y * 0.25D;
         double z = player.getZ() - look.z * 0.8D;
+        StarParticleTrace.logServerParticle(
+                0L,
+                "dust_light_thruster.shining_star",
+                new Vec3(x, y, z),
+                3,
+                0.12D,
+                0.12D,
+                0.12D,
+                0.02D
+        );
 
         serverLevel.sendParticles(
                 ModParticles.SHINING_STAR_PARTICLE.get(),

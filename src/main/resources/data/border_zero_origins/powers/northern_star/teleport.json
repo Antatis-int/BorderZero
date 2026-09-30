@@ -1,22 +1,39 @@
 {
-	"type":"origins:active_self",
-	"key":"key.origins.primary_active",
-	"cooldown":0,
-	"hud_render":{
-		"bar_index":6
-	},
+	"type":"neoorigins:active_ability",
+	"cooldown_ticks":0,
+	"cooldown_icon":"minecraft:ender_pearl",
+	"always_show_icon":true,
 	"condition":{
-		"type":"origins:resource",
+		"type":"neoorigins:resource",
 		"resource":"border_zero_origins:northern_star/energy",
 		"comparison":">=",
 		"compare_to":100
 	},
 	"entity_action":{
-		"type":"origins:raycast",
+		"type":"neoorigins:raycast",
 		"distance":200,
 		"shape_type":"outline",
 		"fluid_handling":"none",
-		"command_at_hit":"function border_zero_origins:northern_star/teleport",
-		"command_along_ray_only_on_hit":true
+		"block_action":{
+			"type":"neoorigins:and",
+			"actions":[
+				{
+					"type":"neoorigins:execute_command",
+					"command":"tp @s ~ ~ ~"
+				},
+				{
+					"type":"neoorigins:execute_command",
+					"command":"playsound minecraft:entity.enderman.teleport player @a[distance=..20] ~ ~ ~ 100 1.1"
+				},
+				{
+					"type":"neoorigins:execute_command",
+					"command":"particle minecraft:white_ash ~ ~ ~ 1 1 1 1 100"
+				},
+				{
+					"type":"neoorigins:execute_command",
+					"command":"resource change @s border_zero_origins:northern_star/energy -100"
+				}
+			]
+		}
 	}
 }

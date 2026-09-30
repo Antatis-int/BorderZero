@@ -1,88 +1,80 @@
 {
   "type": "origins:multiple",
-  "haste":{
-    "type":"origins:active_self",
-    "key":"key.hotbar.1",
-    "cooldown":1200,
-    "hud_render":{
-      "sprite_location":"origins:textures/gui/community/spiderkolo/resource_bar_02.png",
-      "bar_index":3
+  "haste": {
+    "type": "neoorigins:active_ability",
+    "cooldown_ticks": 1200,
+    "hud_render": {
+      "sprite_location": "origins:textures/gui/community/spiderkolo/resource_bar_02.png",
+      "bar_index": 3
     },
-    "condition":{
-      "type":"origins:resource",
-      "resource":"border_zero_origins:dream_knight/knight_energy",
-      "comparison":">=",
-      "compare_to":200
+    "condition": {
+      "type": "origins:resource",
+      "resource": "border_zero_origins:dream_knight/knight_energy",
+      "comparison": ">=",
+      "compare_to": 200
     },
     "entity_action": {
-      "type": "origins:execute_command",
+      "type": "neoorigins:execute_command",
       "command": "function border_zero_origins:dream_knight/knight_haste"
     }
-
   },
   "speed": {
-    "type":"origins:active_self",
-    "key":"key.hotbar.2",
-    "cooldown":2400,
-    "hud_render":{
-      "sprite_location":"origins:textures/gui/community/huang/resource_bar_01.png",
-      "bar_index":5
+    "type": "neoorigins:active_ability",
+    "cooldown_ticks": 2400,
+    "hud_render": {
+      "sprite_location": "origins:textures/gui/community/huang/resource_bar_01.png",
+      "bar_index": 5
     },
-    "condition":{
-      "type":"origins:resource",
-      "resource":"border_zero_origins:dream_knight/knight_energy",
-      "comparison":">=",
-      "compare_to":300
+    "condition": {
+      "type": "origins:resource",
+      "resource": "border_zero_origins:dream_knight/knight_energy",
+      "comparison": ">=",
+      "compare_to": 300
     },
     "entity_action": {
-      "type": "origins:execute_command",
+      "type": "neoorigins:execute_command",
       "command": "function border_zero_origins:dream_knight/knight_speed"
     }
-
   },
   "strength": {
-    "type":"origins:active_self",
-    "key":"key.hotbar.3",
-    "cooldown":2400,
-    "hud_render":{
-      "sprite_location":"origins:textures/gui/community/spiderkolo/resource_bar_02.png",
-      "bar_index":1
+    "type": "neoorigins:active_ability",
+    "cooldown_ticks": 2400,
+    "hud_render": {
+      "sprite_location": "origins:textures/gui/community/spiderkolo/resource_bar_02.png",
+      "bar_index": 1
     },
-    "condition":{
-      "type":"origins:resource",
-      "resource":"border_zero_origins:dream_knight/knight_energy",
-      "comparison":">=",
-      "compare_to":300
+    "condition": {
+      "type": "origins:resource",
+      "resource": "border_zero_origins:dream_knight/knight_energy",
+      "comparison": ">=",
+      "compare_to": 300
     },
     "entity_action": {
-      "type": "origins:execute_command",
+      "type": "neoorigins:execute_command",
       "command": "function border_zero_origins:dream_knight/knight_strength"
     }
-
   },
   "regeneration": {
-    "type":"origins:active_self",
-    "key":"key.hotbar.4",
-    "cooldown":900,
-    "hud_render":{
-      "sprite_location":"origins:textures/gui/community/spiderkolo/resource_bar_02.png",
-      "bar_index":9
+    "type": "neoorigins:active_ability",
+    "cooldown_ticks": 900,
+    "hud_render": {
+      "sprite_location": "origins:textures/gui/community/spiderkolo/resource_bar_02.png",
+      "bar_index": 9
     },
-    "condition":{
-      "type":"origins:resource",
-      "resource":"border_zero_origins:dream_knight/knight_energy",
-      "comparison":">=",
-      "compare_to":400
+    "condition": {
+      "type": "origins:resource",
+      "resource": "border_zero_origins:dream_knight/knight_energy",
+      "comparison": ">=",
+      "compare_to": 400
     },
     "entity_action": {
-      "type": "origins:execute_command",
+      "type": "neoorigins:execute_command",
       "command": "function border_zero_origins:dream_knight/knight_regeneration"
     }
-
   },
-  "resist":{
-    "type":"origins:effect_immunity",
-    "effects":[
+  "resist": {
+    "type": "origins:effect_immunity",
+    "effects": [
       "minecraft:blindness",
       "minecraft:darkness"
     ]

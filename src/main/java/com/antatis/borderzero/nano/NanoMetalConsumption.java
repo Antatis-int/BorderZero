@@ -6,10 +6,10 @@ import org.jetbrains.annotations.NotNull;
 
 public final class NanoMetalConsumption {
     public static final String USE_PERMISSION_PREFIX = "BorderZeroNanoMetalConsume.";
-    public static final int IRON_INGOT_METER_RECOVERY = 100;
-    public static final int GOLD_INGOT_METER_RECOVERY = 200;
-    public static final int IRON_INGOT_USE_DURATION_TICKS = 64;
-    public static final int GOLD_INGOT_USE_DURATION_TICKS = 128;
+    public static final int IRON_INGOT_METER_RECOVERY = 250;
+    public static final int GOLD_INGOT_METER_RECOVERY = 500;
+    public static final int IRON_INGOT_USE_DURATION_TICKS = 16;
+    public static final int GOLD_INGOT_USE_DURATION_TICKS = 16;
 
     private NanoMetalConsumption() {
     }

@@ -26,6 +26,7 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new VoidFallTeleportHandler());
         forgeEventBus.register(new SugarSolutionSyringeHandler());
         forgeEventBus.register(new SelfConsumedEffectAllowlistHandler());
+        forgeEventBus.register(new ShieldEffectSyncHandler());
         forgeEventBus.register(new ShiningCrystalOreSoundHandler());
         forgeEventBus.register(new OriginLockingDeathHandler());
         forgeEventBus.register(new OriginLockingSlotGuardHandler());
@@ -44,6 +45,7 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new DustLightThrusterKineticDamageHandler());
         forgeEventBus.register(new DustLightThrusterSelfChargingHandler());
         forgeEventBus.register(new AttackCooldownReductionEnchantmentHandler());
+        forgeEventBus.register(new DustLightBladeSweepHandler());
         forgeEventBus.register(new ShoulderMountedIronLauncherImpactTntHandler());
     }
 

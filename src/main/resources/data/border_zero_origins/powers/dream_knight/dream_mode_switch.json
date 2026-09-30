@@ -1,5 +1,6 @@
 {
-  "type":"origins:active_self",
+  "type":"neoorigins:active_ability",
+  "cooldown_ticks":0,
   "entity_action":{
     "type":"origins:if_else",
     "condition": {
@@ -24,6 +25,5 @@
       }
     }
   },
-  "hidden":true,
-  "key":"key.origins.secondary_active"
+  "hidden":true
 }

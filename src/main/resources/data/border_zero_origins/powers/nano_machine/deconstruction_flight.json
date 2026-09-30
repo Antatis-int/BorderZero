@@ -2,10 +2,8 @@
   "type": "origins:multiple",
   "flight_speed": {
     "type": "neoorigins:modify_flight_speed",
-    "modifier": {
-      "operation": "multiply_total",
-      "value": 0.75
-    }
+    "operation": "multiply_base",
+    "value": 0.75
   },
   "fall_immunity": {
     "type": "origins:fall_immunity"

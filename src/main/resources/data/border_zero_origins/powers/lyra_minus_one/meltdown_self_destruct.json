@@ -1,29 +1,27 @@
 {
-  "type": "origins:active_self",
+  "type": "neoorigins:active_ability",
+  "cooldown_ticks": 6000,
+  "cooldown_icon": "minecraft:tnt",
+  "always_show_icon": true,
   "entity_action": {
-    "type": "origins:execute_command",
+    "type": "neoorigins:execute_command",
     "command": "function border_zero_origins:lyra_minus_one/meltdown_start"
   },
   "condition": {
-    "type": "origins:and",
+    "type": "neoorigins:and",
     "conditions": [
       {
-        "type": "origins:resource",
+        "type": "neoorigins:resource",
         "resource": "border_zero_origins:lyra_minus_one/meltdown_timer",
         "comparison": "==",
         "compare_to": 0
       },
       {
-        "type": "origins:resource",
+        "type": "neoorigins:resource",
         "resource": "border_zero_origins:lyra_minus_one/barrier",
         "comparison": "==",
         "compare_to": 50
       }
     ]
-  },
-  "key": "key.origins.secondary_active",
-  "cooldown": 6000,
-  "hud_render": {
-    "bar_index": 5
   }
 }

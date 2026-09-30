@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class NanoShieldStatus {
-    public static final float MAX_SHIELD = 5.0F;
+    public static final float MAX_SHIELD = 10.0F;
 
     private static final Set<UUID> NANO_MACHINE_PLAYERS = new HashSet<>();
 

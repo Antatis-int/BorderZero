@@ -14,6 +14,7 @@ import java.util.List;
 
 public final class ModArmorMaterials {
     public static final int DUSTLIGHT_DURABILITY_MULTIPLIER = 56;
+    public static final int DUSTLIGHT_ENCHANTMENT_VALUE = 30;
 
     public static final Holder<ArmorMaterial> DUSTLIGHT = Holder.direct(new ArmorMaterial(
             Util.make(new EnumMap<>(ArmorItem.Type.class), defense -> {
@@ -22,7 +23,7 @@ public final class ModArmorMaterials {
                 defense.put(ArmorItem.Type.CHESTPLATE, 9);
                 defense.put(ArmorItem.Type.HELMET, 4);
             }),
-            30,
+            DUSTLIGHT_ENCHANTMENT_VALUE,
             SoundEvents.ARMOR_EQUIP_NETHERITE,
             () -> Ingredient.of(ModItems.DUSTLIGHT_ALLOY_INGOT.get()),
             List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, "dustlight"))),

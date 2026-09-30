@@ -3,9 +3,12 @@ package com.antatis.borderzero.item;
 import com.antatis.borderzero.shield.ItemStackPrototypeShieldState;
 import com.antatis.borderzero.shield.PrototypeShieldLogic;
 import com.antatis.borderzero.shield.PrototypeShieldState;
+import com.antatis.borderzero.shield.ShieldEffectSyncHelper;
+import com.antatis.borderzero.shield.ShieldEffectSyncState;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import top.theillusivec4.curios.api.SlotContext;
@@ -39,6 +42,14 @@ public class PrototypeShieldProjectorItem extends CuriosItem {
         PrototypeShieldState state = state(stack);
         PrototypeShieldLogic.tickShieldRecovery(state, entity);
         PrototypeShieldLogic.extinguishIfShielded(state, entity);
+
+        if (entity instanceof ServerPlayer player) {
+            ShieldEffectSyncHelper.updateSourceState(
+                    player,
+                    ShieldEffectSyncState.PROJECTOR_ACTIVE_TAG,
+                    PrototypeShieldProjectorItem.hasActiveShield(stack)
+            );
+        }
     }
 
     public static float getShieldValue(@NotNull ItemStack stack) {

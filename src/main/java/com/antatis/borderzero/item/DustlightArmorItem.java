@@ -21,6 +21,11 @@ public class DustlightArmorItem extends ArmorItem {
     }
 
     @Override
+    public int getEnchantmentValue(@NotNull ItemStack stack) {
+        return ModArmorMaterials.DUSTLIGHT_ENCHANTMENT_VALUE;
+    }
+
+    @Override
     public @Nullable ResourceLocation getArmorTexture(@NotNull ItemStack stack, @NotNull Entity entity, @NotNull EquipmentSlot slot, @NotNull ArmorMaterial.Layer layerInfo, boolean innerModel) {
         if (innerModel != (slot == EquipmentSlot.LEGS)) {
             return null;

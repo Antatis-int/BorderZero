@@ -3,6 +3,7 @@ package com.antatis.borderzero.combat;
 import com.antatis.borderzero.registry.ModDamageTypes;
 import com.antatis.borderzero.registry.ModParticles;
 import com.antatis.borderzero.registry.ModSoundEvents;
+import com.antatis.borderzero.debug.StarParticleTrace;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -50,6 +51,17 @@ public final class BlasterRayAttack {
         for (int i = 0; i <= PARTICLE_COUNT; i++) {
             double progress = i / (double) PARTICLE_COUNT;
             Vec3 point = start.add(direction.scale(progress));
+
+            StarParticleTrace.logServerParticle(
+                    0L,
+                    "blaster_ray.shining_star",
+                    point,
+                    1,
+                    0.0D,
+                    0.0D,
+                    0.0D,
+                    0.0D
+            );
 
             level.sendParticles(
                     ModParticles.SHINING_STAR_PARTICLE.get(),

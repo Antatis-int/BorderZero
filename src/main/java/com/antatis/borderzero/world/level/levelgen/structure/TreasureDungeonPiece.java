@@ -391,9 +391,9 @@ public final class TreasureDungeonPiece extends StructurePiece {
             }
             case PRISON -> {
                 for (int z = 2; z <= kind.depth() - 3; z += 4) {
-                    generateBox(level, chunkBox, 1, 1, z, 3, 3, z,
+                    generateBox(level, chunkBox, 0, 1, z, 2, 3, z,
                             Blocks.IRON_BARS.defaultBlockState(), Blocks.IRON_BARS.defaultBlockState(), false);
-                    generateBox(level, chunkBox, kind.width() - 4, 1, z, kind.width() - 2, 3, z,
+                    generateBox(level, chunkBox, kind.width() - 3, 1, z, kind.width() - 1, 3, z,
                             Blocks.IRON_BARS.defaultBlockState(), Blocks.IRON_BARS.defaultBlockState(), false);
                 }
                 generateMaybeBox(level, chunkBox, random, 0.12F, 1, 1, 1,

@@ -12,6 +12,8 @@ import com.antatis.borderzero.shield.EntityPrototypeShieldState;
 import com.antatis.borderzero.shield.NanoShieldStatus;
 import com.antatis.borderzero.shield.PrototypeShieldLogic;
 import com.antatis.borderzero.shield.PrototypeShieldState;
+import com.antatis.borderzero.shield.ShieldEffectSyncHelper;
+import com.antatis.borderzero.shield.ShieldEffectSyncState;
 import com.antatis.borderzero.shield.SelfConsumedEffectAllowlist;
 import com.mojang.brigadier.CommandDispatcher;
 import com.cyberday1.neoorigins.attachment.OriginAttachments;
@@ -59,6 +61,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -101,15 +104,15 @@ public class NanoMachineOriginHandler {
     private static final String NANO_BEAM_COOLDOWN_UNTIL_TAG = "NanoBeamCooldownUntil";
     private static final String NANO_BEAM_EXTINCTION_REFRACTION_COOLDOWN_UNTIL_TAG =
             "BorderZeroNanoBeamExtinctionRefractionCooldownUntil";
-    private static final int NANO_METER_MAX = 2000;
+    private static final int NANO_METER_MAX = 5000;
     private static final int STORM_COST_PER_SECOND = 20;
     private static final int STORM_METER_RECOVERY = 10;
-    private static final int STORM_METER_RECOVERY_COOLDOWN_TICKS = 30 * 20;
-    private static final int METER_RESTORE_PER_NUTRITION = 20;
+    private static final int STORM_METER_RECOVERY_COOLDOWN_TICKS = 10 * 20;
+    private static final int METER_RESTORE_PER_NUTRITION = 25;
     private static final int METER_TICK_INTERVAL = 20;
     private static final float NANO_SHIELD_MAX = NanoShieldStatus.MAX_SHIELD;
-    private static final float NANO_SHIELD_REGEN_AMOUNT = 0.5F;
-    private static final int NANO_SHIELD_REGEN_COST = 25;
+    private static final float NANO_SHIELD_REGEN_AMOUNT = 1.0F;
+    private static final int NANO_SHIELD_REGEN_COST = 10;
     private static final int NANO_SHIELD_REGEN_DELAY_TICKS = 0;
     private static final int NANO_SHIELD_REGEN_INTERVAL_TICKS = 2 * 20;
     private static final int NANO_SHIELD_DEPLETED_RECOVERY_TICKS = 10 * 20;
@@ -119,22 +122,22 @@ public class NanoMachineOriginHandler {
     private static final int NANO_SHIELD_BREAK_KNOCKBACK_RADIUS = 6;
     private static final double NANO_SHIELD_BREAK_KNOCKBACK_STRENGTH = 2.0D;
     private static final int STORM_ALLY_SHIELD_REPAIR_INTERVAL_TICKS = 2 * 20;
-    private static final int STORM_ALLY_SHIELD_REPAIR_COST = 50;
+    private static final int STORM_ALLY_SHIELD_REPAIR_COST = 15;
     private static final float STORM_ALLY_SHIELD_REPAIR_AMOUNT = 1.0F;
     private static final float STORM_ENEMY_SHIELD_DRAIN_PER_SECOND = 2.0F;
-    private static final int STORM_RADIUS = 16;
+    private static final int STORM_RADIUS = 48;
     private static final int STORM_EFFECT_ADD_TICKS = 6 * 20;
     private static final int STORM_EFFECT_MAX_TICKS = 70 * 20;
     private static final int ATTACK_NANO_RIFT_ADD_TICKS = 5 * 20;
     private static final int ATTACK_NANO_RIFT_MAX_TICKS = 2 * 60 * 20;
     private static final int ATTACK_NANO_RIFT_BONUS_DAMAGE_THRESHOLD_TICKS = 110 * 20;
     private static final float ATTACK_NANO_RIFT_BONUS_DAMAGE = 8.0F;
-    private static final int NANO_BEAM_COST = 100;
+    private static final int NANO_BEAM_COST = 50;
     private static final int NANO_BEAM_COOLDOWN_TICKS = 2 * 20;
     private static final int NANO_BEAM_CORROSION_APPLY_TICKS = 10 * 20;
     private static final int NANO_BEAM_CORROSION_EXTEND_TICKS = 5 * 20;
     private static final int NANO_BEAM_EXTINCTION_THRESHOLD_TICKS = 30 * 20;
-    private static final int NANO_BEAM_EXTINCTION_COOLDOWN_TICKS = 5 * 20;
+    private static final int NANO_BEAM_EXTINCTION_COOLDOWN_TICKS = 1 * 20;
     private static final int NANO_BEAM_REFRACTION_COUNT = 5;
     private static final int NANO_BEAM_PARTICLE_COUNT = 24;
     private static final int NANO_BEAM_MAX_CHAIN_HITS = 64;
@@ -144,7 +147,7 @@ public class NanoMachineOriginHandler {
     private static final float NANO_BEAM_DAMAGE = 5.0F;
     private static final float NANO_BEAM_EXTINCTION_DAMAGE = 10.0F;
     private static final int LOW_FOOD_THRESHOLD = 6;
-    private static final int METER_RECOVERY_FOOD_FLOOR = 10;
+    private static final int METER_RECOVERY_FOOD_FLOOR = 16;
     private static final int STORM_PARTICLE_COUNT_HIGH = 360;
     private static final int STORM_PARTICLE_COUNT_NORMAL = 240;
     private static final int STORM_PARTICLE_COUNT_LOW = 120;
@@ -155,7 +158,7 @@ public class NanoMachineOriginHandler {
     private static final int LOW_METER_PARTICLE_THRESHOLD = 250;
     private static final int HIGH_METER_PARTICLE_COUNT = 3;
     private static final int LOW_METER_PARTICLE_COUNT = 2;
-    private static final int NANO_REPAIR_COST = 30;
+    private static final int NANO_REPAIR_COST = 10;
     private static final int NANO_REPAIR_DISABLE_METER_THRESHOLD = NANO_METER_MAX / 10;
     private static final int NANO_PURIFICATION_INTERVAL_TICKS = 30 * 20;
     private static final int NANO_PURIFICATION_COST_PER_EFFECT = 10;
@@ -210,6 +213,7 @@ public class NanoMachineOriginHandler {
         if (!isNanoMachine(player)) {
             syncNanoShieldDisabled(player);
             NanoShieldStatus.setNanoMachine(player.getUUID(), false);
+            ShieldEffectSyncHelper.updateSourceState(player, ShieldEffectSyncState.NANO_ACTIVE_TAG, false);
             disableStorm(player);
             clearFlightResync(player.getUUID());
             revokeFlight(player);
@@ -227,6 +231,11 @@ public class NanoMachineOriginHandler {
         tickLowFoodPenalty(player);
         tickMeterStatusParticles(player);
         syncNanoMeterResource(player);
+        ShieldEffectSyncHelper.updateSourceState(
+                player,
+                ShieldEffectSyncState.NANO_ACTIVE_TAG,
+                getNanoShieldValue(nanoShieldState(player)) > 0.0F
+        );
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -315,6 +324,10 @@ public class NanoMachineOriginHandler {
             return;
         }
 
+        if (player.isDamageSourceBlocked(event.getSource())) {
+            return;
+        }
+
         if (PrototypeShieldLogic.shouldDrowningBypassShield(player, event.getSource())) {
             return;
         }
@@ -332,28 +345,24 @@ public class NanoMachineOriginHandler {
             return;
         }
 
-        float remainingDamage = shieldDamage;
         boolean shieldConsumed = false;
         if (projector.isPresent() && PrototypeShieldProjectorItem.getShieldValue(projector.get().stack()) > 0.0F) {
             PrototypeShieldLogic.AbsorbResult projectorResult = PrototypeShieldLogic.absorbDamage(
                     PrototypeShieldProjectorItem.state(projector.get().stack()),
-                    remainingDamage,
+                    shieldDamage,
                     serverLevel.getGameTime()
             );
-            remainingDamage = projectorResult.remainingDamage();
-            shieldConsumed |= projectorResult.consumed();
+            shieldConsumed = projectorResult.consumed();
             playShieldLayerSound(player, projectorResult);
-        }
-
-        if (remainingDamage > 0.0F && getNanoShieldValue(nanoShield) > 0.0F) {
+        } else if (getNanoShieldValue(nanoShield) > 0.0F) {
             PrototypeShieldLogic.AbsorbResult nanoResult = absorbNanoShield(
                     player,
                     nanoShield,
-                    remainingDamage,
+                    shieldDamage,
                     serverLevel.getGameTime(),
                     isStormEnabled(player)
             );
-            shieldConsumed |= nanoResult.consumed();
+            shieldConsumed = nanoResult.consumed();
             playShieldLayerSound(player, nanoResult);
         }
 
@@ -361,6 +370,29 @@ public class NanoMachineOriginHandler {
             PrototypeShieldLogic.knockbackBlockedAttacker(player, event.getSource());
             syncNanoShield(player, nanoShield);
             event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onLivingBreathe(@NotNull LivingBreatheEvent event) {
+        if (event.canBreathe() || event.getConsumeAirAmount() <= 0) {
+            return;
+        }
+
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || !(player.level() instanceof ServerLevel)
+                || !isNanoMachine(player)) {
+            return;
+        }
+
+        PrototypeShieldState nanoShield = nanoShieldState(player);
+        ensureNanoShieldInitialized(nanoShield, player.level().getGameTime());
+        if (getNanoShieldValue(nanoShield) <= 0.0F) {
+            return;
+        }
+
+        if (player.getRandom().nextInt(2) > 0) {
+            event.setConsumeAirAmount(0);
         }
     }
 
@@ -492,6 +524,9 @@ public class NanoMachineOriginHandler {
         grantedFlight.remove(playerId);
         clearFlightResync(playerId);
         stormRecoveryCooldowns.remove(playerId);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ShieldEffectSyncHelper.updateSourceState(player, ShieldEffectSyncState.NANO_ACTIVE_TAG, false);
+        }
     }
 
     @SubscribeEvent
@@ -532,6 +567,9 @@ public class NanoMachineOriginHandler {
             newShield.setLastDamageTick(originalShield.getLastDamageTick());
             newShield.setLastRegenTick(originalShield.getLastRegenTick());
             newShield.setDepletedUntil(originalShield.getDepletedUntil());
+        }
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ShieldEffectSyncHelper.updateSourceState(player, ShieldEffectSyncState.NANO_ACTIVE_TAG, false);
         }
     }
 
@@ -826,6 +864,10 @@ public class NanoMachineOriginHandler {
         long gameTime = player.level().getGameTime();
         ensureNanoShieldInitialized(state, gameTime);
 
+        if (getNanoShieldValue(state) > 0.0F && player.isOnFire()) {
+            player.clearFire();
+        }
+
         CompoundTag data = getOrCreateData(player);
         boolean stormEnabled = data.getBoolean(STORM_ENABLED_TAG);
         boolean lastStormEnabled = data.getBoolean(NANO_SHIELD_LAST_STORM_ENABLED_TAG);
@@ -954,6 +996,7 @@ public class NanoMachineOriginHandler {
             }
             addStackingEffect(target, MobEffects.BLINDNESS, 2, STORM_EFFECT_ADD_TICKS, STORM_EFFECT_MAX_TICKS);
             addStackingEffect(target, MobEffects.DARKNESS, 0, STORM_EFFECT_ADD_TICKS, STORM_EFFECT_MAX_TICKS);
+            addStackingEffect(target, MobEffects.GLOWING, 0, STORM_EFFECT_ADD_TICKS, STORM_EFFECT_MAX_TICKS);
             addStackingEffect(target, MobEffects.WEAKNESS, 1, STORM_EFFECT_ADD_TICKS, STORM_EFFECT_MAX_TICKS);
             addStackingEffect(target, MobEffects.MOVEMENT_SLOWDOWN, 1, STORM_EFFECT_ADD_TICKS, STORM_EFFECT_MAX_TICKS);
         }
@@ -1084,9 +1127,7 @@ public class NanoMachineOriginHandler {
         }
 
         player.fallDistance = 0.0F;
-        player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30, 1, false, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 30, 3, false, false, false));
-        addSelfAppliedEffect(player, new MobEffectInstance(MobEffects.WEAKNESS, 30, 9, false, false, false));
         if (player.tickCount % FLIGHT_PARTICLE_INTERVAL_TICKS == 0 && player.level() instanceof ServerLevel serverLevel) {
             spawnNanoFlightParticles(serverLevel, player);
         }
@@ -1503,6 +1544,10 @@ public class NanoMachineOriginHandler {
     }
 
     private static boolean isFriendly(@NotNull ServerPlayer player, @NotNull LivingEntity target) {
+        if (target.isAlliedTo(player) || player.isAlliedTo(target)) {
+            return true;
+        }
+
         if (target instanceof Player targetPlayer && !player.canHarmPlayer(targetPlayer)) {
             return true;
         }

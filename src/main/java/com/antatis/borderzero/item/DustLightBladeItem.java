@@ -1,6 +1,7 @@
 package com.antatis.borderzero.item;
 
 import com.antatis.borderzero.BorderZero;
+import com.antatis.borderzero.debug.StarParticleTrace;
 import com.antatis.borderzero.registry.ModSoundEvents;
 import com.antatis.borderzero.registry.ModItems;
 import com.antatis.borderzero.registry.ModParticles;
@@ -52,6 +53,15 @@ public class DustLightBladeItem extends SwordItem {
     private static final int DUAL_SWEEP_PARTICLE_COUNT = 40;
     private static final int DUAL_STAR_PARTICLE_RINGS = 4;
     private static final int DUAL_STAR_PARTICLES_PER_RING = 28;
+    private static final int STAR_PARTICLES_PER_SWEEP_POINT = 3;
+    private static final double SINGLE_STAR_JITTER_SIDE = 0.32D;
+    private static final double SINGLE_STAR_JITTER_FORWARD = 0.38D;
+    private static final double SINGLE_STAR_JITTER_VERTICAL = 0.22D;
+    private static final double DUAL_STAR_JITTER_RADIAL = 0.40D;
+    private static final double DUAL_STAR_JITTER_TANGENTIAL = 0.30D;
+    private static final double DUAL_STAR_JITTER_VERTICAL = 0.30D;
+    private static final double STAR_PARTICLE_SPEED = 0.09D;
+    private static final double STAR_PARTICLE_SPREAD_ANGLE = Math.toRadians(45.0D);
     private static final ResourceLocation ENTITY_REACH_MODIFIER_ID = id("dust_light_blade_entity_reach");
     private static final ResourceLocation BLOCK_REACH_MODIFIER_ID = id("dust_light_blade_block_reach");
     private static final ResourceLocation MAIN_HAND_ARMOR_MODIFIER_ID = id("dust_light_blade_main_hand_armor");
@@ -61,6 +71,11 @@ public class DustLightBladeItem extends SwordItem {
 
     public DustLightBladeItem(@NotNull Item.Properties properties) {
         super(ModTiers.DUSTLIGHT_BLADE, properties.fireResistant().attributes(createAttributeModifiers()));
+    }
+
+    @Override
+    public int getEnchantmentValue(@NotNull ItemStack stack) {
+        return ModTiers.DUSTLIGHT_BLADE.getEnchantmentValue();
     }
 
     private static @NotNull ResourceLocation id(@NotNull String path) {
@@ -217,13 +232,32 @@ public class DustLightBladeItem extends SwordItem {
             look = Vec3.directionFromRotation(0.0F, player.getYRot()).multiply(1.0, 0.0, 1.0).normalize();
         }
 
+        long attackId = StarParticleTrace.beginAttack("right_click", "single", look);
+
         Vec3 right = new Vec3(-look.z, 0.0, look.x).normalize();
         Vec3 start = player.position().add(0.0, 0.25, 0.0);
+        Vec3 up = new Vec3(0.0D, 1.0D, 0.0D);
+        Vec3 starDirection = right.scale(Math.cos(STAR_PARTICLE_SPREAD_ANGLE))
+                .add(up.scale(Math.sin(STAR_PARTICLE_SPREAD_ANGLE)))
+                .normalize();
+        Vec3 starVelocity = starDirection.scale(STAR_PARTICLE_SPEED);
+
         for (int i = 0; i < SWEEP_PARTICLE_COUNT; i++) {
             double progress = SWEEP_PARTICLE_COUNT == 1 ? 0.5D : i / (double) (SWEEP_PARTICLE_COUNT - 1);
             double sideOffset = (progress - 0.5D) * SLASH_HALF_WIDTH * 2.0D;
             double forwardOffset = 1.0D + Math.sin(progress * Math.PI) * 2.0D;
             Vec3 point = start.add(look.scale(forwardOffset)).add(right.scale(sideOffset));
+
+            StarParticleTrace.logServerParticle(
+                    attackId,
+                    "dust_light_blade.sweep_attack",
+                    point,
+                    1,
+                    0.0D,
+                    0.0D,
+                    0.0D,
+                    0.0D
+            );
 
             level.sendParticles(
                     ParticleTypes.SWEEP_ATTACK,
@@ -236,32 +270,18 @@ public class DustLightBladeItem extends SwordItem {
                     0.0D,
                     0.0D
             );
-        }
 
-        Vec3 starVelocity = look.scale(0.08D).add(right.scale(0.04D)).add(0.0D, 0.015D, 0.0D);
-        for (int row = 0; row < STAR_PARTICLE_ROWS; row++) {
-            double rowProgress = STAR_PARTICLE_ROWS == 1 ? 0.5D : row / (double) (STAR_PARTICLE_ROWS - 1);
-            double forwardOffset = 1.25D + rowProgress * (SLASH_RANGE - 1.25D);
-            double rowWidth = Math.min(SLASH_HALF_WIDTH, 1.0D + rowProgress * (SLASH_HALF_WIDTH - 1.0D));
-            for (int column = 0; column < STAR_PARTICLES_PER_ROW; column++) {
-                double progress = STAR_PARTICLES_PER_ROW == 1 ? 0.5D : column / (double) (STAR_PARTICLES_PER_ROW - 1);
-                double sideOffset = (progress - 0.5D) * rowWidth * 2.0D;
-                double yOffset = 0.95D + row * 0.18D + level.random.nextDouble() * 0.35D;
-                Vec3 point = player.position()
-                        .add(0.0D, yOffset, 0.0D)
-                        .add(look.scale(forwardOffset + (level.random.nextDouble() - 0.5D) * 0.35D))
-                        .add(right.scale(sideOffset + (level.random.nextDouble() - 0.5D) * 0.3D));
-
-                level.sendParticles(
-                        ModParticles.SHINING_STAR_PARTICLE.get(),
-                        point.x,
-                        point.y,
-                        point.z,
-                        1,
-                        starVelocity.x,
-                        starVelocity.y,
-                        starVelocity.z,
-                        0.0D
+            for (int starIndex = 0; starIndex < STAR_PARTICLES_PER_SWEEP_POINT; starIndex++) {
+                Vec3 starPoint = point
+                        .add(right.scale(randomOffset(level, SINGLE_STAR_JITTER_SIDE)))
+                        .add(look.scale(randomOffset(level, SINGLE_STAR_JITTER_FORWARD)))
+                        .add(up.scale(randomOffset(level, SINGLE_STAR_JITTER_VERTICAL)));
+                sendDirectedStarParticle(
+                        level,
+                        attackId,
+                        "dust_light_blade.directed_star.single",
+                        starPoint,
+                        starVelocity
                 );
             }
         }
@@ -269,12 +289,35 @@ public class DustLightBladeItem extends SwordItem {
 
     private void spawnDualSlashParticles(@NotNull ServerLevel level, @NotNull Player player) {
         Vec3 center = player.position();
+        Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize();
+        if (look.lengthSqr() < 1.0E-7) {
+            look = Vec3.directionFromRotation(0.0F, player.getYRot()).multiply(1.0, 0.0, 1.0).normalize();
+        }
+        long attackId = StarParticleTrace.beginAttack("right_click", "dual", look);
+        Vec3 right = new Vec3(-look.z, 0.0D, look.x).normalize();
+        Vec3 up = new Vec3(0.0D, 1.0D, 0.0D);
+        Vec3 starVelocity = right.scale(Math.cos(STAR_PARTICLE_SPREAD_ANGLE))
+                .add(up.scale(Math.sin(STAR_PARTICLE_SPREAD_ANGLE)))
+                .normalize()
+                .scale(STAR_PARTICLE_SPEED);
+
         for (int i = 0; i < DUAL_SWEEP_PARTICLE_COUNT; i++) {
             double progress = i / (double) DUAL_SWEEP_PARTICLE_COUNT;
             double angle = progress * Math.PI * 2.0D;
             Vec3 direction = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
             double radius = 1.5D + Math.sin(progress * Math.PI * 4.0D) * 0.5D + DUAL_SLASH_HALF_WIDTH * 0.65D;
             Vec3 point = center.add(direction.scale(radius)).add(0.0D, 0.35D, 0.0D);
+
+            StarParticleTrace.logServerParticle(
+                    attackId,
+                    "dust_light_blade.sweep_attack.dual",
+                    point,
+                    1,
+                    0.0D,
+                    0.0D,
+                    0.0D,
+                    0.0D
+            );
 
             level.sendParticles(
                     ParticleTypes.SWEEP_ATTACK,
@@ -287,34 +330,57 @@ public class DustLightBladeItem extends SwordItem {
                     0.0D,
                     0.0D
             );
-        }
 
-        for (int ring = 0; ring < DUAL_STAR_PARTICLE_RINGS; ring++) {
-            double ringProgress = DUAL_STAR_PARTICLE_RINGS == 1 ? 0.5D : ring / (double) (DUAL_STAR_PARTICLE_RINGS - 1);
-            double radius = 1.5D + ringProgress * (DUAL_SLASH_RANGE - 1.5D);
-            double yOffset = 0.9D + ring * 0.28D;
-            for (int i = 0; i < DUAL_STAR_PARTICLES_PER_RING; i++) {
-                double progress = i / (double) DUAL_STAR_PARTICLES_PER_RING;
-                double angle = progress * Math.PI * 2.0D + ring * 0.35D;
-                Vec3 direction = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
-                Vec3 point = center
-                        .add(direction.scale(radius + (level.random.nextDouble() - 0.5D) * 0.45D))
-                        .add(0.0D, yOffset + level.random.nextDouble() * 0.45D, 0.0D);
-                Vec3 velocity = direction.scale(0.08D + ringProgress * 0.03D).add(0.0D, 0.02D, 0.0D);
-
-                level.sendParticles(
-                        ModParticles.SHINING_STAR_PARTICLE.get(),
-                        point.x,
-                        point.y,
-                        point.z,
-                        1,
-                        velocity.x,
-                        velocity.y,
-                        velocity.z,
-                        0.0D
+            Vec3 tangent = new Vec3(-direction.z, 0.0D, direction.x);
+            for (int starIndex = 0; starIndex < STAR_PARTICLES_PER_SWEEP_POINT; starIndex++) {
+                Vec3 starPoint = point
+                        .add(direction.scale(randomOffset(level, DUAL_STAR_JITTER_RADIAL)))
+                        .add(tangent.scale(randomOffset(level, DUAL_STAR_JITTER_TANGENTIAL)))
+                        .add(up.scale(randomOffset(level, DUAL_STAR_JITTER_VERTICAL)));
+                sendDirectedStarParticle(
+                        level,
+                        attackId,
+                        "dust_light_blade.directed_star.dual",
+                        starPoint,
+                        starVelocity
                 );
             }
         }
+    }
+
+    private static void sendDirectedStarParticle(
+            @NotNull ServerLevel level,
+            long attackId,
+            @NotNull String source,
+            @NotNull Vec3 point,
+            @NotNull Vec3 velocity
+    ) {
+        StarParticleTrace.logServerParticle(
+                attackId,
+                source,
+                point,
+                0,
+                velocity.x,
+                velocity.y,
+                velocity.z,
+                1.0D
+        );
+
+        level.sendParticles(
+                ModParticles.DUST_LIGHT_BLADE_PARTICLE.get(),
+                point.x,
+                point.y,
+                point.z,
+                0,
+                velocity.x,
+                velocity.y,
+                velocity.z,
+                1.0D
+        );
+    }
+
+    private static double randomOffset(@NotNull ServerLevel level, double amplitude) {
+        return (level.random.nextDouble() * 2.0D - 1.0D) * amplitude;
     }
 }
 
