@@ -21,12 +21,12 @@ public class HighCapacityEnchantment extends Enchantment {
 
     @Override
     public int getMinCost(int level) {
-        return 10 + (level - 1) * 15;
+        return 10 + (level - 1) * 8;
     }
 
     @Override
     public int getMaxCost(int level) {
-        return getMinCost(level) + 30;
+        return 30 + (level - 1) * 8;
     }
 
     @Override

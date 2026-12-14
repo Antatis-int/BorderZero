@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "border_zero:blaster"
+    "border_zero:blaster",
+    "border_zero:nano_erosion"
   ]
 }

@@ -13,6 +13,11 @@ public class ModDamageTypes {
             ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, "blaster")
     );
 
+    public static final ResourceKey<DamageType> NANO_EROSION = ResourceKey.create(
+            Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(BorderZero.MOD_ID, "nano_erosion")
+    );
+
     private ModDamageTypes() {
     }
 }

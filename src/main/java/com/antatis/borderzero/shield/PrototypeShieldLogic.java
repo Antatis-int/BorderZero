@@ -84,6 +84,29 @@ public final class PrototypeShieldLogic {
         return absorbDamage(state, damage, gameTime, DEPLETED_RECOVERY_TICKS);
     }
 
+    public static boolean restoreShield(
+            @NotNull PrototypeShieldState state,
+            float amount,
+            float maxShieldValue,
+            long gameTime
+    ) {
+        if (amount <= 0.0F || state.getDepletedUntil() > gameTime) {
+            return false;
+        }
+
+        float shieldValue = state.getShieldValue();
+        if (shieldValue >= maxShieldValue) {
+            return false;
+        }
+
+        state.setShieldValue(Math.min(maxShieldValue, shieldValue + amount));
+        state.setLastRegenTick(gameTime);
+        if (state.getShieldValue() > 0.0F) {
+            state.removeDepletedUntil();
+        }
+        return true;
+    }
+
     public static @NotNull AbsorbResult absorbDamage(
             @NotNull PrototypeShieldState state,
             float damage,

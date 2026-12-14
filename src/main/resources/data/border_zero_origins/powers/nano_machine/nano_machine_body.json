@@ -1,0 +1,12 @@
+{
+  "type": "origins:effect_immunity",
+  "effects": [
+    "minecraft:blindness",
+    "minecraft:darkness",
+    "minecraft:poison",
+    "minecraft:hunger",
+    "minecraft:confusion",
+    "minecraft:wither",
+    "border_zero:nano_rift_corrosion"
+  ]
+}

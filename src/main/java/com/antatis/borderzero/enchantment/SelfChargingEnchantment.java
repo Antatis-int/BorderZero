@@ -16,12 +16,12 @@ public class SelfChargingEnchantment extends Enchantment {
 
     @Override
     public int getMinCost(int level) {
-        return 20;
+        return 15;
     }
 
     @Override
     public int getMaxCost(int level) {
-        return 50;
+        return 35;
     }
 
     @Override

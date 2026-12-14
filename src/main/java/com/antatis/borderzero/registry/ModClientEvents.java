@@ -39,6 +39,8 @@ public final class ModClientEvents {
     @SubscribeEvent
     public static void registerParticleProviders(@NotNull RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.SHINING_STAR_PARTICLE.get(), ShiningStarParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.STARLIGHT_PARTICLE.get(), ShiningStarParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.DUST_LIGHT_BLADE_PARTICLE.get(), ShiningStarParticle.DirectedProvider::new);
     }
 
     @SubscribeEvent

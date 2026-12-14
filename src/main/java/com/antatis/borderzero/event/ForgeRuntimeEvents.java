@@ -14,6 +14,10 @@ public class ForgeRuntimeEvents {
             "com.antatis.borderzero.event.NorthernStarFlightBridgeHandler";
     private static final String LYRA_PROTOTYPE_SHIELD_HANDLER_CLASS =
             "com.antatis.borderzero.event.LyraPrototypeShieldHandler";
+    private static final String NANO_MACHINE_ORIGIN_HANDLER_CLASS =
+            "com.antatis.borderzero.event.NanoMachineOriginHandler";
+    private static final boolean ENABLE_ORIGINS_INTEGRATION =
+            Boolean.parseBoolean(System.getProperty("borderzero.enableOriginsIntegration", "true"));
 
     public static void register(@NotNull IEventBus forgeEventBus) {
         forgeEventBus.register(new BasicForceEliminatorHurtHandler());
@@ -22,11 +26,13 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new VoidFallTeleportHandler());
         forgeEventBus.register(new SugarSolutionSyringeHandler());
         forgeEventBus.register(new SelfConsumedEffectAllowlistHandler());
+        forgeEventBus.register(new ShieldEffectSyncHandler());
         forgeEventBus.register(new ShiningCrystalOreSoundHandler());
         forgeEventBus.register(new OriginLockingDeathHandler());
         forgeEventBus.register(new OriginLockingSlotGuardHandler());
         forgeEventBus.register(new RegenerateMeltdownHandler());
         forgeEventBus.register(new EnderMeltdownHandler());
+        forgeEventBus.register(new NanoRiftCorrosionHandler());
         forgeEventBus.register(new BlackWhiteningHandler());
         forgeEventBus.register(new EternalShiningStarPlainsSpawnFilterHandler());
         forgeEventBus.register(new EternalShiningStarPlainsGrassSpreadHandler());
@@ -39,10 +45,16 @@ public class ForgeRuntimeEvents {
         forgeEventBus.register(new DustLightThrusterKineticDamageHandler());
         forgeEventBus.register(new DustLightThrusterSelfChargingHandler());
         forgeEventBus.register(new AttackCooldownReductionEnchantmentHandler());
+        forgeEventBus.register(new DustLightBladeSweepHandler());
         forgeEventBus.register(new ShoulderMountedIronLauncherImpactTntHandler());
     }
 
     private static void registerOriginsEvents(@NotNull IEventBus forgeEventBus) {
+        if (!ENABLE_ORIGINS_INTEGRATION) {
+            LOGGER.info("Skipping Origins integration events for {}", BorderZero.MOD_ID);
+            return;
+        }
+
         if (!ModList.get().isLoaded(ORIGINS_MOD_ID)) {
             LOGGER.info("{} is not loaded; skipping Origins integration events for {}", ORIGINS_MOD_ID, BorderZero.MOD_ID);
             return;
@@ -53,6 +65,9 @@ public class ForgeRuntimeEvents {
                     .getConstructor()
                     .newInstance());
             forgeEventBus.register(Class.forName(LYRA_PROTOTYPE_SHIELD_HANDLER_CLASS)
+                    .getConstructor()
+                    .newInstance());
+            forgeEventBus.register(Class.forName(NANO_MACHINE_ORIGIN_HANDLER_CLASS)
                     .getConstructor()
                     .newInstance());
         } catch (ReflectiveOperationException exception) {

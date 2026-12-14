@@ -55,6 +55,7 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
 
     private final AnimatableInstanceCache animationCache =
             GeckoLibUtil.createInstanceCache(this);
+    private ItemStack pickupStack = ItemStack.EMPTY;
 
     public ShiningCrystalArrowEntity(@NotNull EntityType<? extends ShiningCrystalArrowEntity> entityType, @NotNull Level level) {
         super(entityType, level);
@@ -391,7 +392,32 @@ public class ShiningCrystalArrowEntity extends AbstractArrow implements GeoEntit
 
     @Override
     protected @NotNull ItemStack getPickupItem() {
-        return new ItemStack(ModItems.SHINING_CRYSTAL_ARROW.get());
+        return getPickupStackOrDefault(new ItemStack(ModItems.SHINING_CRYSTAL_ARROW.get()));
+    }
+
+    public void setPickupStack(@NotNull ItemStack stack) {
+        this.pickupStack = stack.copy();
+        this.pickupStack.setCount(1);
+    }
+
+    protected @NotNull ItemStack getPickupStackOrDefault(@NotNull ItemStack fallback) {
+        return this.pickupStack.isEmpty() ? fallback : this.pickupStack.copy();
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (!this.pickupStack.isEmpty()) {
+            tag.put("BorderZeroPickupStack", this.pickupStack.save(new net.minecraft.nbt.CompoundTag()));
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.pickupStack = tag.contains("BorderZeroPickupStack", net.minecraft.nbt.Tag.TAG_COMPOUND)
+                ? ItemStack.of(tag.getCompound("BorderZeroPickupStack"))
+                : ItemStack.EMPTY;
     }
 
     @Override

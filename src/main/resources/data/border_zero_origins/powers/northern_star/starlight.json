@@ -2,7 +2,7 @@
 	"type":"origins:action_over_time",
 	"entity_action":{
 		"type":"origins:execute_command",
-		"command":"particle border_zero:shining_star_particle ~ ~ ~ 1 2 1 1 10"
+		"command":"particle border_zero:starlight_particle ~ ~ ~ 1 2 1 1 10"
 	},
 	"interval":15,
 	"hidden":true

@@ -4,6 +4,7 @@ import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.item.PrototypeShieldProjectorItem;
 import com.antatis.borderzero.item.syringe.SyringeItem;
 import com.antatis.borderzero.shield.LyraPrototypeShieldStatus;
+import com.antatis.borderzero.shield.ShieldEffectSyncState;
 import com.antatis.borderzero.shield.SelfConsumedEffectAllowlist;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.client.Minecraft;
@@ -60,6 +61,10 @@ public final class ClientShieldMobEffectBlocker {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onMobEffectApplicable(@NotNull MobEffectEvent.Applicable event) {
+        if (ShieldEffectSyncState.isApplyingServerEffectSync()) {
+            return;
+        }
+
         if (event.getEffectInstance().getEffect().getCategory() != MobEffectCategory.HARMFUL) {
             return;
         }
@@ -76,9 +81,7 @@ public final class ClientShieldMobEffectBlocker {
             return;
         }
 
-        if (hasClientShield(localPlayer)) {
-            event.setResult(Event.Result.DENY);
-        }
+        // Harmful effects are authorized by the server; shield snapshots reconcile the display.
     }
 
     private static boolean hasClientShield(@NotNull Player player) {

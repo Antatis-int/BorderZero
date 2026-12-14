@@ -16,7 +16,9 @@ public class ShiningCrystalArrowItem extends ArrowItem {
 
     @Override
     public @NotNull AbstractArrow createArrow(@NotNull Level level, @NotNull ItemStack ammoStack, @NotNull LivingEntity owner) {
-        return new ShiningCrystalArrowEntity(level, owner);
+        ShiningCrystalArrowEntity arrow = new ShiningCrystalArrowEntity(level, owner);
+        arrow.setPickupStack(ammoStack);
+        return arrow;
     }
 
     @Override

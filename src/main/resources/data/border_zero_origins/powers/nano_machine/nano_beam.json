@@ -1,0 +1,11 @@
+{
+  "type": "origins:active_self",
+  "entity_action": {
+    "type": "origins:execute_command",
+    "command": "borderzero_nano_beam"
+  },
+  "key": "key.origins.secondary_active",
+  "hud_render": {
+    "bar_index": 4
+  }
+}

@@ -56,6 +56,8 @@ public class ModItems {
             ITEMS.register("lyra",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> DREAM_KNIGHT =
             ITEMS.register("dream_knight",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> NANO_MACHINE_RACE_ICON =
+            ITEMS.register("nano_machine_race_icon", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BORDER_ZERO_TAB_ICON =
             ITEMS.register("border_zero_tab_icon",()->new Item(new Item.Properties()));
 

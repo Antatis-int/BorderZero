@@ -1,0 +1,48 @@
+# This is an example neoforge.mods.toml file. It contains the data relating to the loading mods.
+# There are several mandatory fields (#mandatory), and many more that are optional (#optional).
+# The overall format is standard TOML format, v0.5.0.
+# Note that there are a couple of TOML lists in this file.
+# Find more information on toml format here: https://github.com/toml-lang/toml
+
+modLoader="javafml" #mandatory
+loaderVersion="${loader_version_range}" #mandatory
+license="${mod_license}"
+
+[[mods]] #mandatory
+modId="border_zero" #mandatory
+version="${mod_version}" #mandatory
+displayName="${mod_name}" #mandatory
+authors="${mod_authors}" #optional
+description='''${mod_description}'''
+displayTest="MATCH_VERSION"
+
+[[mixins]]
+config="border_zero.mixins.json"
+
+[[dependencies.border_zero]]
+modId="neoforge"
+mandatory=true
+versionRange="[21.1.249,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.border_zero]]
+modId="curios"
+mandatory=true
+versionRange="[9.5.1+1.21.1,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.border_zero]]
+modId="geckolib"
+mandatory=true
+versionRange="[4.9.2,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.border_zero]]
+modId="origins"
+mandatory=false
+versionRange="[0.3-beta.1,)"
+ordering="AFTER"
+side="BOTH"

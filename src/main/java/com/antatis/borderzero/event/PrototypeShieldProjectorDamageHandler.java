@@ -5,6 +5,7 @@ import com.antatis.borderzero.item.syringe.SyringeItem;
 import com.antatis.borderzero.registry.ModSoundEvents;
 import com.antatis.borderzero.shield.SelfConsumedEffectAllowlist;
 import com.antatis.borderzero.shield.LyraPrototypeShieldStatus;
+import com.antatis.borderzero.shield.NanoShieldStatus;
 import com.antatis.borderzero.shield.PrototypeShieldLogic;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -33,7 +34,11 @@ public class PrototypeShieldProjectorDamageHandler {
             return;
         }
 
-        if (LyraPrototypeShieldStatus.isLyra(entity)) {
+        if (LyraPrototypeShieldStatus.isLyra(entity) || NanoShieldStatus.isNanoMachine(entity)) {
+            return;
+        }
+
+        if (entity.isDamageSourceBlocked(event.getSource())) {
             return;
         }
 

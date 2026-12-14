@@ -64,6 +64,6 @@ public class ChargedShiningCrystalArrowEntity extends ShiningCrystalArrowEntity 
 
     @Override
     protected @NotNull ItemStack getPickupItem() {
-        return new ItemStack(ModItems.CHARGED_SHINING_CRYSTAL_ARROW.get());
+        return getPickupStackOrDefault(new ItemStack(ModItems.CHARGED_SHINING_CRYSTAL_ARROW.get()));
     }
 }

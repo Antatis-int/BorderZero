@@ -20,6 +20,8 @@ public class ModDispenserBehaviors {
                         level
                 );
                 arrow.setPos(position.x(), position.y(), position.z());
+                arrow.setPickupStack(stack);
+                arrow.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.ALLOWED;
                 return arrow;
             }
         });
@@ -31,6 +33,8 @@ public class ModDispenserBehaviors {
                         level
                 );
                 arrow.setPos(position.x(), position.y(), position.z());
+                arrow.setPickupStack(stack);
+                arrow.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.ALLOWED;
                 return arrow;
             }
         });

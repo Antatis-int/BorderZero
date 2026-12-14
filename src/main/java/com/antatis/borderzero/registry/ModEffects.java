@@ -3,6 +3,7 @@ package com.antatis.borderzero.registry;
 import com.antatis.borderzero.BorderZero;
 import com.antatis.borderzero.effect.BlackWhiteningEffect;
 import com.antatis.borderzero.effect.EnderMeltdownEffect;
+import com.antatis.borderzero.effect.NanoRiftCorrosionEffect;
 import com.antatis.borderzero.effect.RegenerateMeltdownEffect;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,6 +25,9 @@ public class ModEffects {
 
     public static final RegistryObject<MobEffect> BLACK_WHITENING =
             MOB_EFFECTS.register("black_whitening", BlackWhiteningEffect::new);
+
+    public static final RegistryObject<MobEffect> NANO_RIFT_CORROSION =
+            MOB_EFFECTS.register("nano_rift_corrosion", NanoRiftCorrosionEffect::new);
 
     public static void register(@NotNull IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);

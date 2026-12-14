@@ -9,6 +9,8 @@ import com.antatis.borderzero.shield.EntityPrototypeShieldState;
 import com.antatis.borderzero.shield.LyraPrototypeShieldStatus;
 import com.antatis.borderzero.shield.PrototypeShieldLogic;
 import com.antatis.borderzero.shield.PrototypeShieldState;
+import com.antatis.borderzero.shield.ShieldEffectSyncHelper;
+import com.antatis.borderzero.shield.ShieldEffectSyncState;
 import com.antatis.borderzero.shield.SelfConsumedEffectAllowlist;
 import io.github.edwinmindcraft.origins.api.capabilities.IOriginContainer;
 import io.github.edwinmindcraft.origins.api.origin.Origin;
@@ -97,6 +99,7 @@ public class LyraPrototypeShieldHandler {
         LyraPrototypeShieldStatus.setLyra(player.getUUID(), lyra);
         if (!lyra) {
             ModNetworking.sendLyraShieldSync(player, false, 0.0F, 0L);
+            ShieldEffectSyncHelper.updateSourceState(player, ShieldEffectSyncState.LYRA_ACTIVE_TAG, false);
             return;
         }
 
@@ -115,6 +118,8 @@ public class LyraPrototypeShieldHandler {
             player.clearFire();
         }
 
+        ShieldEffectSyncHelper.updateSourceState(player, ShieldEffectSyncState.LYRA_ACTIVE_TAG,
+                PrototypeShieldLogic.hasActiveShield(lyraState));
         syncLyraBarrierResource(player, lyraState);
         ModNetworking.sendLyraShieldSync(
                 player,
@@ -140,6 +145,10 @@ public class LyraPrototypeShieldHandler {
         }
 
         LyraPrototypeShieldStatus.setLyra(player.getUUID(), true);
+        if (entity.isDamageSourceBlocked(event.getSource())) {
+            return;
+        }
+
         if (PrototypeShieldLogic.shouldDrowningBypassShield(entity, event.getSource())) {
             return;
         }
@@ -156,27 +165,27 @@ public class LyraPrototypeShieldHandler {
             return;
         }
 
-        float remainingDamage = shieldDamage;
         boolean shieldConsumed = false;
-        if (projector.isPresent()) {
+        if (projector.isPresent()
+                && PrototypeShieldProjectorItem.getShieldValue(projector.get().stack()) > 0.0F) {
             PrototypeShieldLogic.AbsorbResult result = PrototypeShieldLogic.absorbDamage(
                     PrototypeShieldProjectorItem.state(projector.get().stack()),
-                    remainingDamage,
+                    shieldDamage,
                     serverLevel.getGameTime()
             );
-            remainingDamage = result.remainingDamage();
-            shieldConsumed |= result.consumed();
+            shieldConsumed = result.consumed();
             playLayerSound(entity, result);
+        } else if (PrototypeShieldLogic.hasActiveShield(lyraState)) {
+            PrototypeShieldLogic.AbsorbResult lyraResult = PrototypeShieldLogic.absorbDamage(
+                    lyraState,
+                    shieldDamage,
+                    serverLevel.getGameTime(),
+                    LYRA_DEPLETED_RECOVERY_TICKS
+            );
+            shieldConsumed = lyraResult.consumed();
+            playLayerSound(entity, lyraResult);
         }
 
-        PrototypeShieldLogic.AbsorbResult lyraResult = PrototypeShieldLogic.absorbDamage(
-                lyraState,
-                remainingDamage,
-                serverLevel.getGameTime(),
-                LYRA_DEPLETED_RECOVERY_TICKS
-        );
-        shieldConsumed |= lyraResult.consumed();
-        playLayerSound(entity, lyraResult);
         if (shieldConsumed) {
             PrototypeShieldLogic.knockbackBlockedAttacker(entity, event.getSource());
         }
@@ -242,6 +251,9 @@ public class LyraPrototypeShieldHandler {
 
     @SubscribeEvent
     public void onPlayerLoggedOut(@NotNull PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ShieldEffectSyncHelper.updateSourceState(player, ShieldEffectSyncState.LYRA_ACTIVE_TAG, false);
+        }
         LyraPrototypeShieldStatus.remove(event.getEntity().getUUID());
     }
 
@@ -257,6 +269,7 @@ public class LyraPrototypeShieldHandler {
         newState.setLastDamageTick(originalState.getLastDamageTick());
         newState.setLastRegenTick(originalState.getLastRegenTick());
         newState.setDepletedUntil(originalState.getDepletedUntil());
+        ShieldEffectSyncHelper.updateSourceState(player, ShieldEffectSyncState.LYRA_ACTIVE_TAG, false);
     }
 
     public static int depleteLyraShield(@NotNull ServerPlayer player) {
@@ -308,6 +321,42 @@ public class LyraPrototypeShieldHandler {
         syncLyraBarrierResource(player, state);
         ModNetworking.sendLyraShieldSync(player, true, PrototypeShieldLogic.getShieldValue(state), state.getDepletedUntil());
         return 1;
+    }
+
+    public static boolean restoreLyraShieldFromNanoStorm(@NotNull ServerPlayer player, float amount, long gameTime) {
+        if (!isLyra(player)) {
+            return false;
+        }
+
+        PrototypeShieldState state = lyraState(player);
+        boolean restored = PrototypeShieldLogic.restoreShield(state, amount, PrototypeShieldLogic.MAX_SHIELD, gameTime);
+        if (!restored) {
+            return false;
+        }
+
+        syncLyraBarrierResource(player, state);
+        ModNetworking.sendLyraShieldSync(player, true, PrototypeShieldLogic.getShieldValue(state), state.getDepletedUntil());
+        return true;
+    }
+
+    public static @NotNull PrototypeShieldLogic.AbsorbResult damageLyraShieldFromNanoStorm(
+            @NotNull ServerPlayer player,
+            float amount,
+            long gameTime
+    ) {
+        if (!isLyra(player)) {
+            return new PrototypeShieldLogic.AbsorbResult(amount, false, false);
+        }
+
+        PrototypeShieldState state = lyraState(player);
+        PrototypeShieldLogic.AbsorbResult result =
+                PrototypeShieldLogic.absorbDamage(state, amount, gameTime, LYRA_DEPLETED_RECOVERY_TICKS);
+        if (result.consumed()) {
+            playLayerSound(player, result);
+            syncLyraBarrierResource(player, state);
+            ModNetworking.sendLyraShieldSync(player, true, PrototypeShieldLogic.getShieldValue(state), state.getDepletedUntil());
+        }
+        return result;
     }
 
     private static @NotNull PrototypeShieldState lyraState(@NotNull LivingEntity entity) {
