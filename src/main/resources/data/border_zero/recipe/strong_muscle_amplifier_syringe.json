@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "border_zero:muscle_amplifier_syringe"
+    },
+    {
+      "item": "border_zero:quick_effect_purified_mixture"
+    }
+  ],
+  "result": {
+    "id": "border_zero:strong_muscle_amplifier_syringe",
+    "count": 1
+  }
+}

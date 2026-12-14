@@ -21,28 +21,29 @@ config="border_zero.mixins.json"
 
 [[dependencies.border_zero]]
 modId="neoforge"
-mandatory=true
+type="required"
 versionRange="[21.1.249,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.border_zero]]
 modId="curios"
-mandatory=true
+type="required"
 versionRange="[9.5.1+1.21.1,)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.border_zero]]
 modId="geckolib"
-mandatory=true
+type="required"
 versionRange="[4.9.2,)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.border_zero]]
 modId="neoorigins"
-mandatory=false
+# NeoForge uses type instead of the legacy mandatory flag.
+type="optional"
 versionRange="[0,)"
 ordering="AFTER"
 side="BOTH"

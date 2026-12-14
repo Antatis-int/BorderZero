@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "border_zero:long_muscle_amplifier_syringe"
+    },
+    {
+      "item": "border_zero:extract_coagulant_mixture"
+    }
+  ],
+  "result": {
+    "id": "border_zero:persistent_muscle_amplifier_syringe",
+    "count": 1
+  }
+}

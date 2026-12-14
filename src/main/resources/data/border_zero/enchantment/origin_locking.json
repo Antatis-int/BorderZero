@@ -1,0 +1,26 @@
+{
+  "description": {
+    "translate": "enchantment.border_zero.origin_locking"
+  },
+  "supported_items": [
+    "border_zero:dust_light_thruster",
+    "border_zero:dust_light_blade",
+    "border_zero:prototype_shield_projector",
+    "border_zero:shoulder_mounted_iron_launcher",
+    "border_zero:veteran_talisman"
+  ],
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 30,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 8,
+  "slots": [
+    "any"
+  ]
+}

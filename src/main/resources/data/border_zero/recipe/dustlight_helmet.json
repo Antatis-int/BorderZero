@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "A A"
+  ],
+  "key": {
+    "A": {
+      "item": "border_zero:dustlight_alloy_ingot"
+    }
+  },
+  "result": {
+    "id": "border_zero:dustlight_helmet",
+    "count": 1
+  }
+}

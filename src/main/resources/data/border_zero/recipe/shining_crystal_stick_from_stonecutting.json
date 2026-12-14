@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "border_zero:shining_crystal"
+  },
+  "result": {
+    "id": "border_zero:shining_crystal_stick",
+    "count": 2
+  }
+}

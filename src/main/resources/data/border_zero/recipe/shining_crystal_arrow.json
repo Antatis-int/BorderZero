@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "C",
+    "S",
+    "D"
+  ],
+  "key": {
+    "C": {
+      "item": "border_zero:shining_crystal"
+    },
+    "S": {
+      "item": "border_zero:shining_crystal_stick"
+    },
+    "D": {
+      "item": "border_zero:energy_storing_light_dust"
+    }
+  },
+  "result": {
+    "id": "border_zero:shining_crystal_arrow",
+    "count": 8
+  }
+}

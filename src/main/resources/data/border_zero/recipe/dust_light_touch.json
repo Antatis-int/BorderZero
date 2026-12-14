@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GDG",
+    "DND",
+    "GDG"
+  ],
+  "key": {
+    "G": { "item": "border_zero:dustlight_alloy_ingot" },
+    "D": { "item": "border_zero:shining_crystal" },
+    "N": { "item": "minecraft:netherite_ingot" }
+  },
+  "result": {
+    "id": "border_zero:dust_light_touch",
+    "count": 1
+  }
+}

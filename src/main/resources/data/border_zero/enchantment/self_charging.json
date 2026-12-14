@@ -1,0 +1,23 @@
+{
+  "description": {
+    "translate": "enchantment.border_zero.self_charging"
+  },
+  "supported_items": [
+    "border_zero:dust_light_thruster"
+  ],
+  "weight": 10,
+  "max_level": 1,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 35,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand",
+    "offhand"
+  ]
+}

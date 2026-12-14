@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "border_zero:simple_recovery_syringe"
+    },
+    {
+      "item": "border_zero:quick_effect_purified_mixture"
+    }
+  ],
+  "result": {
+    "id": "border_zero:standard_recovery_syringe",
+    "count": 1
+  }
+}

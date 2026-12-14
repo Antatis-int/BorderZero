@@ -1,7 +1,7 @@
 {
   "type": "origins:resource",
   "min": 0,
-  "max": 5000,
+  "max": 2500,
   "hud_render": {
     "sprite_location": "border_zero_origins:textures/gui/nano_meter_resource_bar.png",
     "bar_index": 0,

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "border_zero:persistent_healing_syringe"
+    },
+    {
+      "item": "border_zero:special_activated_agent"
+    }
+  ],
+  "result": {
+    "id": "border_zero:special_healing_syringe",
+    "count": 1
+  }
+}

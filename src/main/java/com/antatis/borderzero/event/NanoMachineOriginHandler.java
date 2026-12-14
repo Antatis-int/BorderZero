@@ -93,6 +93,7 @@ public class NanoMachineOriginHandler {
     private static final String ROOT_TAG = "BorderZeroNanoMachine";
     private static final String METER_TAG = "Meter";
     private static final String STORM_ENABLED_TAG = "StormEnabled";
+    private static final String STORM_RECOVERIES_TAG = "StormRecoveries";
     private static final String LAST_SYNCED_METER_TAG = "LastSyncedMeter";
     private static final String FOOD_BEFORE_TAG = "FoodBefore";
     private static final String SATURATION_BEFORE_TAG = "SaturationBefore";
@@ -104,10 +105,12 @@ public class NanoMachineOriginHandler {
     private static final String NANO_BEAM_COOLDOWN_UNTIL_TAG = "NanoBeamCooldownUntil";
     private static final String NANO_BEAM_EXTINCTION_REFRACTION_COOLDOWN_UNTIL_TAG =
             "BorderZeroNanoBeamExtinctionRefractionCooldownUntil";
-    private static final int NANO_METER_MAX = 5000;
+    private static final int NANO_METER_MAX = 2500;
     private static final int STORM_COST_PER_SECOND = 20;
     private static final int STORM_METER_RECOVERY = 10;
+    private static final int STORM_METER_RECOVERY_LIMIT = 150;
     private static final int STORM_METER_RECOVERY_COOLDOWN_TICKS = 10 * 20;
+    private static final float STORM_SHIELD_RECOVERY = 0.5F;
     private static final int METER_RESTORE_PER_NUTRITION = 25;
     private static final int METER_TICK_INTERVAL = 20;
     private static final float NANO_SHIELD_MAX = NanoShieldStatus.MAX_SHIELD;
@@ -125,7 +128,7 @@ public class NanoMachineOriginHandler {
     private static final int STORM_ALLY_SHIELD_REPAIR_COST = 15;
     private static final float STORM_ALLY_SHIELD_REPAIR_AMOUNT = 1.0F;
     private static final float STORM_ENEMY_SHIELD_DRAIN_PER_SECOND = 2.0F;
-    private static final int STORM_RADIUS = 48;
+    private static final int STORM_RADIUS = 32;
     private static final int STORM_EFFECT_ADD_TICKS = 6 * 20;
     private static final int STORM_EFFECT_MAX_TICKS = 70 * 20;
     private static final int ATTACK_NANO_RIFT_ADD_TICKS = 5 * 20;
@@ -141,6 +144,7 @@ public class NanoMachineOriginHandler {
     private static final int NANO_BEAM_REFRACTION_COUNT = 5;
     private static final int NANO_BEAM_PARTICLE_COUNT = 24;
     private static final int NANO_BEAM_MAX_CHAIN_HITS = 64;
+    private static final int NANO_BEAM_MAX_HITS_PER_TARGET = 5;
     private static final double NANO_BEAM_RANGE = 50.0D;
     private static final double NANO_BEAM_REFRACTION_RANGE = 15.0D;
     private static final double NANO_BEAM_TARGET_INFLATE = 1.0D;
@@ -183,7 +187,6 @@ public class NanoMachineOriginHandler {
     private final Set<UUID> pendingFlightAbilitySync = new HashSet<>();
     private static final ThreadLocal<Boolean> APPLYING_NANO_RIFT_BONUS_DAMAGE =
             ThreadLocal.withInitial(() -> false);
-    private static final Map<UUID, Map<UUID, Integer>> stormRecoveryCooldowns = new HashMap<>();
 
     @SubscribeEvent
     public void registerCommands(@NotNull RegisterCommandsEvent event) {
@@ -523,7 +526,6 @@ public class NanoMachineOriginHandler {
         NanoShieldStatus.remove(playerId);
         grantedFlight.remove(playerId);
         clearFlightResync(playerId);
-        stormRecoveryCooldowns.remove(playerId);
         if (event.getEntity() instanceof ServerPlayer player) {
             ShieldEffectSyncHelper.updateSourceState(player, ShieldEffectSyncState.NANO_ACTIVE_TAG, false);
         }
@@ -537,6 +539,10 @@ public class NanoMachineOriginHandler {
     @SubscribeEvent
     public void onPlayerLoggedIn(@NotNull PlayerEvent.PlayerLoggedInEvent event) {
         scheduleFlightResync(event.getEntity().getUUID());
+        CompoundTag data = getData(event.getEntity());
+        if (data != null) {
+            data.remove(LAST_SYNCED_METER_TAG);
+        }
     }
 
     @SubscribeEvent
@@ -557,8 +563,11 @@ public class NanoMachineOriginHandler {
         }
 
         CompoundTag newData = getOrCreateData(event.getEntity());
-        newData.putInt(METER_TAG, Math.min(NANO_METER_MAX, originalData.getInt(METER_TAG)));
+        newData.putInt(METER_TAG, Math.clamp(originalData.getInt(METER_TAG), 0, NANO_METER_MAX));
         newData.putBoolean(STORM_ENABLED_TAG, false);
+        if (originalData.contains(STORM_RECOVERIES_TAG, Tag.TAG_COMPOUND)) {
+            newData.put(STORM_RECOVERIES_TAG, originalData.getCompound(STORM_RECOVERIES_TAG).copy());
+        }
 
         PrototypeShieldState originalShield = nanoShieldState(event.getOriginal());
         PrototypeShieldState newShield = nanoShieldState(event.getEntity());
@@ -578,7 +587,7 @@ public class NanoMachineOriginHandler {
             return 0;
         }
 
-        CompoundTag data = getOrCreateData(player);
+        CompoundTag data = initializeMeter(player);
         boolean nextEnabled = !data.getBoolean(STORM_ENABLED_TAG);
         if (nextEnabled && data.getInt(METER_TAG) < STORM_COST_PER_SECOND) {
             return 0;
@@ -606,8 +615,7 @@ public class NanoMachineOriginHandler {
             return 0;
         }
 
-        initializeMeter(player);
-        CompoundTag data = getOrCreateData(player);
+        CompoundTag data = initializeMeter(player);
         long gameTime = serverLevel.getGameTime();
         if (data.getLong(NANO_BEAM_COOLDOWN_UNTIL_TAG) > gameTime
                 || data.getInt(METER_TAG) < NANO_BEAM_COST) {
@@ -622,7 +630,7 @@ public class NanoMachineOriginHandler {
         data.putLong(NANO_BEAM_COOLDOWN_UNTIL_TAG, gameTime + NANO_BEAM_COOLDOWN_TICKS);
         data.remove(LAST_SYNCED_METER_TAG);
         syncNanoMeterResource(player);
-        hitNanoBeam(serverLevel, player, player.getEyePosition(), target.get(), new int[] {NANO_BEAM_MAX_CHAIN_HITS});
+        hitNanoBeam(serverLevel, player, player.getEyePosition(), target.get(), new NanoBeamChain());
         return 1;
     }
 
@@ -673,20 +681,34 @@ public class NanoMachineOriginHandler {
         return Optional.empty();
     }
 
-    private static void hitNanoBeam(
+    private static final class NanoBeamChain {
+        private final Map<UUID, Integer> hitsByTarget = new HashMap<>();
+        private int remainingHits = NANO_BEAM_MAX_CHAIN_HITS;
+
+        private boolean tryHit(UUID target) {
+            int hits = hitsByTarget.getOrDefault(target, 0);
+            if (remainingHits <= 0 || hits >= NANO_BEAM_MAX_HITS_PER_TARGET) {
+                return false;
+            }
+            hitsByTarget.put(target, hits + 1);
+            remainingHits--;
+            return true;
+        }
+    }
+
+    private static boolean hitNanoBeam(
             @NotNull ServerLevel level,
             @NotNull ServerPlayer caster,
             @NotNull Vec3 start,
             @NotNull LivingEntity target,
-            @NotNull int[] remainingHits
+            @NotNull NanoBeamChain chain
     ) {
-        if (remainingHits[0] <= 0 || !isValidNanoBeamTarget(caster, target)) {
-            return;
+        if (!isValidNanoBeamTarget(caster, target) || !chain.tryHit(target.getUUID())) {
+            return false;
         }
-        remainingHits[0]--;
 
         long gameTime = level.getGameTime();
-            MobEffectInstance existingCorrosion = target.getEffect(ModEffects.NANO_RIFT_CORROSION);
+        MobEffectInstance existingCorrosion = target.getEffect(ModEffects.NANO_RIFT_CORROSION);
         boolean hadCorrosion = existingCorrosion != null;
         boolean shouldTriggerExtinction = hadCorrosion
                 && (existingCorrosion.getAmplifier() >= 1
@@ -698,15 +720,16 @@ public class NanoMachineOriginHandler {
         spawnNanoBeamParticles(level, start, target.getEyePosition());
 
         if (shouldTriggerExtinction) {
-            triggerNanoBeamExtinction(level, caster, target, remainingHits);
+            triggerNanoBeamExtinction(level, caster, target, chain);
         }
+        return true;
     }
 
     private static void triggerNanoBeamExtinction(
             @NotNull ServerLevel level,
             @NotNull ServerPlayer caster,
             @NotNull LivingEntity source,
-            @NotNull int[] remainingHits
+            @NotNull NanoBeamChain chain
     ) {
         long gameTime = level.getGameTime();
         markNanoBeamExtinctionCooldown(source, gameTime);
@@ -714,11 +737,19 @@ public class NanoMachineOriginHandler {
         source.hurt(nanoErosionDamageSource(level, caster), NANO_BEAM_EXTINCTION_DAMAGE);
         spawnNanoBeamExtinctionParticles(level, source);
 
+        if (chain.remainingHits == 0) {
+            return;
+        }
         Vec3 start = source.getEyePosition();
         List<LivingEntity> targets = findNanoBeamRefractionTargets(level, caster, source, start);
-        int beamCount = Math.min(NANO_BEAM_REFRACTION_COUNT, targets.size());
-        for (int i = 0; i < beamCount; i++) {
-            hitNanoBeam(level, caster, start, targets.get(i), remainingHits);
+        int beamCount = 0;
+        for (LivingEntity target : targets) {
+            if (chain.remainingHits == 0 || beamCount >= NANO_BEAM_REFRACTION_COUNT) {
+                break;
+            }
+            if (hitNanoBeam(level, caster, start, target, chain)) {
+                beamCount++;
+            }
         }
     }
 
@@ -967,7 +998,9 @@ public class NanoMachineOriginHandler {
             return;
         }
 
-        spawnNanoStormParticles(serverLevel, player, getOrCreateData(player).getInt(METER_TAG));
+        CompoundTag data = getOrCreateData(player);
+        spawnNanoStormParticles(serverLevel, player, data.getInt(METER_TAG));
+        StormRecoveryWindow recovery = new StormRecoveryWindow(data, serverLevel.getGameTime());
 
         AABB area = player.getBoundingBox().inflate(STORM_RADIUS);
         double radiusSqr = STORM_RADIUS * STORM_RADIUS;
@@ -992,12 +1025,12 @@ public class NanoMachineOriginHandler {
                     false
             );
             if (nanoRiftApplied) {
-                recoverMeterFromStormTarget(player, target);
+                recoverFromStormTarget(player, target, recovery);
             }
             addStackingEffect(target, MobEffects.BLINDNESS, 2, STORM_EFFECT_ADD_TICKS, STORM_EFFECT_MAX_TICKS);
             addStackingEffect(target, MobEffects.DARKNESS, 0, STORM_EFFECT_ADD_TICKS, STORM_EFFECT_MAX_TICKS);
             addStackingEffect(target, MobEffects.GLOWING, 0, STORM_EFFECT_ADD_TICKS, STORM_EFFECT_MAX_TICKS);
-            addStackingEffect(target, MobEffects.WEAKNESS, 1, STORM_EFFECT_ADD_TICKS, STORM_EFFECT_MAX_TICKS);
+            addStackingEffect(target, MobEffects.WEAKNESS, 0, STORM_EFFECT_ADD_TICKS, STORM_EFFECT_MAX_TICKS);
             addStackingEffect(target, MobEffects.MOVEMENT_SLOWDOWN, 1, STORM_EFFECT_ADD_TICKS, STORM_EFFECT_MAX_TICKS);
         }
     }
@@ -1127,7 +1160,11 @@ public class NanoMachineOriginHandler {
         }
 
         player.fallDistance = 0.0F;
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 30, 3, false, false, false));
+        boolean shielded = getNanoShieldValue(nanoShieldState(player)) > 0.0F;
+        // A weaker effect cannot replace Resistance IV. Refresh it briefly so shield recovery
+        // can lower the flight bonus without removing resistance from low health or other sources.
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, shielded ? 30 : 2,
+                shielded ? 1 : 3, false, false, false));
         if (player.tickCount % FLIGHT_PARTICLE_INTERVAL_TICKS == 0 && player.level() instanceof ServerLevel serverLevel) {
             spawnNanoFlightParticles(serverLevel, player);
         }
@@ -1476,24 +1513,60 @@ public class NanoMachineOriginHandler {
                 || (ModEffects.NANO_RIFT_CORROSION.isBound() && effect == ModEffects.NANO_RIFT_CORROSION);
     }
 
-    private static void recoverMeterFromStormTarget(@NotNull ServerPlayer player, @NotNull LivingEntity target) {
-        UUID playerId = player.getUUID();
-        UUID targetId = target.getUUID();
-        int currentTick = player.tickCount;
-        Map<UUID, Integer> playerCooldowns = stormRecoveryCooldowns.computeIfAbsent(playerId, ignored -> new HashMap<>());
-        playerCooldowns.entrySet().removeIf(entry -> entry.getValue() <= currentTick);
-        Integer cooldownUntil = playerCooldowns.get(targetId);
-        if (cooldownUntil != null && cooldownUntil > currentTick) {
-            return;
+    // Each target has one entry for the same 10 seconds used by the caster's rolling meter limit.
+    private static final class StormRecoveryWindow {
+        private final CompoundTag targets;
+        private final long expiresAt;
+        private int remaining = STORM_METER_RECOVERY_LIMIT;
+
+        private StormRecoveryWindow(CompoundTag data, long gameTime) {
+            targets = data.getCompound(STORM_RECOVERIES_TAG);
+            if (!data.contains(STORM_RECOVERIES_TAG, Tag.TAG_COMPOUND)) {
+                data.put(STORM_RECOVERIES_TAG, targets);
+            }
+            expiresAt = gameTime + STORM_METER_RECOVERY_COOLDOWN_TICKS;
+            targets.getAllKeys().removeIf(id -> targets.getCompound(id).getLong("Until") <= gameTime);
+            for (String id : targets.getAllKeys()) {
+                remaining -= targets.getCompound(id).getInt(METER_TAG);
+            }
         }
 
-        playerCooldowns.put(targetId, currentTick + STORM_METER_RECOVERY_COOLDOWN_TICKS);
+        private boolean onCooldown(String targetId) {
+            return targets.contains(targetId);
+        }
+
+        private int claimMeter(String targetId, int currentMeter) {
+            int amount = Math.min(STORM_METER_RECOVERY, Math.min(remaining, NANO_METER_MAX - currentMeter));
+            if (amount <= 0 || onCooldown(targetId)) {
+                return 0;
+            }
+            record(targetId, amount);
+            return amount;
+        }
+
+        private void record(String targetId, int meter) {
+            CompoundTag entry = new CompoundTag();
+            entry.putLong("Until", expiresAt);
+            entry.putInt(METER_TAG, meter);
+            targets.put(targetId, entry);
+            remaining -= meter;
+        }
+    }
+
+    private static void recoverFromStormTarget(
+            @NotNull ServerPlayer player, @NotNull LivingEntity target, @NotNull StormRecoveryWindow recovery
+    ) {
+        String targetId = target.getStringUUID();
         PrototypeShieldState nanoShield = nanoShieldState(player);
         ensureNanoShieldInitialized(nanoShield, player.level().getGameTime());
         if (getNanoShieldValue(nanoShield) < NANO_SHIELD_MAX) {
+            if (recovery.onCooldown(targetId)) {
+                return;
+            }
+            recovery.record(targetId, 0);
             if (PrototypeShieldLogic.restoreShield(
                     nanoShield,
-                    NANO_SHIELD_REGEN_AMOUNT,
+                    STORM_SHIELD_RECOVERY,
                     NANO_SHIELD_MAX,
                     player.level().getGameTime()
             )) {
@@ -1502,7 +1575,10 @@ public class NanoMachineOriginHandler {
             return;
         }
 
-        addMeter(player, STORM_METER_RECOVERY);
+        int amount = recovery.claimMeter(targetId, getMeter(player));
+        if (amount > 0) {
+            addMeter(player, amount);
+        }
     }
 
     private static void addMeter(@NotNull ServerPlayer player, int amount) {
@@ -1539,8 +1615,7 @@ public class NanoMachineOriginHandler {
             return false;
         }
 
-        initializeMeter(player);
-        return isNanoMachine(player) && getOrCreateData(player).getInt(METER_TAG) < NANO_METER_MAX;
+        return isNanoMachine(player) && initializeMeter(player).getInt(METER_TAG) < NANO_METER_MAX;
     }
 
     private static boolean isFriendly(@NotNull ServerPlayer player, @NotNull LivingEntity target) {
@@ -1673,22 +1748,20 @@ public class NanoMachineOriginHandler {
         CommandSourceStack source = player.createCommandSourceStack().withSuppressedOutput().withPermission(4);
         player.getServer().getCommands().performPrefixedCommand(
                 source,
-                "resource change @s border_zero_origins:nano_machine/nano_meter -2000"
+                "resource set @s border_zero_origins:nano_machine/nano_meter " + meter
         );
-        if (meter > 0) {
-            player.getServer().getCommands().performPrefixedCommand(
-                    source,
-                    "resource change @s border_zero_origins:nano_machine/nano_meter " + meter
-            );
-        }
         data.putInt(LAST_SYNCED_METER_TAG, meter);
     }
 
-    private static void initializeMeter(@NotNull ServerPlayer player) {
+    private static @NotNull CompoundTag initializeMeter(@NotNull ServerPlayer player) {
         CompoundTag data = getOrCreateData(player);
-        if (!data.contains(METER_TAG, Tag.TAG_INT)) {
+        int meter = data.getInt(METER_TAG);
+        if (!data.contains(METER_TAG, Tag.TAG_INT) || meter > NANO_METER_MAX) {
             data.putInt(METER_TAG, NANO_METER_MAX);
+        } else if (meter < 0) {
+            data.putInt(METER_TAG, 0);
         }
+        return data;
     }
 
     private static void disableStorm(@NotNull ServerPlayer player) {
